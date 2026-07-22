@@ -1,31 +1,85 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
 public class LanguageManager : MonoBehaviour
 {
-    public static LanguageManager Instance;
+    public static LanguageManager Instance { get; private set; }
 
-    private Dictionary<string, string> tr = new Dictionary<string, string>();
-    private Dictionary<string, string> en = new Dictionary<string, string>();
+    private Language currentLanguage = Language.Turkish;
+    private Dictionary<string, string> tr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+    private Dictionary<string, string> en = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+    public event Action OnLanguageChanged;
 
     private void Awake()
     {
-        if (Instance != null && Instance != this)
+        if (Instance == null)
+        {
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            LoadTexts();
+            LoadLanguagePreference();
+        }
+        else
         {
             Destroy(gameObject);
-            return;
         }
-
-        Instance = this;
-
-        GameSettings.LoadSettings();
-
-        LoadTexts();
     }
 
-    private void Start()
+    private void LoadLanguagePreference()
     {
+        int savedLanguage = PlayerPrefs.GetInt("Language", (int)Language.Turkish);
+        currentLanguage = (Language)savedLanguage;
+        GameSettings.SelectedLanguage = currentLanguage;
+    }
+
+    public void SetLanguage(Language newLanguage)
+    {
+        currentLanguage = newLanguage;
+        GameSettings.SetLanguage(newLanguage);
+
         RefreshAllTexts();
+        OnLanguageChanged?.Invoke();
+    }
+
+    public Language GetCurrentLanguage()
+    {
+        return currentLanguage;
+    }
+
+    public string GetText(string key)
+    {
+        if (string.IsNullOrEmpty(key))
+        {
+            return "";
+        }
+
+        Dictionary<string, string> targetDict = (currentLanguage == Language.Turkish) ? tr : en;
+
+        if (targetDict.TryGetValue(key, out string translated))
+        {
+            return translated;
+        }
+
+        if (tr.TryGetValue(key, out string fallbackTr))
+        {
+            return fallbackTr;
+        }
+
+        return key;
+    }
+
+    public void RefreshAllTexts()
+    {
+        LocalizedText[] localizedTexts = FindObjectsByType<LocalizedText>(FindObjectsSortMode.None);
+        foreach (LocalizedText localizedText in localizedTexts)
+        {
+            if (localizedText != null)
+            {
+                localizedText.RefreshText();
+            }
+        }
     }
 
     private void LoadTexts()
@@ -64,8 +118,8 @@ public class LanguageManager : MonoBehaviour
         Add("settings.visual_theme", "Görünüm", "Appearance");
         Add("settings.light", "Aydınlık", "Light");
         Add("settings.dark", "Karanlık", "Dark");
-        Add("settings.bgm_volume", "BGM Volume", "BGM Volume");
-        Add("settings.sfx_volume", "SFX Volume", "SFX Volume");
+        Add("settings.bgm_volume", "Müzik Sesi", "Music Volume");
+        Add("settings.sfx_volume", "Efekt Sesi", "SFX Volume");
         Add("settings.fullscreen", "Tam Ekran", "Fullscreen");
         Add("settings.show_cards", "Başta Göster", "Show At Start");
         Add("settings.top_right_settings", "Ayarlar Butonu Sağ Üstte", "Settings Button Top Right");
@@ -74,40 +128,17 @@ public class LanguageManager : MonoBehaviour
         // Scores
         Add("scores.title", "Skorlar", "Scores");
         Add("scores.reset", "Skorları Sıfırla", "Reset Scores");
-
-        // Achievements
-        Add("achievements.title", "Başarılar", "Achievements");
-        Add("achievements.reset", "Başarıları Sıfırla", "Reset Achievements");
-
-        // Game UI
-        Add("game.time", "Süre", "Time");
-        Add("game.move", "Hamle", "Moves");
-        Add("game.score", "Skor", "Score");
-        Add("game.hint", "İpucu", "Hint");
-        Add("game.pause", "Duraklat", "Pause");
-        Add("game.resume", "Devam Et", "Resume");
-        Add("game.restart", "Yeniden Başlat", "Restart");
-        Add("game.main_menu", "Ana Menü", "Main Menu");
-
-        // Game Over
-        Add("game.win", "Kazandın!", "You Won!");
-        Add("game.lose", "Kaybettin!", "You Lost!");
-        Add("game.match_result", "Maç Sonucu", "Match Result");
-        Add("game.new_record", "Yeni Rekor!", "New Record!");
-        Add("game.best_score", "En İyi Skor", "Best Score");
-        Add("game.new_achievement", "Yeni Başarım Kazanıldı!", "New Achievement Unlocked!");
-
-        // General
-        Add("common.opened", "AÇILDI", "UNLOCKED");
-        Add("common.locked", "KİLİTLİ", "LOCKED");
-
-        // Scores
         Add("scores.easy", "Kolay", "Easy");
         Add("scores.medium", "Orta", "Medium");
         Add("scores.hard", "Zor", "Hard");
         Add("scores.very_hard", "Çok Zor", "Very Hard");
 
         // Achievements
+        Add("achievements.title", "Başarılar", "Achievements");
+        Add("achievements.reset", "Başarıları Sıfırla", "Reset Achievements");
+        Add("common.opened", "AÇILDI", "UNLOCKED");
+        Add("common.locked", "KİLİTLİ", "LOCKED");
+
         Add("achievements.first_win.name", "İlk Zafer", "First Victory");
         Add("achievements.first_win.desc", "İlk kez bir oyunu kazandın.", "Win your first game.");
 
@@ -171,28 +202,28 @@ public class LanguageManager : MonoBehaviour
         Add("achievements.fifth_win.name", "Beşinci Zafer", "Fifth Victory");
         Add("achievements.fifth_win.desc", "Toplam 5 oyun kazandın.", "Win 5 games in total.");
 
-        // In Game UI
+        // In-Game UI & Game Over
         Add("game.time", "Süre", "Time");
         Add("game.moves", "Hamle", "Moves");
+        Add("game.move", "Hamle", "Moves");
         Add("game.score", "Skor", "Score");
         Add("game.hint", "İpucu", "Hint");
-
         Add("game.pause", "Duraklat", "Pause");
         Add("game.resume", "Devam Et", "Resume");
-
+        Add("game.restart", "Yeniden Başlat", "Restart");
+        Add("game.main_menu", "Ana Menü", "Main Menu");
         Add("game.you", "Sen", "You");
         Add("game.bot", "Bot", "Bot");
         Add("game.player1", "Oyuncu 1", "Player 1");
         Add("game.player2", "Oyuncu 2", "Player 2");
         Add("game.turn", "Sıra", "Turn");
-
         Add("game.won", "Kazandın!", "You Won!");
+        Add("game.win", "Kazandın!", "You Won!");
         Add("game.lost", "Kaybettin!", "You Lost!");
+        Add("game.lose", "Kaybettin!", "You Lost!");
         Add("game.match_result", "Maç Sonucu", "Match Result");
-
         Add("game.winner", "Kazanan", "Winner");
         Add("game.draw", "Sonuç: Berabere", "Result: Draw");
-
         Add("game.reason", "Sebep", "Reason");
         Add("game.difficulty", "Zorluk", "Difficulty");
         Add("game.used_hint", "Kullanılan İpucu", "Used Hints");
@@ -200,35 +231,25 @@ public class LanguageManager : MonoBehaviour
         Add("game.best_score", "En İyi Skor", "Best Score");
         Add("game.new_achievement", "Yeni Başarım Kazanıldı!", "New Achievement Unlocked!");
         Add("game.more_achievements", "başarım daha", "more achievements");
-
         Add("game.reason_time_over", "Süre doldu!", "Time is up!");
         Add("game.reason_move_over", "Hamle hakkın bitti!", "No moves left!");
         Add("game.second_short", "sn", "sec");
 
-        Add("game.restart", "Yeniden Başlat", "Restart");
-        Add("game.main_menu", "Ana Menü", "Main Menu");
-
+        // Pause
         Add("pause.title", "Oyun Duraklatıldı", "Game Paused");
         Add("pause.restart", "Yeniden Başlat", "Restart");
         Add("pause.main_menu", "Ana Menü", "Main Menu");
-        Add("pause.info","Devam etmek için\nDevam Et butonuna bas.","Press the Resume button\nto continue.");
-
-        Add("settings.card_theme", "Kart Teması", "Card Theme");
-        Add("settings.bgm_volume", "Müzik Sesi", "Music Volume");
-        Add("settings.sfx_volume", "Efekt Sesi", "SFX Volume");
+        Add("pause.info", "Devam etmek için\nDevam Et butonuna bas.", "Press the Resume button\nto continue.");
 
         // Tooltips - Settings
         Add("tooltip.language_turkish", "Oyunun dilini Türkçe yapar.", "Changes the game language to Turkish.");
         Add("tooltip.language_english", "Oyunun dilini İngilizce yapar.", "Changes the game language to English.");
-
         Add("tooltip.theme_shapes", "Kartlarda şekil simgelerini kullanır.", "Uses shape icons on the cards.");
         Add("tooltip.theme_animals", "Kartlarda hayvan simgelerini kullanır.", "Uses animal icons on the cards.");
         Add("tooltip.theme_fruits", "Kartlarda meyve simgelerini kullanır.", "Uses fruit icons on the cards.");
         Add("tooltip.theme_emojis", "Kartlarda emoji simgelerini kullanır.", "Uses emoji icons on the cards.");
-
         Add("tooltip.visual_light", "Oyunun görünümünü aydınlık temaya geçirir.", "Switches the game to light theme.");
         Add("tooltip.visual_dark", "Oyunun görünümünü karanlık temaya geçirir.", "Switches the game to dark theme.");
-
         Add("tooltip.fullscreen", "Oyunu tam ekran modunda açar veya kapatır.", "Turns fullscreen mode on or off.");
         Add("tooltip.show_cards_start", "Oyun başında kartları kısa süreliğine açık gösterir.", "Briefly shows the cards at the start of the game.");
         Add("tooltip.settings_top_right", "Açıkken ayarlar butonu sağ üstte görünür, kapalıyken menü içinde yer alır.", "When enabled, the settings button appears at the top right. When disabled, it appears in the menu.");
@@ -238,39 +259,12 @@ public class LanguageManager : MonoBehaviour
 
     private void Add(string key, string turkishText, string englishText)
     {
+        if (string.IsNullOrEmpty(key))
+        {
+            return;
+        }
+
         tr[key] = turkishText;
         en[key] = englishText;
-    }
-
-    public string GetText(string key)
-    {
-        Dictionary<string, string> selectedDictionary =
-            GameSettings.SelectedLanguage == Language.Turkish ? tr : en;
-
-        if (selectedDictionary.ContainsKey(key))
-        {
-            return selectedDictionary[key];
-        }
-
-        return key;
-    }
-
-    public void SetLanguage(Language language)
-    {
-        GameSettings.SetLanguage(language);
-        RefreshAllTexts();
-    }
-
-    public void RefreshAllTexts()
-    {
-        LocalizedText[] texts = FindObjectsByType<LocalizedText>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None
-        );
-
-        foreach (LocalizedText text in texts)
-        {
-            text.RefreshText();
-        }
     }
 }

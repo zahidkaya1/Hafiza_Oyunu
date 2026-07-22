@@ -82,7 +82,7 @@ public static class AchievementManager
         PlayerPrefs.SetInt(key, 1);
         PlayerPrefs.Save();
 
-        Debug.Log("Başarı açıldı: " + GetAchievementName(key));
+        Debug.Log("BaÅŸarÄ±m aÃ§Ä±ldÄ±: " + GetAchievementName(key));
         return true;
     }
 
@@ -107,7 +107,7 @@ public static class AchievementManager
         {
             PlayerPrefs.SetInt(WonMedium, 1);
         }
-        else if (difficultyName.Contains("Çok Zor"))
+        else if (difficultyName.Contains("Ã‡ok Zor"))
         {
             PlayerPrefs.SetInt(WonVeryHard, 1);
         }
@@ -222,148 +222,158 @@ public static class AchievementManager
 
     public static string GetAchievementName(string key)
     {
+        string nameKey = GetAchievementNameKey(key);
+        if (!string.IsNullOrEmpty(nameKey) && LanguageManager.Instance != null)
+        {
+            return LanguageManager.Instance.GetText(nameKey);
+        }
+
         switch (key)
         {
             case FirstWin:
-                return "İlk Zafer";
+                return "Ä°lk Zafer";
 
             case NoHintWin:
-                return "İpucu Kullanmadan Kazan";
+                return "Ä°pucu Kullanmadan Kazan";
 
             case PerfectMemory:
-                return "Mükemmel Hafıza";
+                return "MÃ¼kemmel HafÄ±za";
 
             case FastPlayer:
-                return "Hızlı Oyuncu";
+                return "HÄ±zlÄ± Oyuncu";
 
             case HardModeMaster:
-                return "Zor Mod Ustası";
+                return "Zor Mod UstasÄ±";
 
             case VeryHardModeConqueror:
-                return "Çok Zor Mod Fatihi";
+                return "Ã‡ok Zor Mod Fatihi";
 
             case BeatBot:
                 return "Botu Yendin";
 
             case FlawlessMaster:
-                return "Hatasız Usta";
+                return "HatasÄ±z Usta";
 
             case PerfectGame:
-                return "Mükemmel Oyun";
+                return "MÃ¼kemmel Oyun";
 
             case LastBreath:
                 return "Son Nefes";
 
             case MoveMaster:
-                return "Hamle Ustası";
+                return "Hamle UstasÄ±";
 
             case LastResort:
-                return "Son Çare";
+                return "Son Ã‡are";
 
             case AllDifficultiesMaster:
-                return "Tüm Zorlukların Efendisi";
+                return "TÃ¼m ZorluklarÄ±n Efendisi";
 
             case ThemeCollector:
                 return "Tema Koleksiyoncusu";
 
             case ThemeMaster:
-                return "Tema Ustası";
+                return "Tema UstasÄ±";
 
             case DarkMemory:
-                return "Karanlıkta Hafıza";
+                return "KaranlÄ±kta HafÄ±za";
 
             case NoPreviewWin:
-                return "Ön İzlemesiz Zafer";
+                return "Ã–n Ä°zlemesiz Zafer";
 
             case HardPath:
-                return "Zor Yolu Seçtin";
+                return "Zor Yolu SeÃ§tin";
 
             case FlawlessBotWin:
                 return "Botu Ezici Yendin";
 
             case DuelWinner:
-                return "Düello Galibi";
+                return "DÃ¼ello Galibi";
 
             case FifthWin:
-                return "Beşinci Zafer";
+                return "BeÅŸinci Zafer";
 
             default:
-                return "Bilinmeyen Başarı";
+                return "Bilinmeyen BaÅŸarÄ±";
         }
     }
 
     public static string GetAchievementDescription(string key)
     {
+        string descKey = GetAchievementDescriptionKey(key);
+        if (!string.IsNullOrEmpty(descKey) && LanguageManager.Instance != null)
+        {
+            return LanguageManager.Instance.GetText(descKey);
+        }
+
         switch (key)
         {
             case FirstWin:
-                return "İlk kez bir oyunu kazandın.";
+                return "Ä°lk kez bir oyunu kazandÄ±n.";
 
             case NoHintWin:
-                return "Hiç ipucu kullanmadan kazandın.";
+                return "HiÃ§ ipucu kullanmadan kazandÄ±n.";
 
             case PerfectMemory:
-                return "Hiç yanlış eşleşme yapmadan kazandın.";
+                return "HiÃ§ yanlÄ±ÅŸ eÅŸleÅŸme yapmadan kazandÄ±n.";
 
             case FastPlayer:
-                return "Oyunu 30 saniyenin altında kazandın.";
+                return "Oyunu 30 saniyenin altÄ±nda kazandÄ±n.";
 
             case HardModeMaster:
-                return "Zor modda oyunu kazandın.";
+                return "Zor modda oyunu kazandÄ±n.";
 
             case VeryHardModeConqueror:
-                return "Çok Zor modda oyunu kazandın.";
+                return "Ã‡ok Zor modda oyunu kazandÄ±n.";
 
             case BeatBot:
-                return "Botu yenerek oyunu kazandın.";
+                return "Botu yenerek oyunu kazandÄ±n.";
 
             case FlawlessMaster:
-                return "En fazla 2 yanlış eşleşme yaparak kazandın.";
+                return "En fazla 2 yanlÄ±ÅŸ eÅŸleÅŸme yaparak kazandÄ±n.";
 
             case PerfectGame:
-                return "Hiç yanlış yapmadan ve hiç ipucu kullanmadan kazandın.";
+                return "HiÃ§ yanlÄ±ÅŸ yapmadan ve hiÃ§ ipucu kullanmadan kazandÄ±n.";
 
             case LastBreath:
-                return "Oyunu son 5 saniye içinde kazandın.";
+                return "Oyunu son 5 saniye iÃ§inde kazandÄ±n.";
 
             case MoveMaster:
-                return "Oyunu çok az hamleyle kazandın.";
+                return "Oyunu Ã§ok az hamleyle kazandÄ±n.";
 
             case LastResort:
-                return "Son çiftte ipucu kullanarak kazandın.";
+                return "Son Ã§iftte ipucu kullanarak kazandÄ±n.";
 
             case AllDifficultiesMaster:
-                return "Kolay, Orta, Zor ve Çok Zor modların hepsini kazandın.";
+                return "Kolay, Orta, Zor ve Ã‡ok Zor modlarÄ±n hepsini kazandÄ±n.";
 
             case ThemeCollector:
-                return "Tüm kart temalarıyla en az bir oyun kazandın.";
+                return "TÃ¼m kart temalarÄ±yla en az bir oyun kazandÄ±n.";
 
             case ThemeMaster:
-                return "Tüm temalarla Zor veya Çok Zor modda kazandın.";
+                return "TÃ¼m temalarla Zor veya Ã‡ok Zor modda kazandÄ±n.";
 
             case DarkMemory:
-                return "Karanlık tema açıkken oyun kazandın.";
+                return "KaranlÄ±k tema aÃ§Ä±kken oyun kazandÄ±n.";
 
             case NoPreviewWin:
-                return "Başlangıçta kart gösterme kapalıyken kazandın.";
+                return "BaÅŸlangÄ±Ã§ta kart gÃ¶sterme kapalÄ±yken kazandÄ±n.";
 
             case HardPath:
-                return "Ön izleme kapalıyken Zor veya Çok Zor modda kazandın.";
+                return "Ã–n izleme kapalÄ±yken Zor veya Ã‡ok Zor modda kazandÄ±n.";
 
             case FlawlessBotWin:
-                return "Botu hiç puan alamadan yendin.";
+                return "Botu hiÃ§ puan alamadan yendin.";
 
             case DuelWinner:
-                return "İki kişilik modda bir maç kazandın.";
+                return "Ä°ki kiÅŸilik modda bir maÃ§ kazandÄ±n.";
 
             case FifthWin:
-                return "Toplam 5 oyun kazandın.";
+                return "Toplam 5 oyun kazandÄ±n.";
 
             default:
                 return "";
         }
-
-
     }
 
     public static string GetAchievementNameKey(string key)

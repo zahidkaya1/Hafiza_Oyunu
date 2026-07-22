@@ -140,6 +140,11 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+        }
+
         rows = GameSettings.Rows;
         columns = GameSettings.Columns;
 
@@ -163,6 +168,21 @@ public class GameManager : MonoBehaviour
 
         CreateBoard();
         UpdateAllUI();
+    }
+
+    private void OnDestroy()
+    {
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+        }
+    }
+
+    private void HandleLanguageChanged()
+    {
+        UpdateAllUI();
+        RefreshLocalizedTexts();
+        RefreshGameOverTexts();
     }
 
     private float GetPreviewDurationByDifficulty()

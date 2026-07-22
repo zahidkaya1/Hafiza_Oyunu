@@ -1,4 +1,4 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -75,15 +75,23 @@ public class MenuManager : MonoBehaviour
             settingsPopupPanel.SetActive(false);
 
         InitializeSettingsControls();
-        UpdateSelectedSettingsUI();
-        UpdateSettingsButtonVisibility();
 
         if (LanguageManager.Instance != null)
         {
+            LanguageManager.Instance.OnLanguageChanged += UpdateSelectedSettingsUI;
             LanguageManager.Instance.RefreshAllTexts();
         }
 
         UpdateSelectedSettingsUI();
+        UpdateSettingsButtonVisibility();
+    }
+
+    private void OnDestroy()
+    {
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged -= UpdateSelectedSettingsUI;
+        }
     }
 
     public void OpenAchievementsPanel()
@@ -393,16 +401,20 @@ public class MenuManager : MonoBehaviour
                 ? "✓ " + T("settings.dark")
                 : T("settings.dark")
         );
+        Language currentLang = (LanguageManager.Instance != null)
+            ? LanguageManager.Instance.GetCurrentLanguage()
+            : GameSettings.SelectedLanguage;
+
         SetButtonText(
-    turkishLanguageButton,
-    GameSettings.SelectedLanguage == Language.Turkish
-        ? "✓ " + T("settings.turkish")
-        : T("settings.turkish")
-);
+            turkishLanguageButton,
+            currentLang == Language.Turkish
+                ? "✓ " + T("settings.turkish")
+                : T("settings.turkish")
+        );
 
         SetButtonText(
             englishLanguageButton,
-            GameSettings.SelectedLanguage == Language.English
+            currentLang == Language.English
                 ? "✓ " + T("settings.english")
                 : T("settings.english")
         );
