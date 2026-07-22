@@ -26,3 +26,5 @@ ExportedObj/
 *.VC.db
 sysinfo.txt
 crashlytics-build.properties
+.agents/
+

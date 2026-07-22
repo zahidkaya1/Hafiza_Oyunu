@@ -360,64 +360,101 @@ public class MenuManager : MonoBehaviour
     }
     private void UpdateSelectedSettingsUI()
     {
-        SetButtonText(
-            shapesThemeButton,
-            GameSettings.SelectedCardTheme == CardTheme.Shapes
-                ? "✓ " + T("settings.shapes")
-                : T("settings.shapes")
-        );
-
-        SetButtonText(
-            animalsThemeButton,
-            GameSettings.SelectedCardTheme == CardTheme.Animals
-                ? "✓ " + T("settings.animals")
-                : T("settings.animals")
-        );
-
-        SetButtonText(
-            fruitsThemeButton,
-            GameSettings.SelectedCardTheme == CardTheme.Fruits
-                ? "✓ " + T("settings.fruits")
-                : T("settings.fruits")
-        );
-
-        SetButtonText(
-            emojisThemeButton,
-            GameSettings.SelectedCardTheme == CardTheme.Emojis
-                ? "✓ " + T("settings.emojis")
-                : T("settings.emojis")
-        );
-
-        SetButtonText(
-            lightThemeButton,
-            GameSettings.SelectedVisualTheme == VisualTheme.Light
-                ? "✓ " + T("settings.light")
-                : T("settings.light")
-        );
-
-        SetButtonText(
-            darkThemeButton,
-            GameSettings.SelectedVisualTheme == VisualTheme.Dark
-                ? "✓ " + T("settings.dark")
-                : T("settings.dark")
-        );
+        // 1. Language Active Selection
         Language currentLang = (LanguageManager.Instance != null)
             ? LanguageManager.Instance.GetCurrentLanguage()
             : GameSettings.SelectedLanguage;
 
-        SetButtonText(
-            turkishLanguageButton,
-            currentLang == Language.Turkish
-                ? "✓ " + T("settings.turkish")
-                : T("settings.turkish")
-        );
+        SetIndicatorState(turkishLanguageButton, currentLang == Language.Turkish);
+        SetIndicatorState(englishLanguageButton, currentLang == Language.English);
 
-        SetButtonText(
-            englishLanguageButton,
-            currentLang == Language.English
-                ? "✓ " + T("settings.english")
-                : T("settings.english")
-        );
+        // 2. Appearance (Visual Theme) Active Selection
+        SetIndicatorState(lightThemeButton, GameSettings.SelectedVisualTheme == VisualTheme.Light);
+        SetIndicatorState(darkThemeButton, GameSettings.SelectedVisualTheme == VisualTheme.Dark);
+
+        // 3. Card Theme Active Selection
+        SetIndicatorState(shapesThemeButton, GameSettings.SelectedCardTheme == CardTheme.Shapes);
+        SetIndicatorState(animalsThemeButton, GameSettings.SelectedCardTheme == CardTheme.Animals);
+        SetIndicatorState(fruitsThemeButton, GameSettings.SelectedCardTheme == CardTheme.Fruits);
+        SetIndicatorState(emojisThemeButton, GameSettings.SelectedCardTheme == CardTheme.Emojis);
+
+        // 4. Fullscreen & Toggles Active State Sync
+        if (fullscreenToggle != null)
+        {
+            fullscreenToggle.SetIsOnWithoutNotify(GameSettings.IsFullscreen);
+        }
+
+        if (showCardsAtStartToggle != null)
+        {
+            showCardsAtStartToggle.SetIsOnWithoutNotify(GameSettings.ShowCardsAtStart);
+        }
+
+        if (settingsButtonPositionToggle != null)
+        {
+            settingsButtonPositionToggle.SetIsOnWithoutNotify(GameSettings.UseTopRightSettingsButton);
+        }
+
+        // Keep button labels localized cleanly without prefix pollution
+        RefreshSettingsButtonTexts();
+    }
+
+    private GameObject EnsureSelectionIndicator(Button button)
+    {
+        if (button == null) return null;
+
+        Transform existing = button.transform.Find("SelectionIndicator");
+        if (existing != null)
+        {
+            return existing.gameObject;
+        }
+
+        GameObject indicatorObj = new GameObject("SelectionIndicator");
+        indicatorObj.transform.SetParent(button.transform, false);
+
+        RectTransform rect = indicatorObj.AddComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0f, 0.5f);
+        rect.anchorMax = new Vector2(0f, 0.5f);
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.anchoredPosition = new Vector2(12f, 0f);
+        rect.sizeDelta = new Vector2(10f, 10f);
+
+        Image img = indicatorObj.AddComponent<Image>();
+        if (ColorUtility.TryParseHtmlString("#2EC047", out Color greenColor))
+        {
+            img.color = greenColor;
+        }
+        else
+        {
+            img.color = new Color(0.18f, 0.75f, 0.28f, 1f);
+        }
+        img.raycastTarget = false;
+
+        return indicatorObj;
+    }
+
+    private void SetIndicatorState(Button button, bool isSelected)
+    {
+        if (button == null) return;
+
+        GameObject indicatorObj = EnsureSelectionIndicator(button);
+        if (indicatorObj != null)
+        {
+            indicatorObj.SetActive(isSelected);
+        }
+    }
+
+    private void RefreshSettingsButtonTexts()
+    {
+        SetButtonText(shapesThemeButton, T("settings.shapes"));
+        SetButtonText(animalsThemeButton, T("settings.animals"));
+        SetButtonText(fruitsThemeButton, T("settings.fruits"));
+        SetButtonText(emojisThemeButton, T("settings.emojis"));
+
+        SetButtonText(lightThemeButton, T("settings.light"));
+        SetButtonText(darkThemeButton, T("settings.dark"));
+
+        SetButtonText(turkishLanguageButton, T("settings.turkish"));
+        SetButtonText(englishLanguageButton, T("settings.english"));
     }
 
     private void SetButtonText(Button button, string text)
