@@ -1,0 +1,276 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+public class LanguageManager : MonoBehaviour
+{
+    public static LanguageManager Instance;
+
+    private Dictionary<string, string> tr = new Dictionary<string, string>();
+    private Dictionary<string, string> en = new Dictionary<string, string>();
+
+    private void Awake()
+    {
+        if (Instance != null && Instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        Instance = this;
+
+        GameSettings.LoadSettings();
+
+        LoadTexts();
+    }
+
+    private void Start()
+    {
+        RefreshAllTexts();
+    }
+
+    private void LoadTexts()
+    {
+        tr.Clear();
+        en.Clear();
+
+        // Main Menu
+        Add("title.game", "HAFIZA OYUNU", "MEMORY GAME");
+        Add("main.single_player", "Tek Kişilik", "Single Player");
+        Add("main.two_player", "İki Kişilik", "Two Player");
+        Add("main.bot", "Botla Oyna", "Play With Bot");
+        Add("main.scores", "Skorlar", "Scores");
+        Add("main.achievements", "Başarılar", "Achievements");
+        Add("main.settings", "Ayarlar", "Settings");
+        Add("main.exit", "Oyundan Çık", "Exit Game");
+
+        // Difficulty
+        Add("difficulty.title", "Zorluk Seç", "Select Difficulty");
+        Add("difficulty.easy", "Kolay", "Easy");
+        Add("difficulty.medium", "Orta", "Medium");
+        Add("difficulty.hard", "Zor", "Hard");
+        Add("difficulty.very_hard", "Çok Zor", "Very Hard");
+        Add("difficulty.back", "Geri Dön", "Back");
+
+        // Settings
+        Add("settings.title", "Ayarlar", "Settings");
+        Add("settings.language", "Dil", "Language");
+        Add("settings.turkish", "Türkçe", "Turkish");
+        Add("settings.english", "İngilizce", "English");
+        Add("settings.card_theme", "Kart Teması", "Card Theme");
+        Add("settings.shapes", "Şekiller", "Shapes");
+        Add("settings.animals", "Hayvanlar", "Animals");
+        Add("settings.fruits", "Meyveler", "Fruits");
+        Add("settings.emojis", "Emojiler", "Emojis");
+        Add("settings.visual_theme", "Görünüm", "Appearance");
+        Add("settings.light", "Aydınlık", "Light");
+        Add("settings.dark", "Karanlık", "Dark");
+        Add("settings.bgm_volume", "BGM Volume", "BGM Volume");
+        Add("settings.sfx_volume", "SFX Volume", "SFX Volume");
+        Add("settings.fullscreen", "Tam Ekran", "Fullscreen");
+        Add("settings.show_cards", "Başta Göster", "Show At Start");
+        Add("settings.top_right_settings", "Ayarlar Butonu Sağ Üstte", "Settings Button Top Right");
+        Add("settings.close", "Kapat", "Close");
+
+        // Scores
+        Add("scores.title", "Skorlar", "Scores");
+        Add("scores.reset", "Skorları Sıfırla", "Reset Scores");
+
+        // Achievements
+        Add("achievements.title", "Başarılar", "Achievements");
+        Add("achievements.reset", "Başarıları Sıfırla", "Reset Achievements");
+
+        // Game UI
+        Add("game.time", "Süre", "Time");
+        Add("game.move", "Hamle", "Moves");
+        Add("game.score", "Skor", "Score");
+        Add("game.hint", "İpucu", "Hint");
+        Add("game.pause", "Duraklat", "Pause");
+        Add("game.resume", "Devam Et", "Resume");
+        Add("game.restart", "Yeniden Başlat", "Restart");
+        Add("game.main_menu", "Ana Menü", "Main Menu");
+
+        // Game Over
+        Add("game.win", "Kazandın!", "You Won!");
+        Add("game.lose", "Kaybettin!", "You Lost!");
+        Add("game.match_result", "Maç Sonucu", "Match Result");
+        Add("game.new_record", "Yeni Rekor!", "New Record!");
+        Add("game.best_score", "En İyi Skor", "Best Score");
+        Add("game.new_achievement", "Yeni Başarı Kazanıldı! 🏅", "New Achievement Unlocked! 🏅");
+
+        // General
+        Add("common.opened", "AÇILDI", "UNLOCKED");
+        Add("common.locked", "KİLİTLİ", "LOCKED");
+
+        // Scores
+        Add("scores.easy", "Kolay", "Easy");
+        Add("scores.medium", "Orta", "Medium");
+        Add("scores.hard", "Zor", "Hard");
+        Add("scores.very_hard", "Çok Zor", "Very Hard");
+
+        // Achievements
+        Add("achievements.first_win.name", "İlk Zafer", "First Victory");
+        Add("achievements.first_win.desc", "İlk kez bir oyunu kazandın.", "Win your first game.");
+
+        Add("achievements.no_hint.name", "İpucu Kullanmadan Kazan", "No-Hint Victory");
+        Add("achievements.no_hint.desc", "Hiç ipucu kullanmadan kazandın.", "Win without using any hints.");
+
+        Add("achievements.perfect_memory.name", "Mükemmel Hafıza", "Perfect Memory");
+        Add("achievements.perfect_memory.desc", "Hiç yanlış eşleşme yapmadan kazandın.", "Win without making a wrong match.");
+
+        Add("achievements.fast_player.name", "Hızlı Oyuncu", "Fast Player");
+        Add("achievements.fast_player.desc", "Oyunu 30 saniyenin altında kazandın.", "Win the game in under 30 seconds.");
+
+        Add("achievements.hard_master.name", "Zor Mod Ustası", "Hard Mode Master");
+        Add("achievements.hard_master.desc", "Zor modda oyunu kazandın.", "Win in Hard mode.");
+
+        Add("achievements.very_hard.name", "Çok Zor Mod Fatihi", "Very Hard Conqueror");
+        Add("achievements.very_hard.desc", "Çok Zor modda oyunu kazandın.", "Win in Very Hard mode.");
+
+        Add("achievements.beat_bot.name", "Botu Yendin", "You Beat the Bot");
+        Add("achievements.beat_bot.desc", "Botu yenerek oyunu kazandın.", "Beat the bot.");
+
+        Add("achievements.flawless_master.name", "Hatasız Usta", "Flawless Master");
+        Add("achievements.flawless_master.desc", "En fazla 2 yanlış eşleşme yaparak kazandın.", "Win with at most 2 wrong matches.");
+
+        Add("achievements.perfect_game.name", "Mükemmel Oyun", "Perfect Game");
+        Add("achievements.perfect_game.desc", "Hiç yanlış yapmadan ve hiç ipucu kullanmadan kazandın.", "Win without mistakes and without using hints.");
+
+        Add("achievements.last_breath.name", "Son Nefes", "Last Breath");
+        Add("achievements.last_breath.desc", "Oyunu son 5 saniye içinde kazandın.", "Win in the last 5 seconds.");
+
+        Add("achievements.move_master.name", "Hamle Ustası", "Move Master");
+        Add("achievements.move_master.desc", "Oyunu çok az hamleyle kazandın.", "Win with very few moves.");
+
+        Add("achievements.last_resort.name", "Son Çare", "Last Resort");
+        Add("achievements.last_resort.desc", "Son çiftte ipucu kullanarak kazandın.", "Use a hint on the final pair and win.");
+
+        Add("achievements.all_difficulties.name", "Tüm Zorlukların Efendisi", "Master of All Difficulties");
+        Add("achievements.all_difficulties.desc", "Kolay, Orta, Zor ve Çok Zor modların hepsini kazandın.", "Win on Easy, Medium, Hard and Very Hard.");
+
+        Add("achievements.theme_collector.name", "Tema Koleksiyoncusu", "Theme Collector");
+        Add("achievements.theme_collector.desc", "Tüm kart temalarıyla en az bir oyun kazandın.", "Win at least once with every card theme.");
+
+        Add("achievements.theme_master.name", "Tema Ustası", "Theme Master");
+        Add("achievements.theme_master.desc", "Tüm temalarla Zor veya Çok Zor modda kazandın.", "Win with every theme on Hard or Very Hard.");
+
+        Add("achievements.dark_memory.name", "Karanlıkta Hafıza", "Memory in the Dark");
+        Add("achievements.dark_memory.desc", "Karanlık tema açıkken oyun kazandın.", "Win while dark theme is active.");
+
+        Add("achievements.no_preview.name", "Ön İzlemesiz Zafer", "No-Preview Victory");
+        Add("achievements.no_preview.desc", "Başlangıçta kart gösterme kapalıyken kazandın.", "Win with start preview disabled.");
+
+        Add("achievements.hard_path.name", "Zor Yolu Seçtin", "The Hard Way");
+        Add("achievements.hard_path.desc", "Ön izleme kapalıyken Zor veya Çok Zor modda kazandın.", "Win on Hard or Very Hard with preview disabled.");
+
+        Add("achievements.flawless_bot.name", "Botu Ezici Yendin", "Crushed the Bot");
+        Add("achievements.flawless_bot.desc", "Botu hiç puan alamadan yendin.", "Beat the bot without letting it score.");
+
+        Add("achievements.duel_winner.name", "Düello Galibi", "Duel Winner");
+        Add("achievements.duel_winner.desc", "İki kişilik modda bir maç kazandın.", "Win a two-player match.");
+
+        Add("achievements.fifth_win.name", "Beşinci Zafer", "Fifth Victory");
+        Add("achievements.fifth_win.desc", "Toplam 5 oyun kazandın.", "Win 5 games in total.");
+
+        // In Game UI
+        Add("game.time", "Süre", "Time");
+        Add("game.moves", "Hamle", "Moves");
+        Add("game.score", "Skor", "Score");
+        Add("game.hint", "İpucu", "Hint");
+
+        Add("game.pause", "Duraklat", "Pause");
+        Add("game.resume", "Devam Et", "Resume");
+
+        Add("game.you", "Sen", "You");
+        Add("game.bot", "Bot", "Bot");
+        Add("game.player1", "Oyuncu 1", "Player 1");
+        Add("game.player2", "Oyuncu 2", "Player 2");
+        Add("game.turn", "Sıra", "Turn");
+
+        Add("game.won", "Kazandın!", "You Won!");
+        Add("game.lost", "Kaybettin!", "You Lost!");
+        Add("game.match_result", "Maç Sonucu", "Match Result");
+
+        Add("game.winner", "Kazanan", "Winner");
+        Add("game.draw", "Sonuç: Berabere", "Result: Draw");
+
+        Add("game.reason", "Sebep", "Reason");
+        Add("game.difficulty", "Zorluk", "Difficulty");
+        Add("game.used_hint", "Kullanılan İpucu", "Used Hints");
+        Add("game.new_record", "Yeni Rekor!", "New Record!");
+        Add("game.best_score", "En İyi Skor", "Best Score");
+        Add("game.new_achievement", "Yeni Başarı Kazanıldı!", "Achievement Unlocked!");
+        Add("game.more_achievements", "başarım daha", "more achievements");
+
+        Add("game.reason_time_over", "Süre doldu!", "Time is up!");
+        Add("game.reason_move_over", "Hamle hakkın bitti!", "No moves left!");
+        Add("game.second_short", "sn", "sec");
+
+        Add("game.restart", "Yeniden Başlat", "Restart");
+        Add("game.main_menu", "Ana Menü", "Main Menu");
+
+        Add("pause.title", "Oyun Duraklatıldı", "Game Paused");
+        Add("pause.restart", "Yeniden Başlat", "Restart");
+        Add("pause.main_menu", "Ana Menü", "Main Menu");
+        Add("pause.info","Devam etmek için\nDevam Et butonuna bas.","Press the Resume button\nto continue.");
+
+        Add("settings.card_theme", "Kart Teması", "Card Theme");
+        Add("settings.bgm_volume", "Müzik Sesi", "Music Volume");
+        Add("settings.sfx_volume", "Efekt Sesi", "SFX Volume");
+
+        // Tooltips - Settings
+        Add("tooltip.language_turkish", "Oyunun dilini Türkçe yapar.", "Changes the game language to Turkish.");
+        Add("tooltip.language_english", "Oyunun dilini İngilizce yapar.", "Changes the game language to English.");
+
+        Add("tooltip.theme_shapes", "Kartlarda şekil simgelerini kullanır.", "Uses shape icons on the cards.");
+        Add("tooltip.theme_animals", "Kartlarda hayvan simgelerini kullanır.", "Uses animal icons on the cards.");
+        Add("tooltip.theme_fruits", "Kartlarda meyve simgelerini kullanır.", "Uses fruit icons on the cards.");
+        Add("tooltip.theme_emojis", "Kartlarda emoji simgelerini kullanır.", "Uses emoji icons on the cards.");
+
+        Add("tooltip.visual_light", "Oyunun görünümünü aydınlık temaya geçirir.", "Switches the game to light theme.");
+        Add("tooltip.visual_dark", "Oyunun görünümünü karanlık temaya geçirir.", "Switches the game to dark theme.");
+
+        Add("tooltip.fullscreen", "Oyunu tam ekran modunda açar veya kapatır.", "Turns fullscreen mode on or off.");
+        Add("tooltip.show_cards_start", "Oyun başında kartları kısa süreliğine açık gösterir.", "Briefly shows the cards at the start of the game.");
+        Add("tooltip.settings_top_right", "Açıkken ayarlar butonu sağ üstte görünür, kapalıyken menü içinde yer alır.", "When enabled, the settings button appears at the top right. When disabled, it appears in the menu.");
+        Add("tooltip.bgm_volume", "Arka plan müziğinin ses seviyesini ayarlar.", "Adjusts the background music volume.");
+        Add("tooltip.sfx_volume", "Buton ve oyun efektlerinin ses seviyesini ayarlar.", "Adjusts button and game effect volume.");
+    }
+
+    private void Add(string key, string turkishText, string englishText)
+    {
+        tr[key] = turkishText;
+        en[key] = englishText;
+    }
+
+    public string GetText(string key)
+    {
+        Dictionary<string, string> selectedDictionary =
+            GameSettings.SelectedLanguage == Language.Turkish ? tr : en;
+
+        if (selectedDictionary.ContainsKey(key))
+        {
+            return selectedDictionary[key];
+        }
+
+        return key;
+    }
+
+    public void SetLanguage(Language language)
+    {
+        GameSettings.SetLanguage(language);
+        RefreshAllTexts();
+    }
+
+    public void RefreshAllTexts()
+    {
+        LocalizedText[] texts = FindObjectsByType<LocalizedText>(
+            FindObjectsInactive.Include,
+            FindObjectsSortMode.None
+        );
+
+        foreach (LocalizedText text in texts)
+        {
+            text.RefreshText();
+        }
+    }
+}

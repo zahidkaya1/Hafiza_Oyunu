@@ -1,0 +1,1752 @@
+using UnityEngine.SceneManagement;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class GameManager : MonoBehaviour
+{
+    [Header("Board")]
+    public Transform boardParent;
+    public Card cardPrefab;
+
+    [Header("Board Layout")]
+    [SerializeField] private GridLayoutGroup boardGrid;
+
+    [Header("Theme Sprites")]
+    public List<Sprite> shapeSprites;
+    public List<Sprite> animalSprites;
+    public List<Sprite> fruitSprites;
+    public List<Sprite> emojiSprites;
+
+    private List<Sprite> activeSprites;
+
+    [Header("Grid Settings")]
+    public int rows = 4;
+    public int columns = 4;
+    public float mismatchDelay = 0.8f;
+
+    [Header("Start Preview")]
+    [SerializeField] private bool showCardsAtStart = true;
+
+    [SerializeField] private float easyPreviewDuration = 1.2f;
+    [SerializeField] private float mediumPreviewDuration = 1.1f;
+    [SerializeField] private float hardPreviewDuration = 0.9f;
+    [SerializeField] private float veryHardPreviewDuration = 0.8f;
+
+    private float previewDuration;
+
+    [Header("UI")]
+    public TMP_Text timeText;
+    public TMP_Text moveText;
+    public TMP_Text scoreText;
+
+    [Header("Hint UI")]
+    [SerializeField] private GameObject hintButton;
+    [SerializeField] private TMP_Text hintButtonTMPText;
+    [SerializeField] private Text hintButtonLegacyText;
+
+    [Header("Hint Settings")]
+    [SerializeField] private float hintShowDuration = 0.3f;
+
+    private int hintCount;
+    private int initialHintCount;
+    private bool hintActive;
+
+    [Header("Game Over UI")]
+    [SerializeField] private GameObject gameOverPanel;
+    [SerializeField] private TMP_Text gameOverTitleText;
+    [SerializeField] private TMP_Text gameOverInfoText;
+    [SerializeField] private TMP_Text gameOverAchievementText;
+
+    [Header("In Game Buttons")]
+    [SerializeField] private GameObject restartButton;
+    [SerializeField] private GameObject mainMenuButton;
+
+    [Header("Pause UI")]
+    [SerializeField] private GameObject pauseButton;
+    [SerializeField] private GameObject pausePanel;
+    [SerializeField] private TMP_Text pauseButtonTMPText;
+    [SerializeField] private Text pauseButtonLegacyText;
+
+    private bool isPaused;
+
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip flipSound;
+    [SerializeField] private AudioClip matchSound;
+    [SerializeField] private AudioClip mismatchSound;
+    [SerializeField] private AudioClip winSound;
+    [SerializeField] private AudioClip loseSound;
+
+    private float elapsedTime;
+    private int moveCount;
+    private int score;
+
+    private int bestScore;
+    private bool isNewBestScore;
+
+    private float timeLimit;
+    private int moveLimit;
+
+    private int player1Score;
+    private int player2Score;
+    private int currentPlayer = 1;
+
+    private bool gameStarted;
+    private bool gameEnded;
+
+    private Card first;
+    private Card second;
+    private bool inputLocked;
+
+    private int matchedPairs;
+    private int totalPairs;
+    private int wrongMatchCount;
+    private string unlockedAchievementText;
+    private bool usedLastPairHint;
+
+    private bool isGameWonState;
+    private string lastLoseReasonState;
+
+    private const int MaxVisibleAchievements = 2;
+
+    private List<Card> allCards = new List<Card>();
+    private Dictionary<int, List<Card>> botMemory = new Dictionary<int, List<Card>>();
+
+    private bool IsTwoPlayerMode()
+    {
+        return GameSettings.SelectedGameMode == GameMode.TwoPlayer;
+    }
+
+    private bool IsBotMode()
+    {
+        return GameSettings.SelectedGameMode == GameMode.Bot;
+    }
+
+    private bool IsCompetitiveMode()
+    {
+        return IsTwoPlayerMode() || IsBotMode();
+    }
+
+    private void Awake()
+    {
+        if (audioSource == null)
+        {
+            audioSource = GetComponent<AudioSource>();
+        }
+    }
+
+    private void Start()
+    {
+        rows = GameSettings.Rows;
+        columns = GameSettings.Columns;
+
+        timeLimit = GameSettings.TimeLimit;
+        moveLimit = GameSettings.MoveLimit;
+
+        previewDuration = GetPreviewDurationByDifficulty();
+
+        SetupGameModeUI();
+        SelectCardTheme();
+        ApplyGridLayout();
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(false);
+        }
+
+        isPaused = false;
+        Time.timeScale = 1f;
+        UpdatePauseButtonText();
+
+        CreateBoard();
+        UpdateAllUI();
+    }
+
+    private float GetPreviewDurationByDifficulty()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return easyPreviewDuration;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return mediumPreviewDuration;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return veryHardPreviewDuration;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return hardPreviewDuration;
+        }
+
+        return 2f;
+    }
+
+    private int GetHintCountByDifficulty()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return 3;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return 2;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return 1;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return 1;
+        }
+
+        return 2;
+    }
+
+    private int CalculateFinalScore()
+    {
+        int baseScore = GetBaseScoreByDifficulty();
+
+        int timePenalty = Mathf.RoundToInt(elapsedTime * 20f);
+        int movePenalty = moveCount * 120;
+
+        int usedHints = Mathf.Max(0, initialHintCount - hintCount);
+        int hintPenalty = usedHints * 800;
+
+        int finalScore = baseScore - timePenalty - movePenalty - hintPenalty;
+
+        return Mathf.Max(0, finalScore);
+    }
+
+    private int GetBaseScoreByDifficulty()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return 8000;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return 12000;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return 24000;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return 18000;
+        }
+
+        return 10000;
+    }
+
+    private string GetBestScoreKey()
+    {
+        return "BestScore_" + GameSettings.DifficultyName;
+    }
+
+    private int GetBestScore()
+    {
+        return PlayerPrefs.GetInt(GetBestScoreKey(), 0);
+    }
+
+    private bool SaveBestScoreIfNeeded(int currentScore)
+    {
+        int savedBestScore = GetBestScore();
+
+        if (currentScore > savedBestScore)
+        {
+            PlayerPrefs.SetInt(GetBestScoreKey(), currentScore);
+            PlayerPrefs.Save();
+
+            bestScore = currentScore;
+            return true;
+        }
+
+        bestScore = savedBestScore;
+        return false;
+    }
+
+    private void Update()
+    {
+        if (isPaused)
+        {
+            return;
+        }
+
+        if (!gameStarted || gameEnded)
+        {
+            return;
+        }
+
+        elapsedTime += Time.deltaTime;
+
+        if (IsCompetitiveMode())
+        {
+            return;
+        }
+
+        float remainingTime = Mathf.Max(0, timeLimit - elapsedTime);
+
+        if (timeText != null)
+        {
+            timeText.text = T("game.time") + ": " + remainingTime.ToString("F1") + " " + T("game.second_short");
+        }
+
+        if (remainingTime <= 0)
+        {
+            LoseGame(T("game.reason_time_over"));
+        }
+    }
+
+    private void SetupGameModeUI()
+    {
+        player1Score = 0;
+        player2Score = 0;
+        currentPlayer = 1;
+
+        if (timeText != null)
+        {
+            timeText.gameObject.SetActive(true);
+            timeText.raycastTarget = false;
+        }
+
+        if (moveText != null)
+        {
+            moveText.gameObject.SetActive(true);
+            moveText.raycastTarget = false;
+        }
+
+        if (scoreText != null)
+        {
+            scoreText.gameObject.SetActive(true);
+            scoreText.raycastTarget = false;
+        }
+
+        UpdateAllUI();
+    }
+
+    private void UpdateCompetitiveUI()
+    {
+        if (!IsCompetitiveMode())
+        {
+            return;
+        }
+
+        if (IsBotMode())
+        {
+            if (timeText != null)
+            {
+                timeText.text = T("game.you") + ": " + player1Score;
+            }
+
+            if (moveText != null)
+            {
+                moveText.text = currentPlayer == 1
+                    ? T("game.turn") + ": " + T("game.you")
+                    : T("game.turn") + ": " + T("game.bot");
+            }
+
+            if (scoreText != null)
+            {
+                scoreText.text = T("game.bot") + ": " + player2Score;
+            }
+
+            return;
+        }
+
+        if (timeText != null)
+        {
+            timeText.text = T("game.player1") + ": " + player1Score;
+        }
+
+        if (moveText != null)
+        {
+            string currentPlayerText = currentPlayer == 1
+                ? T("game.player1")
+                : T("game.player2");
+
+            moveText.text = T("game.turn") + ": " + currentPlayerText;
+        }
+
+        if (scoreText != null)
+        {
+            scoreText.text = T("game.player2") + ": " + player2Score;
+        }
+    }
+
+    private string T(string key)
+    {
+        if (LanguageManager.Instance == null)
+        {
+            return key;
+        }
+
+        return LanguageManager.Instance.GetText(key);
+    }
+
+    private void RefreshLocalizedTexts()
+    {
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.RefreshAllTexts();
+        }
+
+        if (gameOverPanel != null && gameOverPanel.activeSelf)
+        {
+            RefreshGameOverTexts();
+        }
+    }
+
+    private string GetLocalizedDifficultyName()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return T("difficulty.easy") + " - 3x4";
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return T("difficulty.medium") + " - 4x4";
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return T("difficulty.very_hard") + " - 7x4";
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return T("difficulty.hard") + " - 4x6";
+        }
+
+        return GameSettings.DifficultyName;
+    }
+
+    private void PlaySound(AudioClip clip)
+    {
+        if (audioSource != null && clip != null)
+        {
+            audioSource.PlayOneShot(clip, GameSettings.SfxVolume);
+        }
+    }
+
+    private void RememberCard(Card card)
+    {
+        if (!IsBotMode()) return;
+        if (card == null) return;
+        if (card.IsMatched) return;
+
+        if (!botMemory.ContainsKey(card.id))
+        {
+            botMemory[card.id] = new List<Card>();
+        }
+
+        if (!botMemory[card.id].Contains(card))
+        {
+            botMemory[card.id].Add(card);
+        }
+    }
+
+    private bool ShouldBotUseMemory()
+    {
+        if (!IsBotMode())
+        {
+            return false;
+        }
+
+        return Random.value < GetBotMemoryChance();
+    }
+
+    private float GetBotMemoryChance()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return 0f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return 0.45f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return 0.95f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return 0.75f;
+        }
+
+        return 0.5f;
+    }
+
+    private float GetBotThinkDelay()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return 1.1f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return 0.9f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return 0.45f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return 0.65f;
+        }
+
+        return 0.8f;
+    }
+
+    private float GetBotSecondCardDelay()
+    {
+        if (GameSettings.DifficultyName.Contains("Kolay"))
+        {
+            return 0.7f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Orta"))
+        {
+            return 0.55f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            return 0.3f;
+        }
+
+        if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            return 0.4f;
+        }
+
+        return 0.5f;
+    }
+
+
+    private bool TryFindKnownPair(out Card cardA, out Card cardB)
+    {
+        cardA = null;
+        cardB = null;
+
+        foreach (var entry in botMemory)
+        {
+            List<Card> rememberedCards = entry.Value;
+            List<Card> availableKnownCards = new List<Card>();
+
+            foreach (Card card in rememberedCards)
+            {
+                if (card != null && !card.IsMatched && !card.IsFlipped)
+                {
+                    availableKnownCards.Add(card);
+                }
+            }
+
+            if (availableKnownCards.Count >= 2)
+            {
+                cardA = availableKnownCards[0];
+                cardB = availableKnownCards[1];
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void ApplyGridLayout()
+    {
+        if (boardParent == null)
+        {
+            Debug.LogError("boardParent (Board Parent) atanmamış veya bulunamadı!");
+            return;
+        }
+
+        if (boardGrid == null)
+        {
+            boardGrid = boardParent.GetComponent<GridLayoutGroup>();
+        }
+
+        if (boardGrid == null)
+        {
+            Debug.LogError("Board üzerinde GridLayoutGroup bulunamadı!");
+            return;
+        }
+
+        RectTransform boardRect = boardParent.GetComponent<RectTransform>();
+
+        if (boardRect == null)
+        {
+            Debug.LogError("Board üzerinde RectTransform bulunamadı!");
+            return;
+        }
+
+        boardGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        boardGrid.constraintCount = columns;
+        boardGrid.childAlignment = TextAnchor.MiddleCenter;
+
+        boardRect.sizeDelta = new Vector2(1100, 700);
+        boardRect.anchoredPosition = new Vector2(0, -10);
+
+        if (rows == 3 && columns == 4)
+        {
+            boardGrid.cellSize = new Vector2(160, 160);
+            boardGrid.spacing = new Vector2(25, 25);
+        }
+        else if (rows == 4 && columns == 4)
+        {
+            boardGrid.cellSize = new Vector2(150, 150);
+            boardGrid.spacing = new Vector2(25, 25);
+        }
+        else if (rows == 4 && columns == 6)
+        {
+            boardGrid.cellSize = new Vector2(150, 150);
+            boardGrid.spacing = new Vector2(25, 25);
+        }
+        else if (rows == 4 && columns == 7)
+        {
+            boardGrid.cellSize = new Vector2(150, 150);
+            boardGrid.spacing = new Vector2(25, 25);
+        }
+    }
+
+    private void SelectCardTheme()
+    {
+        switch (GameSettings.SelectedCardTheme)
+        {
+            case CardTheme.Animals:
+                activeSprites = animalSprites;
+                break;
+
+            case CardTheme.Fruits:
+                activeSprites = fruitSprites;
+                break;
+
+            case CardTheme.Emojis:
+                activeSprites = emojiSprites;
+                break;
+
+            case CardTheme.Shapes:
+            default:
+                activeSprites = shapeSprites;
+                break;
+        }
+
+        if (activeSprites == null)
+        {
+            Debug.LogError("Aktif kart teması bulunamadı!");
+        }
+    }
+
+    public void OnCardClicked(Card card)
+    {
+        if (isPaused) return;
+        if (inputLocked) return;
+        if (hintActive) return;
+        if (card == null) return;
+        if (card.IsMatched) return;
+        if (card.IsFlipped) return;
+        if (gameEnded) return;
+
+        if (IsBotMode() && currentPlayer == 2)
+        {
+            return;
+        }
+
+        if (!gameStarted)
+        {
+            StartGame();
+        }
+
+        card.ShowFront();
+        PlaySound(flipSound);
+        RememberCard(card);
+
+        if (first == null)
+        {
+            first = card;
+            return;
+        }
+
+        second = card;
+        inputLocked = true;
+
+        moveCount++;
+
+        if (!IsCompetitiveMode() && moveText != null)
+        {
+            moveText.text = T("game.moves") + $": {moveCount}/{moveLimit}";
+        }
+
+        StartCoroutine(CheckMatch());
+    }
+
+    private void StartGame()
+    {
+        gameStarted = true;
+        gameEnded = false;
+
+        elapsedTime = 0f;
+        moveCount = 0;
+        score = 0;
+        isNewBestScore = false;
+
+        UpdateAllUI();
+
+        Debug.Log("Oyun başladı");
+    }
+
+    private IEnumerator CheckMatch()
+    {
+        if (first == null || second == null)
+        {
+            first = null;
+            second = null;
+            inputLocked = false;
+            yield break;
+        }
+
+        yield return new WaitForSeconds(0.25f);
+
+        if (first.id == second.id)
+        {
+            PlaySound(matchSound);
+
+            first.SetMatched();
+            second.SetMatched();
+
+            matchedPairs++;
+
+            if (IsCompetitiveMode())
+            {
+                if (currentPlayer == 1)
+                {
+                    player1Score++;
+                }
+                else
+                {
+                    player2Score++;
+                }
+
+                UpdateCompetitiveUI();
+            }
+
+            if (matchedPairs >= totalPairs)
+            {
+                yield return new WaitForSeconds(0.4f);
+                EndGame();
+                yield break;
+            }
+        }
+        else
+        {
+            wrongMatchCount++;
+
+            PlaySound(mismatchSound);
+
+            yield return new WaitForSeconds(mismatchDelay);
+
+            if (first != null)
+            {
+                first.ShowBack();
+            }
+
+            if (second != null)
+            {
+                second.ShowBack();
+            }
+
+            if (IsCompetitiveMode())
+            {
+                currentPlayer = currentPlayer == 1 ? 2 : 1;
+                UpdateCompetitiveUI();
+            }
+        }
+
+        if (!IsCompetitiveMode() && moveCount >= moveLimit && matchedPairs < totalPairs)
+        {
+            LoseGame(T("game.reason_move_over"));
+            yield break;
+        }
+
+        first = null;
+        second = null;
+        inputLocked = false;
+
+        if (IsBotMode() && currentPlayer == 2 && !gameEnded)
+        {
+            StartCoroutine(BotTurn());
+        }
+    }
+
+    private IEnumerator BotTurn()
+    {
+        inputLocked = true;
+
+        yield return new WaitForSeconds(GetBotThinkDelay());
+
+        List<Card> availableCards = new List<Card>();
+
+        foreach (Card card in allCards)
+        {
+            if (card != null && !card.IsMatched && !card.IsFlipped)
+            {
+                availableCards.Add(card);
+            }
+        }
+
+        if (availableCards.Count < 2)
+        {
+            inputLocked = false;
+            yield break;
+        }
+
+        Card botFirst;
+        Card botSecond;
+
+        if (ShouldBotUseMemory() && TryFindKnownPair(out botFirst, out botSecond))
+        {
+            Debug.Log("Bot hafızasını kullandı.");
+        }
+        else
+        {
+            int firstIndex = Random.Range(0, availableCards.Count);
+            botFirst = availableCards[firstIndex];
+            availableCards.RemoveAt(firstIndex);
+
+            int secondIndex = Random.Range(0, availableCards.Count);
+            botSecond = availableCards[secondIndex];
+
+            Debug.Log("Bot rastgele oynadı.");
+        }
+
+        first = botFirst;
+        first.ShowFront();
+        PlaySound(flipSound);
+        RememberCard(first);
+
+        yield return new WaitForSeconds(GetBotSecondCardDelay());
+
+        second = botSecond;
+        second.ShowFront();
+        PlaySound(flipSound);
+        RememberCard(second);
+
+        moveCount++;
+
+        yield return StartCoroutine(CheckMatch());
+    }
+
+    private void CheckAchievements()
+    {
+        unlockedAchievementText = "";
+
+        bool playerHasWin =
+            !IsCompetitiveMode() ||
+            (IsBotMode() && player1Score > player2Score) ||
+            (IsTwoPlayerMode() && player1Score != player2Score);
+
+        if (!playerHasWin)
+        {
+            return;
+        }
+
+        TryUnlockAchievement(AchievementManager.FirstWin);
+
+        int totalWinCount = AchievementManager.RegisterWin();
+
+        if (totalWinCount >= 5)
+        {
+            TryUnlockAchievement(AchievementManager.FifthWin);
+        }
+
+        if (!IsCompetitiveMode())
+        {
+            int usedHints = Mathf.Max(0, initialHintCount - hintCount);
+            float remainingTime = Mathf.Max(0f, timeLimit - elapsedTime);
+
+            if (usedHints == 0)
+            {
+                TryUnlockAchievement(AchievementManager.NoHintWin);
+            }
+
+            if (wrongMatchCount == 0)
+            {
+                TryUnlockAchievement(AchievementManager.PerfectMemory);
+            }
+
+            if (wrongMatchCount <= 2)
+            {
+                TryUnlockAchievement(AchievementManager.FlawlessMaster);
+            }
+
+            if (wrongMatchCount == 0 && usedHints == 0)
+            {
+                TryUnlockAchievement(AchievementManager.PerfectGame);
+            }
+
+            if (elapsedTime <= 30f)
+            {
+                TryUnlockAchievement(AchievementManager.FastPlayer);
+            }
+
+            if (remainingTime <= 5f)
+            {
+                TryUnlockAchievement(AchievementManager.LastBreath);
+            }
+
+            if (moveCount <= totalPairs + 1)
+            {
+                TryUnlockAchievement(AchievementManager.MoveMaster);
+            }
+
+            if (usedLastPairHint)
+            {
+                TryUnlockAchievement(AchievementManager.LastResort);
+            }
+
+            if (GameSettings.SelectedVisualTheme == VisualTheme.Dark)
+            {
+                TryUnlockAchievement(AchievementManager.DarkMemory);
+            }
+
+            if (!GameSettings.ShowCardsAtStart)
+            {
+                TryUnlockAchievement(AchievementManager.NoPreviewWin);
+
+                if (GameSettings.DifficultyName.Contains("Zor"))
+                {
+                    TryUnlockAchievement(AchievementManager.HardPath);
+                }
+            }
+
+            UnlockDifficultyAchievements();
+            UnlockThemeAchievements();
+        }
+
+        if (IsBotMode() && player1Score > player2Score)
+        {
+            TryUnlockAchievement(AchievementManager.BeatBot);
+
+            if (player2Score == 0)
+            {
+                TryUnlockAchievement(AchievementManager.FlawlessBotWin);
+            }
+        }
+
+        if (IsTwoPlayerMode() && player1Score != player2Score)
+        {
+            TryUnlockAchievement(AchievementManager.DuelWinner);
+        }
+    }
+
+    private void UnlockDifficultyAchievements()
+    {
+        AchievementManager.MarkDifficultyWin(GameSettings.DifficultyName);
+
+        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        {
+            TryUnlockAchievement(AchievementManager.VeryHardModeConqueror);
+        }
+        else if (GameSettings.DifficultyName.Contains("Zor"))
+        {
+            TryUnlockAchievement(AchievementManager.HardModeMaster);
+        }
+
+        if (AchievementManager.HasWonAllDifficulties())
+        {
+            TryUnlockAchievement(AchievementManager.AllDifficultiesMaster);
+        }
+    }
+
+    private void UnlockThemeAchievements()
+    {
+        AchievementManager.MarkThemeWin(GameSettings.SelectedCardTheme);
+
+        bool isHardOrVeryHard =
+            GameSettings.DifficultyName.Contains("Zor");
+
+        if (isHardOrVeryHard)
+        {
+            AchievementManager.MarkHardThemeWin(GameSettings.SelectedCardTheme);
+        }
+
+        if (AchievementManager.HasWonAllThemes())
+        {
+            TryUnlockAchievement(AchievementManager.ThemeCollector);
+        }
+
+        if (AchievementManager.HasWonAllHardThemes())
+        {
+            TryUnlockAchievement(AchievementManager.ThemeMaster);
+        }
+    }
+
+    private void TryUnlockAchievement(string achievementKey)
+    {
+        bool unlockedNow = AchievementManager.UnlockAchievement(achievementKey);
+
+        if (unlockedNow)
+        {
+            unlockedAchievementText += "\n" + AchievementManager.GetAchievementName(achievementKey);
+        }
+    }
+
+    private void EndGame()
+    {
+        gameEnded = true;
+        gameStarted = false;
+        inputLocked = true;
+        isGameWonState = true;
+
+        PlaySound(winSound);
+
+        if (!IsCompetitiveMode())
+        {
+            score = CalculateFinalScore();
+            isNewBestScore = SaveBestScoreIfNeeded(score);
+        }
+        else
+        {
+            score = 0;
+            isNewBestScore = false;
+        }
+
+        if (!IsCompetitiveMode() && scoreText != null)
+        {
+            scoreText.text = T("game.score") + ": " + score;
+        }
+        CheckAchievements();
+
+        PrepareGameOverUI();
+        RefreshGameOverTexts();
+
+        Debug.Log("Oyun bitti");
+    }
+
+    private void UpdateAchievementUI()
+    {
+        if (gameOverAchievementText == null) return;
+
+        string achText = GetUnlockedAchievementResultText();
+        if (!string.IsNullOrEmpty(achText))
+        {
+            gameOverAchievementText.text = achText;
+            gameOverAchievementText.gameObject.SetActive(true);
+        }
+        else
+        {
+            gameOverAchievementText.text = "";
+            gameOverAchievementText.gameObject.SetActive(false);
+        }
+    }
+
+    private string GetUnlockedAchievementResultText()
+    {
+        if (string.IsNullOrWhiteSpace(unlockedAchievementText))
+        {
+            return "";
+        }
+
+        string[] lines = unlockedAchievementText.Split(new char[] { '\n', '\r' }, System.StringSplitOptions.RemoveEmptyEntries);
+        List<string> achievementNames = new List<string>();
+
+        foreach (string line in lines)
+        {
+            string trimmed = line.Trim();
+            if (!string.IsNullOrEmpty(trimmed))
+            {
+                achievementNames.Add(trimmed);
+            }
+        }
+
+        if (achievementNames.Count == 0)
+        {
+            return "";
+        }
+
+        string result = T("game.new_achievement");
+
+        int visibleCount = Mathf.Min(MaxVisibleAchievements, achievementNames.Count);
+
+        for (int i = 0; i < visibleCount; i++)
+        {
+            result += "\n" + achievementNames[i];
+        }
+
+        int remainingCount = achievementNames.Count - visibleCount;
+
+        if (remainingCount > 0)
+        {
+            result += "\n+" + remainingCount + " " + T("game.more_achievements");
+        }
+
+        return result;
+    }
+
+    private void PrepareGameOverUI()
+    {
+        if (gameOverPanel != null)
+        {
+            gameOverPanel.SetActive(true);
+        }
+        RefreshLocalizedTexts();
+
+        if (restartButton != null)
+        {
+            restartButton.SetActive(false);
+        }
+
+        if (mainMenuButton != null)
+        {
+            mainMenuButton.SetActive(false);
+        }
+
+        if (pauseButton != null)
+        {
+            pauseButton.SetActive(false);
+        }
+
+        UpdateHintUI();
+    }
+
+    private void LoseGame(string reason)
+    {
+        if (gameEnded) return;
+
+        gameEnded = true;
+        gameStarted = false;
+        inputLocked = true;
+        isGameWonState = false;
+        lastLoseReasonState = reason;
+
+        PlaySound(loseSound);
+
+        score = 0;
+
+        if (scoreText != null)
+        {
+            scoreText.text = T("game.score") + ": 0";
+        }
+
+        PrepareGameOverUI();
+        RefreshGameOverTexts();
+
+        Debug.Log("Oyun kaybedildi: " + reason);
+    }
+
+    private void RefreshGameOverTexts()
+    {
+        if (gameOverPanel == null || !gameOverPanel.activeSelf) return;
+
+        if (isGameWonState)
+        {
+            if (gameOverTitleText != null)
+            {
+                gameOverTitleText.text = IsCompetitiveMode() ? T("game.match_result") : T("game.won");
+            }
+
+            if (gameOverInfoText != null)
+            {
+                if (IsCompetitiveMode())
+                {
+                    string winnerText;
+
+                    if (IsBotMode())
+                    {
+                        if (player1Score > player2Score) winnerText = T("game.winner") + ": " + T("game.you");
+                        else if (player2Score > player1Score) winnerText = T("game.winner") + ": " + T("game.bot");
+                        else winnerText = T("game.draw");
+                    }
+                    else
+                    {
+                        if (player1Score > player2Score) winnerText = T("game.winner") + ": " + T("game.player1");
+                        else if (player2Score > player1Score) winnerText = T("game.winner") + ": " + T("game.player2");
+                        else winnerText = T("game.draw");
+                    }
+
+                    string player1Label = IsBotMode() ? T("game.you") : T("game.player1");
+                    string player2Label = IsBotMode() ? T("game.bot") : T("game.player2");
+
+                    gameOverInfoText.text =
+                        winnerText + "\n\n" +
+                        player1Label + ": " + player1Score + "    " + player2Label + ": " + player2Score + "\n" +
+                        T("game.difficulty") + ": " + GetLocalizedDifficultyName() + "\n" +
+                        T("game.time") + ": " + elapsedTime.ToString("F1") + " " + T("game.second_short") + "  |  " +
+                        T("game.moves") + ": " + moveCount;
+                }
+                else
+                {
+                    int usedHints = Mathf.Max(0, initialHintCount - hintCount);
+
+                    string recordText = isNewBestScore
+                        ? "\n" + T("game.new_record")
+                        : "\n" + T("game.best_score") + ": " + bestScore;
+
+                    gameOverInfoText.text =
+                        T("game.difficulty") + ": " + GetLocalizedDifficultyName() + "\n" +
+                        T("game.time") + ": " + elapsedTime.ToString("F1") + " " + T("game.second_short") + "\n" +
+                        T("game.moves") + ": " + moveCount + "/" + moveLimit + "\n" +
+                        T("game.used_hint") + ": " + usedHints + "\n" +
+                        T("game.score") + ": " + score +
+                        recordText;
+                }
+            }
+
+            UpdateAchievementUI();
+        }
+        else
+        {
+            if (gameOverTitleText != null)
+            {
+                gameOverTitleText.text = T("game.lost");
+            }
+
+            if (gameOverInfoText != null)
+            {
+                int usedHints = Mathf.Max(0, initialHintCount - hintCount);
+                int savedBestScore = GetBestScore();
+
+                gameOverInfoText.text =
+                    T("game.reason") + ": " + (string.IsNullOrEmpty(lastLoseReasonState) ? "" : lastLoseReasonState) + "\n" +
+                    T("game.difficulty") + ": " + GetLocalizedDifficultyName() + "\n" +
+                    T("game.time") + ": " + elapsedTime.ToString("F1") + " " + T("game.second_short") + "\n" +
+                    T("game.moves") + ": " + moveCount + "/" + moveLimit + "\n" +
+                    T("game.used_hint") + ": " + usedHints + "\n" +
+                    T("game.score") + ": 0\n" +
+                    T("game.best_score") + ": " + savedBestScore;
+            }
+
+            if (gameOverAchievementText != null)
+            {
+                gameOverAchievementText.text = "";
+                gameOverAchievementText.gameObject.SetActive(false);
+            }
+        }
+    }
+
+    private void CreateBoard()
+    {
+        if (cardPrefab == null)
+        {
+            Debug.LogError("cardPrefab (Kart Prefab) atanmamış veya bulunamadı!");
+            return;
+        }
+
+        if (boardParent == null)
+        {
+            Debug.LogError("boardParent (Board Parent) atanmamış veya bulunamadı!");
+            return;
+        }
+
+        if (gameOverPanel != null)
+        {
+            gameOverPanel.SetActive(false);
+        }
+
+        ClearBoard();
+        allCards.Clear();
+
+        int totalCards = rows * columns;
+        totalPairs = totalCards / 2;
+
+        if (activeSprites == null || activeSprites.Count < totalPairs)
+        {
+            Debug.LogError("Seçilen kart temasında yeterli ikon yok!");
+            return;
+        }
+
+        List<int> ids = new List<int>();
+
+        for (int i = 0; i < totalPairs; i++)
+        {
+            ids.Add(i);
+            ids.Add(i);
+        }
+
+        Shuffle(ids);
+
+        foreach (int id in ids)
+        {
+            Card c = Instantiate(cardPrefab, boardParent);
+            c.Setup(id, activeSprites[id]);
+            allCards.Add(c);
+        }
+
+        ResetValues();
+
+        if (showCardsAtStart &&
+            GameSettings.ShowCardsAtStart &&
+            GameSettings.SelectedGameMode == GameMode.SinglePlayer)
+        {
+            StartCoroutine(PreviewCardsAtStart());
+        }
+
+        ThemeApplier themeApplier = FindFirstObjectByType<ThemeApplier>();
+        if (themeApplier != null)
+        {
+            themeApplier.ApplyTheme();
+        }
+    }
+
+    private IEnumerator PreviewCardsAtStart()
+    {
+        inputLocked = true;
+
+        foreach (Card card in allCards)
+        {
+            if (card != null && !card.IsMatched)
+            {
+                card.ShowFront();
+            }
+        }
+
+        yield return new WaitForSeconds(previewDuration);
+
+        foreach (Card card in allCards)
+        {
+            if (card != null && !card.IsMatched)
+            {
+                card.ShowBack();
+            }
+        }
+
+        first = null;
+        second = null;
+        inputLocked = false;
+
+        gameStarted = false;
+        elapsedTime = 0f;
+        moveCount = 0;
+        score = 0;
+
+        UpdateAllUI();
+    }
+
+    private void ResetValues()
+    {
+        first = null;
+        second = null;
+        inputLocked = false;
+
+        matchedPairs = 0;
+        wrongMatchCount = 0;
+        unlockedAchievementText = "";
+        usedLastPairHint = false;
+
+        elapsedTime = 0f;
+        moveCount = 0;
+        score = 0;
+        bestScore = GetBestScore();
+        isNewBestScore = false;
+
+        initialHintCount = GetHintCountByDifficulty();
+        hintCount = initialHintCount;
+        hintActive = false;
+
+        gameStarted = false;
+        gameEnded = false;
+
+        player1Score = 0;
+        player2Score = 0;
+        currentPlayer = 1;
+        botMemory.Clear();
+
+        UpdateAllUI();
+    }
+
+    private void UpdateAllUI()
+    {
+        if (IsCompetitiveMode())
+        {
+            UpdateCompetitiveUI();
+            UpdateHintUI();
+            return;
+        }
+
+        float remainingTime = Mathf.Max(0, timeLimit - elapsedTime);
+
+        if (timeText != null)
+        {
+            timeText.text = T("game.time") + ": " + remainingTime.ToString("F1") + " " + T("game.second_short");
+        }
+
+        if (moveText != null)
+        {
+            moveText.text = T("game.moves") + $": {moveCount}/{moveLimit}";
+        }
+
+        if (scoreText != null)
+        {
+            scoreText.text = T("game.score") + ": " + score;
+        }
+
+        UpdateHintUI();
+    }
+
+    private void UpdateHintUI()
+    {
+        bool shouldShowHintUI =
+            GameSettings.SelectedGameMode == GameMode.SinglePlayer &&
+            !isPaused &&
+            !gameEnded;
+
+        if (hintButton != null)
+        {
+            hintButton.SetActive(shouldShowHintUI);
+        }
+
+        string hintMessage = T("game.hint") + ": " + hintCount;
+
+        if (hintButtonTMPText != null)
+        {
+            hintButtonTMPText.text = hintMessage;
+        }
+
+        if (hintButtonLegacyText != null)
+        {
+            hintButtonLegacyText.text = hintMessage;
+        }
+    }
+
+    public void UseHint()
+    {
+        if (isPaused)
+        {
+            return;
+        }
+
+        if (GameSettings.SelectedGameMode != GameMode.SinglePlayer)
+        {
+            return;
+        }
+
+        if (gameEnded || inputLocked || hintActive)
+        {
+            return;
+        }
+
+        if (hintCount <= 0)
+        {
+            return;
+        }
+
+        // Normalde açık kart varken ipucu çalışmasın.
+        // Ancak son çift kaldıysa ve 1 kart açıksa, sadece onun eşini gösterebilir.
+        if (first != null || second != null)
+        {
+            if (CanUseLastPairHint())
+            {
+                StartCoroutine(ShowLastPairHint());
+            }
+
+            return;
+        }
+
+        StartCoroutine(ShowHintPair());
+    }
+
+    private bool CanUseLastPairHint()
+    {
+        if (first == null || second != null)
+        {
+            return false;
+        }
+
+        if (first.IsMatched || !first.IsFlipped)
+        {
+            return false;
+        }
+
+        int unmatchedCount = 0;
+        Card matchingClosedCard = null;
+
+        foreach (Card card in allCards)
+        {
+            if (card == null || card.IsMatched)
+            {
+                continue;
+            }
+
+            unmatchedCount++;
+
+            if (card != first && !card.IsFlipped && card.id == first.id)
+            {
+                matchingClosedCard = card;
+            }
+        }
+
+        return unmatchedCount == 2 && matchingClosedCard != null;
+    }
+
+    private IEnumerator ShowLastPairHint()
+    {
+        hintActive = true;
+        inputLocked = true;
+
+        Card matchingClosedCard = null;
+
+        foreach (Card card in allCards)
+        {
+            if (card == null || card.IsMatched)
+            {
+                continue;
+            }
+
+            if (card != first && !card.IsFlipped && card.id == first.id)
+            {
+                matchingClosedCard = card;
+                break;
+            }
+        }
+
+        if (matchingClosedCard == null)
+        {
+            inputLocked = false;
+            hintActive = false;
+            yield break;
+        }
+
+        hintCount--;
+        usedLastPairHint = true;
+        UpdateHintUI();
+
+        matchingClosedCard.ShowFront();
+
+        yield return new WaitForSeconds(hintShowDuration);
+
+        if (matchingClosedCard != null && !matchingClosedCard.IsMatched)
+        {
+            matchingClosedCard.ShowBack();
+        }
+
+        inputLocked = false;
+        hintActive = false;
+
+        UpdateHintUI();
+    }
+
+    private IEnumerator ShowHintPair()
+    {
+        hintActive = true;
+        inputLocked = true;
+
+        Card firstHintCard = null;
+        Card secondHintCard = null;
+
+        for (int i = 0; i < allCards.Count; i++)
+        {
+            Card currentCard = allCards[i];
+
+            if (currentCard == null || currentCard.IsMatched || currentCard.IsFlipped)
+            {
+                continue;
+            }
+
+            for (int j = i + 1; j < allCards.Count; j++)
+            {
+                Card possiblePair = allCards[j];
+
+                if (possiblePair == null || possiblePair.IsMatched || possiblePair.IsFlipped)
+                {
+                    continue;
+                }
+
+                if (currentCard.id == possiblePair.id)
+                {
+                    firstHintCard = currentCard;
+                    secondHintCard = possiblePair;
+                    break;
+                }
+            }
+
+            if (firstHintCard != null && secondHintCard != null)
+            {
+                break;
+            }
+        }
+
+        if (firstHintCard == null || secondHintCard == null)
+        {
+            inputLocked = false;
+            hintActive = false;
+            yield break;
+        }
+
+        hintCount--;
+        UpdateHintUI();
+
+        firstHintCard.ShowFront();
+        secondHintCard.ShowFront();
+
+        yield return new WaitForSeconds(hintShowDuration);
+
+        if (firstHintCard != null && !firstHintCard.IsMatched)
+        {
+            firstHintCard.ShowBack();
+        }
+
+        if (secondHintCard != null && !secondHintCard.IsMatched)
+        {
+            secondHintCard.ShowBack();
+        }
+
+        first = null;
+        second = null;
+
+        inputLocked = false;
+        hintActive = false;
+
+        UpdateHintUI();
+    }
+
+    private void ClearBoard()
+    {
+        if (boardParent == null) return;
+
+        for (int i = boardParent.childCount - 1; i >= 0; i--)
+        {
+            Destroy(boardParent.GetChild(i).gameObject);
+        }
+    }
+
+    private void Shuffle(List<int> list)
+    {
+        for (int i = 0; i < list.Count; i++)
+        {
+            int j = Random.Range(i, list.Count);
+            (list[i], list[j]) = (list[j], list[i]);
+        }
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+    }
+    public void TogglePause()
+    {
+        if (gameEnded)
+        {
+            return;
+        }
+
+        if (isPaused)
+        {
+            ResumeGame();
+        }
+        else
+        {
+            PauseGame();
+        }
+    }
+
+    private void PauseGame()
+    {
+        isPaused = true;
+        Time.timeScale = 0f;
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(true);
+        }
+
+        RefreshLocalizedTexts();
+        UpdatePauseButtonText();
+        UpdateHintUI();
+    }
+
+    private void ResumeGame()
+    {
+        isPaused = false;
+        Time.timeScale = 1f;
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(false);
+        }
+
+        UpdatePauseButtonText();
+        UpdateHintUI();
+    }
+
+    private void UpdatePauseButtonText()
+    {
+        string buttonText = isPaused ? T("game.resume") : T("game.pause");
+
+        if (pauseButtonTMPText != null)
+        {
+            pauseButtonTMPText.text = buttonText;
+        }
+
+        if (pauseButtonLegacyText != null)
+        {
+            pauseButtonLegacyText.text = buttonText;
+        }
+    }
+
+    public void GoToMainMenu()
+    {
+        Time.timeScale = 1f;
+        SceneManager.LoadScene("MainMenu");
+    }
+
+
+    public void RestartGame()
+    {
+        StopAllCoroutines();
+
+        isPaused = false;
+        Time.timeScale = 1f;
+
+        if (pausePanel != null)
+        {
+            pausePanel.SetActive(false);
+        }
+
+        if (pauseButton != null)
+        {
+            pauseButton.SetActive(true);
+        }
+
+        UpdatePauseButtonText();
+
+        if (restartButton != null)
+        {
+            restartButton.SetActive(true);
+        }
+
+        if (mainMenuButton != null)
+        {
+            mainMenuButton.SetActive(true);
+        }
+
+        SetupGameModeUI();
+        ApplyGridLayout();
+        CreateBoard();
+        UpdateAllUI();
+    }
+}

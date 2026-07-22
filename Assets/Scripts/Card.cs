@@ -1,0 +1,220 @@
+using System.Collections;
+using UnityEngine;
+using UnityEngine.UI;
+
+public class Card : MonoBehaviour
+{
+    public Image iconBack;
+    public Image iconFront;
+
+    public int id;
+    public Sprite frontSprite;
+
+    public bool IsFlipped { get; private set; }
+    public bool IsMatched { get; private set; }
+
+    [Header("Flip Animation")]
+    [SerializeField] private float flipDuration = 0.12f;
+
+    [Header("Match Animation")]
+    [SerializeField] private float matchPopScale = 1.15f;
+    [SerializeField] private float matchPopDuration = 0.12f;
+
+    private Button btn;
+    private GameManager gm;
+    private Coroutine flipCoroutine;
+
+    private void Awake()
+    {
+        btn = GetComponent<Button>();
+        gm = FindFirstObjectByType<GameManager>();
+
+        if (btn != null)
+            btn.onClick.AddListener(HandleClick);
+
+        ShowBackInstant();
+    }
+
+    private void HandleClick()
+    {
+        Debug.Log($"Card clicked: {name}");
+
+        if (gm == null)
+        {
+            Debug.LogError("GameManager bulunamadý! Sahneye GameManager objesi ve GameManager scripti ekli mi?");
+            return;
+        }
+
+        gm.OnCardClicked(this);
+    }
+
+    public void Setup(int newId, Sprite sprite)
+    {
+        id = newId;
+        frontSprite = sprite;
+
+        if (iconFront != null)
+            iconFront.sprite = frontSprite;
+
+        IsMatched = false;
+        ShowBackInstant();
+    }
+
+    public void ShowFront()
+    {
+        if (IsMatched) return;
+
+        IsFlipped = true;
+
+        if (flipCoroutine != null)
+            StopCoroutine(flipCoroutine);
+
+        flipCoroutine = StartCoroutine(FlipToFront());
+    }
+
+    public void ShowBack()
+    {
+        if (IsMatched) return;
+
+        IsFlipped = false;
+
+        if (flipCoroutine != null)
+            StopCoroutine(flipCoroutine);
+
+        flipCoroutine = StartCoroutine(FlipToBack());
+    }
+
+    private IEnumerator FlipToFront()
+    {
+        yield return ScaleX(1f, 0f, flipDuration);
+
+        if (iconBack != null)
+            iconBack.gameObject.SetActive(false);
+
+        if (iconFront != null)
+            iconFront.gameObject.SetActive(true);
+
+        yield return ScaleX(0f, 1f, flipDuration);
+
+        flipCoroutine = null;
+    }
+
+    private IEnumerator FlipToBack()
+    {
+        yield return ScaleX(1f, 0f, flipDuration);
+
+        if (iconFront != null)
+            iconFront.gameObject.SetActive(false);
+
+        if (iconBack != null)
+            iconBack.gameObject.SetActive(true);
+
+        yield return ScaleX(0f, 1f, flipDuration);
+
+        flipCoroutine = null;
+    }
+
+    private IEnumerator ScaleX(float startValue, float endValue, float duration)
+    {
+        float timer = 0f;
+
+        Vector3 originalScale = transform.localScale;
+        transform.localScale = new Vector3(startValue, originalScale.y, originalScale.z);
+
+        while (timer < duration)
+        {
+            timer += Time.deltaTime;
+
+            float t = timer / duration;
+            float newX = Mathf.Lerp(startValue, endValue, t);
+
+            transform.localScale = new Vector3(newX, originalScale.y, originalScale.z);
+
+            yield return null;
+        }
+
+        transform.localScale = new Vector3(endValue, originalScale.y, originalScale.z);
+    }
+
+    private IEnumerator MatchPopEffect()
+    {
+        Vector3 normalScale = Vector3.one;
+        Vector3 targetScale = Vector3.one * matchPopScale;
+
+        float timer = 0f;
+
+        while (timer < matchPopDuration)
+        {
+            timer += Time.deltaTime;
+            float t = timer / matchPopDuration;
+
+            transform.localScale = Vector3.Lerp(normalScale, targetScale, t);
+
+            yield return null;
+        }
+
+        timer = 0f;
+
+        while (timer < matchPopDuration)
+        {
+            timer += Time.deltaTime;
+            float t = timer / matchPopDuration;
+
+            transform.localScale = Vector3.Lerp(targetScale, normalScale, t);
+
+            yield return null;
+        }
+
+        transform.localScale = normalScale;
+    }
+
+
+    private void ShowBackInstant()
+    {
+        IsFlipped = false;
+
+        if (flipCoroutine != null)
+        {
+            StopCoroutine(flipCoroutine);
+            flipCoroutine = null;
+        }
+
+        transform.localScale = Vector3.one;
+
+        if (iconBack != null)
+            iconBack.gameObject.SetActive(true);
+
+        if (iconFront != null)
+            iconFront.gameObject.SetActive(false);
+    }
+
+    private void ShowFrontInstant()
+    {
+        IsFlipped = true;
+
+        if (flipCoroutine != null)
+        {
+            StopCoroutine(flipCoroutine);
+            flipCoroutine = null;
+        }
+
+        transform.localScale = Vector3.one;
+
+        if (iconBack != null)
+            iconBack.gameObject.SetActive(false);
+
+        if (iconFront != null)
+            iconFront.gameObject.SetActive(true);
+    }
+
+    public void SetMatched()
+    {
+        IsMatched = true;
+        ShowFrontInstant();
+
+        if (btn != null)
+            btn.interactable = false;
+
+        StartCoroutine(MatchPopEffect());
+    }
+}
