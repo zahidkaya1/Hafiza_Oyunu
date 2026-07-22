@@ -9,10 +9,30 @@ public class LocalizedText : MonoBehaviour
     private TMP_Text tmpText;
     private Text legacyText;
 
+    public string Key
+    {
+        get => key;
+        set
+        {
+            key = value;
+            RefreshText();
+        }
+    }
+
     private void Awake()
     {
         tmpText = GetComponent<TMP_Text>();
         legacyText = GetComponent<Text>();
+    }
+
+    private void Start()
+    {
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged += RefreshText;
+        }
+
+        RefreshText();
     }
 
     private void OnEnable()
@@ -20,14 +40,27 @@ public class LocalizedText : MonoBehaviour
         RefreshText();
     }
 
+    private void OnDestroy()
+    {
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged -= RefreshText;
+        }
+    }
+
     public void RefreshText()
     {
-        if (LanguageManager.Instance == null)
+        if (string.IsNullOrEmpty(key) || LanguageManager.Instance == null)
         {
             return;
         }
 
         string translatedText = LanguageManager.Instance.GetText(key);
+
+        if (string.IsNullOrEmpty(translatedText))
+        {
+            return;
+        }
 
         if (tmpText != null)
         {

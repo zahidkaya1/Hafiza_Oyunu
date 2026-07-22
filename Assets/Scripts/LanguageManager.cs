@@ -27,6 +27,11 @@ public class LanguageManager : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        RefreshAllTexts();
+    }
+
     private void LoadLanguagePreference()
     {
         int savedLanguage = PlayerPrefs.GetInt("Language", (int)Language.Turkish);

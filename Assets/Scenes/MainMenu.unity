@@ -9503,7 +9503,6 @@ GameObject:
   - component: {fileID: 1624842002}
   - component: {fileID: 1624842004}
   - component: {fileID: 1624842003}
-  - component: {fileID: 1624842005}
   - component: {fileID: 1624842006}
   m_Layer: 5
   m_Name: TitleText
@@ -9632,19 +9631,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1624842001}
   m_CullTransparentMesh: 1
---- !u!114 &1624842005
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1624842001}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e92248116919ecd468f2e0ea4181669d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  key: title.game
 --- !u!114 &1624842006
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9657,7 +9643,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e92248116919ecd468f2e0ea4181669d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  key: 
+  key: title.game
 --- !u!1 &1641761700
 GameObject:
   m_ObjectHideFlags: 0
