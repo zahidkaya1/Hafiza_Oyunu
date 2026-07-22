@@ -95,7 +95,7 @@ public class LanguageManager : MonoBehaviour
         Add("game.match_result", "Maç Sonucu", "Match Result");
         Add("game.new_record", "Yeni Rekor!", "New Record!");
         Add("game.best_score", "En İyi Skor", "Best Score");
-        Add("game.new_achievement", "Yeni Başarı Kazanıldı! 🏅", "New Achievement Unlocked! 🏅");
+        Add("game.new_achievement", "Yeni Başarım Kazanıldı!", "New Achievement Unlocked!");
 
         // General
         Add("common.opened", "AÇILDI", "UNLOCKED");
@@ -198,7 +198,7 @@ public class LanguageManager : MonoBehaviour
         Add("game.used_hint", "Kullanılan İpucu", "Used Hints");
         Add("game.new_record", "Yeni Rekor!", "New Record!");
         Add("game.best_score", "En İyi Skor", "Best Score");
-        Add("game.new_achievement", "Yeni Başarı Kazanıldı!", "Achievement Unlocked!");
+        Add("game.new_achievement", "Yeni Başarım Kazanıldı!", "New Achievement Unlocked!");
         Add("game.more_achievements", "başarım daha", "more achievements");
 
         Add("game.reason_time_over", "Süre doldu!", "Time is up!");

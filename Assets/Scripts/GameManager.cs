@@ -1358,6 +1358,15 @@ public class GameManager : MonoBehaviour
         unlockedAchievementText = "";
         usedLastPairHint = false;
 
+        isGameWonState = false;
+        lastLoseReasonState = "";
+
+        if (gameOverAchievementText != null)
+        {
+            gameOverAchievementText.text = "";
+            gameOverAchievementText.gameObject.SetActive(false);
+        }
+
         elapsedTime = 0f;
         moveCount = 0;
         score = 0;
