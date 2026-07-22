@@ -114,6 +114,7 @@ public class GameManager : MonoBehaviour
 
     private List<Card> allCards = new List<Card>();
     private Dictionary<int, List<Card>> botMemory = new Dictionary<int, List<Card>>();
+    private Coroutine botTurnCoroutine;
 
     private bool IsTwoPlayerMode()
     {
@@ -172,6 +173,12 @@ public class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        StopBotTurnCoroutine();
+        if (botMemory != null)
+        {
+            botMemory.Clear();
+        }
+
         if (LanguageManager.Instance != null)
         {
             LanguageManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
@@ -185,24 +192,48 @@ public class GameManager : MonoBehaviour
         RefreshGameOverTexts();
     }
 
+    private bool IsEasyDifficulty()
+    {
+        string d = GameSettings.DifficultyName ?? "";
+        return d.Contains("Kolay") || d.Contains("Easy") || (rows == 3 && columns == 4);
+    }
+
+    private bool IsMediumDifficulty()
+    {
+        string d = GameSettings.DifficultyName ?? "";
+        return d.Contains("Orta") || d.Contains("Medium") || (rows == 4 && columns == 4);
+    }
+
+    private bool IsVeryHardDifficulty()
+    {
+        string d = GameSettings.DifficultyName ?? "";
+        return d.Contains("Çok Zor") || d.Contains("Very Hard") || (rows == 7 && columns == 4) || (rows == 4 && columns == 7);
+    }
+
+    private bool IsHardDifficulty()
+    {
+        string d = GameSettings.DifficultyName ?? "";
+        return ((d.Contains("Zor") || d.Contains("Hard")) && !IsVeryHardDifficulty()) || (rows == 4 && columns == 6);
+    }
+
     private float GetPreviewDurationByDifficulty()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return easyPreviewDuration;
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return mediumPreviewDuration;
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return veryHardPreviewDuration;
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return hardPreviewDuration;
         }
@@ -212,22 +243,22 @@ public class GameManager : MonoBehaviour
 
     private int GetHintCountByDifficulty()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return 3;
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return 2;
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return 1;
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return 1;
         }
@@ -252,22 +283,22 @@ public class GameManager : MonoBehaviour
 
     private int GetBaseScoreByDifficulty()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return 8000;
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return 12000;
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return 24000;
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return 18000;
         }
@@ -435,22 +466,22 @@ public class GameManager : MonoBehaviour
 
     private string GetLocalizedDifficultyName()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return T("difficulty.easy") + " - 3x4";
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return T("difficulty.medium") + " - 4x4";
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return T("difficulty.very_hard") + " - 7x4";
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return T("difficulty.hard") + " - 4x6";
         }
@@ -466,11 +497,73 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    private void StopBotTurnCoroutine()
+    {
+        if (botTurnCoroutine != null)
+        {
+            StopCoroutine(botTurnCoroutine);
+            botTurnCoroutine = null;
+        }
+    }
+
+    private void TriggerBotTurn()
+    {
+        StopBotTurnCoroutine();
+        if (IsBotMode() && currentPlayer == 2 && !gameEnded && gameStarted && !isPaused)
+        {
+            botTurnCoroutine = StartCoroutine(BotTurn());
+        }
+    }
+
+    private void CleanBotMemory()
+    {
+        if (botMemory == null) return;
+
+        List<int> keysToRemove = new List<int>();
+
+        foreach (var kvp in botMemory)
+        {
+            List<Card> cardList = kvp.Value;
+            if (cardList == null)
+            {
+                keysToRemove.Add(kvp.Key);
+                continue;
+            }
+
+            cardList.RemoveAll(c => c == null || c.IsMatched);
+
+            if (cardList.Count == 0)
+            {
+                keysToRemove.Add(kvp.Key);
+            }
+        }
+
+        foreach (int key in keysToRemove)
+        {
+            botMemory.Remove(key);
+        }
+    }
+
+    private void RemoveFromBotMemory(Card card)
+    {
+        if (card == null || botMemory == null) return;
+
+        if (botMemory.TryGetValue(card.id, out List<Card> list))
+        {
+            list.Remove(card);
+            if (list.Count == 0)
+            {
+                botMemory.Remove(card.id);
+            }
+        }
+    }
+
     private void RememberCard(Card card)
     {
         if (!IsBotMode()) return;
-        if (card == null) return;
-        if (card.IsMatched) return;
+        if (card == null || card.IsMatched) return;
+
+        CleanBotMemory();
 
         if (!botMemory.ContainsKey(card.id))
         {
@@ -495,22 +588,22 @@ public class GameManager : MonoBehaviour
 
     private float GetBotMemoryChance()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return 0f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return 0.45f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return 0.95f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return 0.75f;
         }
@@ -520,22 +613,22 @@ public class GameManager : MonoBehaviour
 
     private float GetBotThinkDelay()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return 1.1f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return 0.9f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return 0.45f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return 0.65f;
         }
@@ -545,22 +638,22 @@ public class GameManager : MonoBehaviour
 
     private float GetBotSecondCardDelay()
     {
-        if (GameSettings.DifficultyName.Contains("Kolay"))
+        if (IsEasyDifficulty())
         {
             return 0.7f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Orta"))
+        if (IsMediumDifficulty())
         {
             return 0.55f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             return 0.3f;
         }
 
-        if (GameSettings.DifficultyName.Contains("Zor"))
+        if (IsHardDifficulty())
         {
             return 0.4f;
         }
@@ -568,11 +661,12 @@ public class GameManager : MonoBehaviour
         return 0.5f;
     }
 
-
-    private bool TryFindKnownPair(out Card cardA, out Card cardB)
+    private bool TryFindKnownPair(List<Card> availableCards, out Card cardA, out Card cardB)
     {
         cardA = null;
         cardB = null;
+
+        CleanBotMemory();
 
         foreach (var entry in botMemory)
         {
@@ -581,7 +675,7 @@ public class GameManager : MonoBehaviour
 
             foreach (Card card in rememberedCards)
             {
-                if (card != null && !card.IsMatched && !card.IsFlipped)
+                if (card != null && !card.IsMatched && !card.IsFlipped && availableCards.Contains(card))
                 {
                     availableKnownCards.Add(card);
                 }
@@ -596,6 +690,22 @@ public class GameManager : MonoBehaviour
         }
 
         return false;
+    }
+
+    private Card TryFindKnownMatchFor(Card firstCard, List<Card> availableCards)
+    {
+        if (firstCard == null || botMemory == null || !botMemory.ContainsKey(firstCard.id)) return null;
+
+        List<Card> remembered = botMemory[firstCard.id];
+        foreach (Card card in remembered)
+        {
+            if (card != null && card != firstCard && !card.IsMatched && !card.IsFlipped && availableCards.Contains(card))
+            {
+                return card;
+            }
+        }
+
+        return null;
     }
 
     private void ApplyGridLayout()
@@ -759,6 +869,9 @@ public class GameManager : MonoBehaviour
             first.SetMatched();
             second.SetMatched();
 
+            RemoveFromBotMemory(first);
+            RemoveFromBotMemory(second);
+
             matchedPairs++;
 
             if (IsCompetitiveMode())
@@ -815,19 +928,46 @@ public class GameManager : MonoBehaviour
 
         first = null;
         second = null;
-        inputLocked = false;
+
+        if (IsCompetitiveMode())
+        {
+            if (currentPlayer == 1)
+            {
+                inputLocked = false;
+            }
+            else
+            {
+                inputLocked = true;
+            }
+        }
+        else
+        {
+            inputLocked = false;
+        }
 
         if (IsBotMode() && currentPlayer == 2 && !gameEnded)
         {
-            StartCoroutine(BotTurn());
+            TriggerBotTurn();
         }
     }
 
     private IEnumerator BotTurn()
     {
+        if (gameEnded || !gameStarted || isPaused || !IsBotMode() || currentPlayer != 2)
+        {
+            yield break;
+        }
+
         inputLocked = true;
 
         yield return new WaitForSeconds(GetBotThinkDelay());
+
+        if (gameEnded || !gameStarted || isPaused || currentPlayer != 2)
+        {
+            yield break;
+        }
+
+        CleanBotMemory();
 
         List<Card> availableCards = new List<Card>();
 
@@ -841,27 +981,49 @@ public class GameManager : MonoBehaviour
 
         if (availableCards.Count < 2)
         {
-            inputLocked = false;
+            if (IsCompetitiveMode() && currentPlayer == 1)
+            {
+                inputLocked = false;
+            }
+            botTurnCoroutine = null;
             yield break;
         }
 
-        Card botFirst;
-        Card botSecond;
+        Card botFirst = null;
+        Card botSecond = null;
 
-        if (ShouldBotUseMemory() && TryFindKnownPair(out botFirst, out botSecond))
-        {
-            Debug.Log("Bot hafızasını kullandı.");
-        }
-        else
+        bool usedFullKnownPair = ShouldBotUseMemory() && TryFindKnownPair(availableCards, out botFirst, out botSecond);
+
+        if (!usedFullKnownPair)
         {
             int firstIndex = Random.Range(0, availableCards.Count);
             botFirst = availableCards[firstIndex];
             availableCards.RemoveAt(firstIndex);
 
-            int secondIndex = Random.Range(0, availableCards.Count);
-            botSecond = availableCards[secondIndex];
+            if (ShouldBotUseMemory())
+            {
+                Card knownMatch = TryFindKnownMatchFor(botFirst, availableCards);
+                if (knownMatch != null)
+                {
+                    botSecond = knownMatch;
+                }
+            }
 
-            Debug.Log("Bot rastgele oynadı.");
+            if (botSecond == null)
+            {
+                int secondIndex = Random.Range(0, availableCards.Count);
+                botSecond = availableCards[secondIndex];
+            }
+        }
+
+        if (botFirst == null || botSecond == null || botFirst == botSecond)
+        {
+            if (IsCompetitiveMode() && currentPlayer == 1)
+            {
+                inputLocked = false;
+            }
+            botTurnCoroutine = null;
+            yield break;
         }
 
         first = botFirst;
@@ -871,6 +1033,12 @@ public class GameManager : MonoBehaviour
 
         yield return new WaitForSeconds(GetBotSecondCardDelay());
 
+        if (gameEnded || !gameStarted || isPaused || currentPlayer != 2)
+        {
+            botTurnCoroutine = null;
+            yield break;
+        }
+
         second = botSecond;
         second.ShowFront();
         PlaySound(flipSound);
@@ -878,6 +1046,7 @@ public class GameManager : MonoBehaviour
 
         moveCount++;
 
+        botTurnCoroutine = null;
         yield return StartCoroutine(CheckMatch());
     }
 
@@ -958,7 +1127,7 @@ public class GameManager : MonoBehaviour
             {
                 TryUnlockAchievement(AchievementManager.NoPreviewWin);
 
-                if (GameSettings.DifficultyName.Contains("Zor"))
+                if (IsHardDifficulty() || IsVeryHardDifficulty())
                 {
                     TryUnlockAchievement(AchievementManager.HardPath);
                 }
@@ -988,11 +1157,11 @@ public class GameManager : MonoBehaviour
     {
         AchievementManager.MarkDifficultyWin(GameSettings.DifficultyName);
 
-        if (GameSettings.DifficultyName.Contains("Çok Zor"))
+        if (IsVeryHardDifficulty())
         {
             TryUnlockAchievement(AchievementManager.VeryHardModeConqueror);
         }
-        else if (GameSettings.DifficultyName.Contains("Zor"))
+        else if (IsHardDifficulty())
         {
             TryUnlockAchievement(AchievementManager.HardModeMaster);
         }
@@ -1007,8 +1176,7 @@ public class GameManager : MonoBehaviour
     {
         AchievementManager.MarkThemeWin(GameSettings.SelectedCardTheme);
 
-        bool isHardOrVeryHard =
-            GameSettings.DifficultyName.Contains("Zor");
+        bool isHardOrVeryHard = IsHardDifficulty() || IsVeryHardDifficulty();
 
         if (isHardOrVeryHard)
         {
@@ -1042,6 +1210,8 @@ public class GameManager : MonoBehaviour
         gameStarted = false;
         inputLocked = true;
         isGameWonState = true;
+        StopBotTurnCoroutine();
+        CleanBotMemory();
 
         PlaySound(winSound);
 
@@ -1163,6 +1333,8 @@ public class GameManager : MonoBehaviour
         inputLocked = true;
         isGameWonState = false;
         lastLoseReasonState = reason;
+        StopBotTurnCoroutine();
+        CleanBotMemory();
 
         PlaySound(loseSound);
 
@@ -1403,7 +1575,11 @@ public class GameManager : MonoBehaviour
         player1Score = 0;
         player2Score = 0;
         currentPlayer = 1;
-        botMemory.Clear();
+        StopBotTurnCoroutine();
+        if (botMemory != null)
+        {
+            botMemory.Clear();
+        }
 
         UpdateAllUI();
     }
