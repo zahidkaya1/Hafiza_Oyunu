@@ -139,6 +139,9 @@ MonoBehaviour:
   iconFront: {fileID: 1807222933610966196}
   id: 0
   frontSprite: {fileID: 0}
+  flipDuration: 0.12
+  matchPopScale: 1.15
+  matchPopDuration: 0.12
 --- !u!1 &1905704547888456082
 GameObject:
   m_ObjectHideFlags: 0
@@ -206,7 +209,7 @@ MonoBehaviour:
       m_Calls: []
   m_Sprite: {fileID: 0}
   m_Type: 0
-  m_PreserveAspect: 0
+  m_PreserveAspect: 1
   m_FillCenter: 1
   m_FillMethod: 4
   m_FillAmount: 1

@@ -112,6 +112,12 @@ public class GameManager : MonoBehaviour
 
     private const int MaxVisibleAchievements = 2;
 
+    private float lastBoardWidth = -1f;
+    private float lastBoardHeight = -1f;
+    private int lastRows = -1;
+    private int lastColumns = -1;
+    private Coroutine deferredLayoutCoroutine;
+
     private List<Card> allCards = new List<Card>();
     private Dictionary<int, List<Card>> botMemory = new Dictionary<int, List<Card>>();
     private Coroutine botTurnCoroutine;
@@ -335,6 +341,8 @@ public class GameManager : MonoBehaviour
 
     private void Update()
     {
+        CheckResolutionOrLayoutChange();
+
         if (isPaused)
         {
             return;
@@ -478,7 +486,7 @@ public class GameManager : MonoBehaviour
 
         if (IsVeryHardDifficulty())
         {
-            return T("difficulty.very_hard") + " - 7x4";
+            return T("difficulty.very_hard") + " - 4x7";
         }
 
         if (IsHardDifficulty())
@@ -708,6 +716,24 @@ public class GameManager : MonoBehaviour
         return null;
     }
 
+    private void CheckResolutionOrLayoutChange()
+    {
+        if (boardParent == null) return;
+        RectTransform boardRect = boardParent.GetComponent<RectTransform>();
+        if (boardRect == null) return;
+
+        float currentWidth = boardRect.rect.width;
+        float currentHeight = boardRect.rect.height;
+
+        if (Mathf.Abs(currentWidth - lastBoardWidth) > 1f ||
+            Mathf.Abs(currentHeight - lastBoardHeight) > 1f ||
+            lastRows != rows ||
+            lastColumns != columns)
+        {
+            ApplyGridLayout();
+        }
+    }
+
     private void ApplyGridLayout()
     {
         if (boardParent == null)
@@ -735,33 +761,66 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        if (rows <= 0 || columns <= 0)
+        {
+            return;
+        }
+
+        Canvas.ForceUpdateCanvases();
+
+        float width = boardRect.rect.width;
+        float height = boardRect.rect.height;
+
+        if (width <= 0f || height <= 0f)
+        {
+            if (deferredLayoutCoroutine == null)
+            {
+                deferredLayoutCoroutine = StartCoroutine(DeferredApplyGridLayout());
+            }
+            return;
+        }
+
+        lastBoardWidth = width;
+        lastBoardHeight = height;
+        lastRows = rows;
+        lastColumns = columns;
+
         boardGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         boardGrid.constraintCount = columns;
         boardGrid.childAlignment = TextAnchor.MiddleCenter;
 
-        boardRect.sizeDelta = new Vector2(1100, 700);
-        boardRect.anchoredPosition = new Vector2(0, -10);
+        float spacingVal = (rows * columns <= 16) ? 18f : 14f;
+        boardGrid.spacing = new Vector2(spacingVal, spacingVal);
 
-        if (rows == 3 && columns == 4)
+        float padX = boardGrid.padding.left + boardGrid.padding.right;
+        float padY = boardGrid.padding.top + boardGrid.padding.bottom;
+
+        float availableWidth = width - padX - ((columns - 1) * boardGrid.spacing.x);
+        float availableHeight = height - padY - ((rows - 1) * boardGrid.spacing.y);
+
+        if (availableWidth <= 0f || availableHeight <= 0f)
         {
-            boardGrid.cellSize = new Vector2(160, 160);
-            boardGrid.spacing = new Vector2(25, 25);
+            return;
         }
-        else if (rows == 4 && columns == 4)
+
+        float cellWidth = availableWidth / columns;
+        float cellHeight = availableHeight / rows;
+
+        float calculatedSize = Mathf.Min(cellWidth, cellHeight);
+        float maxCellSize = (rows * columns <= 12) ? 170f : 150f;
+        float finalSize = Mathf.Min(calculatedSize, maxCellSize);
+
+        if (finalSize > 0f)
         {
-            boardGrid.cellSize = new Vector2(150, 150);
-            boardGrid.spacing = new Vector2(25, 25);
+            boardGrid.cellSize = new Vector2(finalSize, finalSize);
         }
-        else if (rows == 4 && columns == 6)
-        {
-            boardGrid.cellSize = new Vector2(150, 150);
-            boardGrid.spacing = new Vector2(25, 25);
-        }
-        else if (rows == 4 && columns == 7)
-        {
-            boardGrid.cellSize = new Vector2(150, 150);
-            boardGrid.spacing = new Vector2(25, 25);
-        }
+    }
+
+    private IEnumerator DeferredApplyGridLayout()
+    {
+        yield return null;
+        deferredLayoutCoroutine = null;
+        ApplyGridLayout();
     }
 
     private void SelectCardTheme()
@@ -1485,6 +1544,7 @@ public class GameManager : MonoBehaviour
         foreach (int id in ids)
         {
             Card c = Instantiate(cardPrefab, boardParent);
+            c.transform.localScale = Vector3.one;
             c.Setup(id, activeSprites[id]);
             allCards.Add(c);
         }

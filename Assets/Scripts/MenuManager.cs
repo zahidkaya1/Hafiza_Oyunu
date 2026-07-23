@@ -157,6 +157,7 @@ public class MenuManager : MonoBehaviour
         PlayerPrefs.DeleteKey("BestScore_Kolay - 3x4");
         PlayerPrefs.DeleteKey("BestScore_Orta - 4x4");
         PlayerPrefs.DeleteKey("BestScore_Zor - 4x6");
+        PlayerPrefs.DeleteKey("BestScore_Çok Zor - 4x7");
         PlayerPrefs.DeleteKey("BestScore_Çok Zor - 7x4");
 
         PlayerPrefs.Save();
@@ -254,7 +255,7 @@ public class MenuManager : MonoBehaviour
         int easyScore = PlayerPrefs.GetInt("BestScore_Kolay - 3x4", 0);
         int mediumScore = PlayerPrefs.GetInt("BestScore_Orta - 4x4", 0);
         int hardScore = PlayerPrefs.GetInt("BestScore_Zor - 4x6", 0);
-        int veryHardScore = PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0);
+        int veryHardScore = PlayerPrefs.GetInt("BestScore_Çok Zor - 4x7", PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0));
 
         string scoreText =
             T("scores.easy") + ": " + easyScore + "\n\n" +
@@ -724,7 +725,7 @@ public class MenuManager : MonoBehaviour
     {
         GameSettings.Rows = 4;
         GameSettings.Columns = 7;
-        GameSettings.DifficultyName = "Çok Zor - 7x4";
+        GameSettings.DifficultyName = "Çok Zor - 4x7";
         GameSettings.TimeLimit = 105f;
         GameSettings.MoveLimit = 31;
 
