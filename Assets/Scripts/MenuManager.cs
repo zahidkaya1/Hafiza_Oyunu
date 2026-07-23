@@ -490,7 +490,7 @@ public class MenuManager : MonoBehaviour
     {
         GameSettings.SetMusicVolume(value);
 
-        MusicManager musicManager = FindFirstObjectByType<MusicManager>();
+        MusicManager musicManager = MusicManager.Instance ?? FindFirstObjectByType<MusicManager>();
         if (musicManager != null)
         {
             musicManager.ApplyMusicSetting();

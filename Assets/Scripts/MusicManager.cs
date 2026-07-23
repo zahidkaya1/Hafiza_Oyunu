@@ -30,9 +30,17 @@ public class MusicManager : MonoBehaviour
 
     private void Start()
     {
-        if (musicSource != null && !musicSource.isPlaying)
+        if (musicSource != null && musicSource.clip != null && !musicSource.isPlaying)
         {
             musicSource.Play();
+        }
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
         }
     }
 
@@ -40,6 +48,6 @@ public class MusicManager : MonoBehaviour
     {
         if (musicSource == null) return;
 
-        musicSource.volume = GameSettings.MusicVolume;
+        musicSource.volume = Mathf.Clamp01(GameSettings.MusicVolume);
     }
 }
