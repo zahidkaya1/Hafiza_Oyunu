@@ -1,4 +1,4 @@
-using UnityEngine;
+ï»¿using UnityEngine;
 
 public enum GameMode
 {
@@ -47,25 +47,82 @@ public static class GameSettings
     public static float SfxVolume = 0.8f;
     public static bool IsFullscreen = false;
 
-    // Tek kiþilik modda oyun baþýnda kartlar kýsa süre gösterilsin mi?
+    // Tek kiÅŸilik modda oyun baÅŸÄ±nda kartlar kÄ±sa sÃ¼re gÃ¶sterilsin mi?
     public static bool ShowCardsAtStart = true;
     public static bool UseTopRightSettingsButton = true;
 
     public static void LoadSettings()
     {
-        SelectedCardTheme = (CardTheme)PlayerPrefs.GetInt("CardTheme", (int)CardTheme.Shapes);
-        SelectedVisualTheme = (VisualTheme)PlayerPrefs.GetInt("VisualTheme", (int)VisualTheme.Light);
+        bool wasCorrupted = false;
 
-        MusicVolume = PlayerPrefs.GetFloat("MusicVolume", 0.8f);
-        SfxVolume = PlayerPrefs.GetFloat("SfxVolume", 0.8f);
+        wasCorrupted |= LoadEnumSetting("CardTheme", CardTheme.Shapes, out SelectedCardTheme);
+        wasCorrupted |= LoadEnumSetting("VisualTheme", VisualTheme.Light, out SelectedVisualTheme);
 
-        IsFullscreen = PlayerPrefs.GetInt("Fullscreen", 0) == 1;
+        wasCorrupted |= LoadFloatSetting("MusicVolume", 0.8f, out MusicVolume);
+        wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
+
+        wasCorrupted |= LoadBoolSetting("Fullscreen", false, out IsFullscreen);
         Screen.fullScreen = IsFullscreen;
 
-        ShowCardsAtStart = PlayerPrefs.GetInt("ShowCardsAtStart", 1) == 1;
-        UseTopRightSettingsButton = PlayerPrefs.GetInt("UseTopRightSettingsButton", 1) == 1;
+        wasCorrupted |= LoadBoolSetting("ShowCardsAtStart", true, out ShowCardsAtStart);
+        wasCorrupted |= LoadBoolSetting("UseTopRightSettingsButton", true, out UseTopRightSettingsButton);
 
-        SelectedLanguage = (Language)PlayerPrefs.GetInt("Language", (int)Language.Turkish);
+        wasCorrupted |= LoadEnumSetting("Language", Language.Turkish, out SelectedLanguage);
+
+        if (wasCorrupted)
+        {
+            PlayerPrefs.Save();
+        }
+    }
+
+    private static bool LoadBoolSetting(string key, bool defaultValue, out bool resultValue)
+    {
+        int rawVal = PlayerPrefs.GetInt(key, defaultValue ? 1 : 0);
+        if (rawVal == 0 || rawVal == 1)
+        {
+            resultValue = rawVal == 1;
+            return false;
+        }
+
+        resultValue = defaultValue;
+        PlayerPrefs.SetInt(key, defaultValue ? 1 : 0);
+        return true;
+    }
+
+    private static bool LoadFloatSetting(string key, float defaultValue, out float resultValue)
+    {
+        float rawVal = PlayerPrefs.GetFloat(key, defaultValue);
+        if (float.IsNaN(rawVal) || float.IsInfinity(rawVal))
+        {
+            resultValue = Mathf.Clamp01(defaultValue);
+            PlayerPrefs.SetFloat(key, resultValue);
+            return true;
+        }
+
+        float clampedVal = Mathf.Clamp01(rawVal);
+        resultValue = clampedVal;
+
+        if (Mathf.Abs(clampedVal - rawVal) > 0.0001f)
+        {
+            PlayerPrefs.SetFloat(key, clampedVal);
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool LoadEnumSetting<T>(string key, T defaultValue, out T resultValue) where T : System.Enum
+    {
+        int rawVal = PlayerPrefs.GetInt(key, System.Convert.ToInt32(defaultValue));
+        if (System.Enum.IsDefined(typeof(T), rawVal))
+        {
+            resultValue = (T)System.Enum.ToObject(typeof(T), rawVal);
+            return false;
+        }
+
+        resultValue = defaultValue;
+        PlayerPrefs.SetInt(key, System.Convert.ToInt32(defaultValue));
+        return true;
     }
 
     public static void SetCardTheme(CardTheme theme)
