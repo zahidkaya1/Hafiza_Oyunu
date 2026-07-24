@@ -988,16 +988,9 @@ public class GameManager : MonoBehaviour
         first = null;
         second = null;
 
-        if (IsCompetitiveMode())
+        if (IsBotMode() && currentPlayer == 2)
         {
-            if (currentPlayer == 1)
-            {
-                inputLocked = false;
-            }
-            else
-            {
-                inputLocked = true;
-            }
+            inputLocked = true;
         }
         else
         {
