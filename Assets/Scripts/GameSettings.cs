@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public enum GameMode
 {
@@ -62,7 +62,16 @@ public static class GameSettings
         wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
 
         wasCorrupted |= LoadBoolSetting("Fullscreen", false, out IsFullscreen);
-        Screen.fullScreen = IsFullscreen;
+        if (IsFullscreen)
+        {
+            Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+            Screen.fullScreen = true;
+        }
+        else
+        {
+            Screen.fullScreenMode = FullScreenMode.Windowed;
+            Screen.fullScreen = false;
+        }
 
         wasCorrupted |= LoadBoolSetting("ShowCardsAtStart", true, out ShowCardsAtStart);
         wasCorrupted |= LoadBoolSetting("UseTopRightSettingsButton", true, out UseTopRightSettingsButton);
@@ -156,7 +165,17 @@ public static class GameSettings
     public static void SetFullscreen(bool enabled)
     {
         IsFullscreen = enabled;
-        Screen.fullScreen = enabled;
+        if (enabled)
+        {
+            Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
+            Screen.fullScreen = true;
+        }
+        else
+        {
+            Screen.fullScreenMode = FullScreenMode.Windowed;
+            Screen.fullScreen = false;
+            Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
+        }
 
         PlayerPrefs.SetInt("Fullscreen", enabled ? 1 : 0);
         PlayerPrefs.Save();

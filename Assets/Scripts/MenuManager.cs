@@ -50,9 +50,48 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private Toggle showCardsAtStartToggle;
     [SerializeField] private Toggle settingsButtonPositionToggle;
 
+    private TMP_Text scoresTitleText;
+    private Text resetScoresButtonText;
+    private TMP_Text scoresBackButtonText;
+
+    private TMP_Text achievementsTitleText;
+    private Text resetAchievementsButtonText;
+    private TMP_Text achievementsBackButtonText;
+    private bool staticPanelTextsCached = false;
+
     private void Awake()
     {
         GameSettings.LoadSettings();
+    }
+
+    private void OnEnable()
+    {
+        if (fullscreenToggle != null)
+        {
+            fullscreenToggle.onValueChanged.RemoveListener(OnFullscreenChanged);
+            fullscreenToggle.onValueChanged.AddListener(OnFullscreenChanged);
+        }
+
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+            LanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged;
+        }
+
+        RefreshStaticPanelTexts();
+    }
+
+    private void OnDisable()
+    {
+        if (fullscreenToggle != null)
+        {
+            fullscreenToggle.onValueChanged.RemoveListener(OnFullscreenChanged);
+        }
+
+        if (LanguageManager.Instance != null)
+        {
+            LanguageManager.Instance.OnLanguageChanged -= HandleLanguageChanged;
+        }
     }
 
     private void Start()
@@ -78,20 +117,80 @@ public class MenuManager : MonoBehaviour
 
         if (LanguageManager.Instance != null)
         {
-            LanguageManager.Instance.OnLanguageChanged += UpdateSelectedSettingsUI;
             LanguageManager.Instance.RefreshAllTexts();
         }
 
+        RefreshStaticPanelTexts();
         UpdateSelectedSettingsUI();
         UpdateSettingsButtonVisibility();
     }
 
     private void OnDestroy()
     {
-        if (LanguageManager.Instance != null)
+        OnDisable();
+    }
+
+    public void HandleLanguageChanged()
+    {
+        UpdateSelectedSettingsUI();
+        RefreshStaticPanelTexts();
+        RefreshDynamicPanels();
+    }
+
+    private void CacheStaticPanelTextComponents()
+    {
+        if (staticPanelTextsCached) return;
+
+        if (scoresPanel != null)
         {
-            LanguageManager.Instance.OnLanguageChanged -= UpdateSelectedSettingsUI;
+            Transform t1 = scoresPanel.transform.Find("ScoresTitleText");
+            if (t1 != null) scoresTitleText = t1.GetComponent<TMP_Text>();
+
+            Transform t2 = scoresPanel.transform.Find("ResetScoresButton/Text (Legacy)");
+            if (t2 != null) resetScoresButtonText = t2.GetComponent<Text>();
+
+            Transform t3 = scoresPanel.transform.Find("ScoresBackButton/Text (TMP)");
+            if (t3 != null) scoresBackButtonText = t3.GetComponent<TMP_Text>();
         }
+
+        if (achievementsPanel != null)
+        {
+            Transform t4 = achievementsPanel.transform.Find("AchievementsTitleText");
+            if (t4 != null) achievementsTitleText = t4.GetComponent<TMP_Text>();
+
+            Transform t5 = achievementsPanel.transform.Find("ResetAchievementsButton/Text (Legacy)");
+            if (t5 != null) resetAchievementsButtonText = t5.GetComponent<Text>();
+
+            Transform t6 = achievementsPanel.transform.Find("AchievementsBackButton/AchievementsBackButtonText ");
+            if (t6 != null) achievementsBackButtonText = t6.GetComponent<TMP_Text>();
+        }
+
+        staticPanelTextsCached = true;
+    }
+
+    public void RefreshStaticPanelTexts()
+    {
+        CacheStaticPanelTextComponents();
+
+        if (LanguageManager.Instance == null) return;
+
+        if (scoresTitleText != null)
+            scoresTitleText.text = LanguageManager.Instance.GetText("scores.title");
+
+        if (resetScoresButtonText != null)
+            resetScoresButtonText.text = LanguageManager.Instance.GetText("scores.reset");
+
+        if (scoresBackButtonText != null)
+            scoresBackButtonText.text = LanguageManager.Instance.GetText("difficulty.back");
+
+        if (achievementsTitleText != null)
+            achievementsTitleText.text = LanguageManager.Instance.GetText("achievements.title");
+
+        if (resetAchievementsButtonText != null)
+            resetAchievementsButtonText.text = LanguageManager.Instance.GetText("achievements.reset");
+
+        if (achievementsBackButtonText != null)
+            achievementsBackButtonText.text = LanguageManager.Instance.GetText("difficulty.back");
     }
 
     public void OpenAchievementsPanel()

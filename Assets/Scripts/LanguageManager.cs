@@ -4,7 +4,23 @@ using UnityEngine;
 
 public class LanguageManager : MonoBehaviour
 {
-    public static LanguageManager Instance { get; private set; }
+    private static LanguageManager instance;
+    public static LanguageManager Instance
+    {
+        get
+        {
+            if (instance == null)
+            {
+                instance = FindFirstObjectByType<LanguageManager>(FindObjectsInactive.Include);
+            }
+            if (instance != null)
+            {
+                instance.EnsureLoaded();
+            }
+            return instance;
+        }
+        private set => instance = value;
+    }
 
     private Language currentLanguage = Language.Turkish;
     private Dictionary<string, string> tr = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -14,9 +30,9 @@ public class LanguageManager : MonoBehaviour
 
     private void Awake()
     {
-        if (Instance == null)
+        if (instance == null || instance == this)
         {
-            Instance = this;
+            instance = this;
             DontDestroyOnLoad(gameObject);
             LoadTexts();
             LoadLanguagePreference();
@@ -39,8 +55,17 @@ public class LanguageManager : MonoBehaviour
         GameSettings.SelectedLanguage = currentLanguage;
     }
 
+    private void EnsureLoaded()
+    {
+        if (tr == null || tr.Count == 0)
+        {
+            LoadTexts();
+        }
+    }
+
     public void SetLanguage(Language newLanguage)
     {
+        EnsureLoaded();
         currentLanguage = newLanguage;
         GameSettings.SetLanguage(newLanguage);
 
@@ -60,6 +85,8 @@ public class LanguageManager : MonoBehaviour
             return "";
         }
 
+        EnsureLoaded();
+
         Dictionary<string, string> targetDict = (currentLanguage == Language.Turkish) ? tr : en;
 
         if (targetDict.TryGetValue(key, out string translated))
@@ -77,7 +104,7 @@ public class LanguageManager : MonoBehaviour
 
     public void RefreshAllTexts()
     {
-        LocalizedText[] localizedTexts = FindObjectsByType<LocalizedText>(FindObjectsSortMode.None);
+        LocalizedText[] localizedTexts = FindObjectsByType<LocalizedText>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         foreach (LocalizedText localizedText in localizedTexts)
         {
             if (localizedText != null)
@@ -98,7 +125,7 @@ public class LanguageManager : MonoBehaviour
         Add("main.two_player", "İki Kişilik", "Two Player");
         Add("main.bot", "Botla Oyna", "Play With Bot");
         Add("main.scores", "Skorlar", "Scores");
-        Add("main.achievements", "Başarılar", "Achievements");
+        Add("main.achievements", "Başarımlar", "Achievements");
         Add("main.settings", "Ayarlar", "Settings");
         Add("main.exit", "Oyundan Çık", "Exit Game");
 
@@ -131,7 +158,7 @@ public class LanguageManager : MonoBehaviour
         Add("settings.close", "Kapat", "Close");
 
         // Scores
-        Add("scores.title", "Skorlar", "Scores");
+        Add("scores.title", "En İyi Skorlar", "Best Scores");
         Add("scores.reset", "Skorları Sıfırla", "Reset Scores");
         Add("scores.easy", "Kolay", "Easy");
         Add("scores.medium", "Orta", "Medium");
@@ -139,8 +166,8 @@ public class LanguageManager : MonoBehaviour
         Add("scores.very_hard", "Çok Zor", "Very Hard");
 
         // Achievements
-        Add("achievements.title", "Başarılar", "Achievements");
-        Add("achievements.reset", "Başarıları Sıfırla", "Reset Achievements");
+        Add("achievements.title", "Başarımlar", "Achievements");
+        Add("achievements.reset", "Başarımları Sıfırla", "Reset Achievements");
         Add("common.opened", "AÇILDI", "UNLOCKED");
         Add("common.locked", "KİLİTLİ", "LOCKED");
 
