@@ -62,16 +62,7 @@ public static class GameSettings
         wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
 
         wasCorrupted |= LoadBoolSetting("Fullscreen", false, out IsFullscreen);
-        if (IsFullscreen)
-        {
-            Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
-            Screen.fullScreen = true;
-        }
-        else
-        {
-            Screen.fullScreenMode = FullScreenMode.Windowed;
-            Screen.fullScreen = false;
-        }
+        ApplyDisplayMode(IsFullscreen);
 
         wasCorrupted |= LoadBoolSetting("ShowCardsAtStart", true, out ShowCardsAtStart);
         wasCorrupted |= LoadBoolSetting("UseTopRightSettingsButton", true, out UseTopRightSettingsButton);
@@ -162,20 +153,43 @@ public static class GameSettings
         PlayerPrefs.Save();
     }
 
-    public static void SetFullscreen(bool enabled)
+    public static Vector2Int GetNativeDisplayResolution()
     {
-        IsFullscreen = enabled;
+        int width = Display.main.systemWidth;
+        int height = Display.main.systemHeight;
+
+        if (width <= 0 || height <= 0)
+        {
+            width = Screen.currentResolution.width;
+            height = Screen.currentResolution.height;
+        }
+
+        if (width <= 0 || height <= 0)
+        {
+            width = 1920;
+            height = 1080;
+        }
+
+        return new Vector2Int(width, height);
+    }
+
+    private static void ApplyDisplayMode(bool enabled)
+    {
         if (enabled)
         {
-            Screen.fullScreenMode = FullScreenMode.FullScreenWindow;
-            Screen.fullScreen = true;
+            Vector2Int nativeRes = GetNativeDisplayResolution();
+            Screen.SetResolution(nativeRes.x, nativeRes.y, FullScreenMode.FullScreenWindow);
         }
         else
         {
-            Screen.fullScreenMode = FullScreenMode.Windowed;
-            Screen.fullScreen = false;
             Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
         }
+    }
+
+    public static void SetFullscreen(bool enabled)
+    {
+        IsFullscreen = enabled;
+        ApplyDisplayMode(enabled);
 
         PlayerPrefs.SetInt("Fullscreen", enabled ? 1 : 0);
         PlayerPrefs.Save();
