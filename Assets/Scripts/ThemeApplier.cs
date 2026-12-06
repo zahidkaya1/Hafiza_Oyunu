@@ -70,6 +70,7 @@ public class ThemeApplier : MonoBehaviour
                 lightButtonTextColor
             );
         }
+        PixelGameUI.RefreshSkin();
     }
 
     private void ApplyCardTheme()

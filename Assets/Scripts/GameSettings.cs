@@ -175,6 +175,15 @@ public static class GameSettings
 
     private static void ApplyDisplayMode(bool enabled)
     {
+        if (Application.isMobilePlatform)
+        {
+            Screen.autorotateToPortrait = false;
+            Screen.autorotateToPortraitUpsideDown = false;
+            Screen.autorotateToLandscapeLeft = true;
+            Screen.autorotateToLandscapeRight = true;
+            Screen.orientation = ScreenOrientation.AutoRotation;
+            return;
+        }
         if (enabled)
         {
             Vector2Int nativeRes = GetNativeDisplayResolution();

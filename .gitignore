@@ -27,4 +27,31 @@ ExportedObj/
 sysinfo.txt
 crashlytics-build.properties
 .agents/
+# Android signing security
+*.keystore
+*.jks
+keystore.properties
+key.properties
 
+# Distribution packages
+*.apk
+*.aab
+
+# Generated artifacts
+/artifacts/
+*BurstDebugInformation_DoNotShip/
+
+# Android signing security
+*.keystore
+*.jks
+keystore.properties
+key.properties
+
+# Distribution packages
+*.apk
+*.aab
+
+# Generated artifacts
+/artifacts/
+*BurstDebugInformation_DoNotShip/
+.utmp/

@@ -1,4 +1,4 @@
-using TMPro;
+﻿using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -58,6 +58,7 @@ public class MenuManager : MonoBehaviour
     private Text resetAchievementsButtonText;
     private TMP_Text achievementsBackButtonText;
     private bool staticPanelTextsCached = false;
+    private bool restoreMainButtonsAfterSettings;
 
     private void Awake()
     {
@@ -123,6 +124,7 @@ public class MenuManager : MonoBehaviour
         RefreshStaticPanelTexts();
         UpdateSelectedSettingsUI();
         UpdateSettingsButtonVisibility();
+        PixelGameUI.Install(true);
     }
 
     private void OnDestroy()
@@ -216,6 +218,7 @@ public class MenuManager : MonoBehaviour
 
     public void CloseAchievementsPanel()
     {
+        PixelGameUI.DismissAchievementReset();
         if (achievementsPanel != null)
             achievementsPanel.SetActive(false);
 
@@ -233,6 +236,12 @@ public class MenuManager : MonoBehaviour
 
     private void UpdateAchievementsPanel()
     {
+        if (PixelGameUI.RefreshAchievementsTable())
+        {
+            if (achievementsInfoTMPText != null) achievementsInfoTMPText.enabled = false;
+            if (achievementsInfoLegacyText != null) achievementsInfoLegacyText.enabled = false;
+            return;
+        }
         string achievementsText = "";
 
         foreach (string achievementKey in AchievementManager.AllAchievements)
@@ -253,6 +262,14 @@ public class MenuManager : MonoBehaviour
 
     public void ResetScores()
     {
+        // The existing Inspector callback now opens a confirmation dialog.
+        // Never delete records when the confirmation UI is unavailable.
+        if (!PixelGameUI.RequestScoreReset(ConfirmResetScores))
+            Debug.LogWarning("Skor sıfırlama onay penceresi açılamadı. Kayıtlar korunuyor.");
+    }
+
+    private void ConfirmResetScores()
+    {
         PlayerPrefs.DeleteKey("BestScore_Kolay - 3x4");
         PlayerPrefs.DeleteKey("BestScore_Orta - 4x4");
         PlayerPrefs.DeleteKey("BestScore_Zor - 4x6");
@@ -267,6 +284,12 @@ public class MenuManager : MonoBehaviour
     }
 
     public void ResetAchievements()
+    {
+        if (!PixelGameUI.RequestAchievementReset(ConfirmResetAchievements))
+            Debug.LogWarning("Başarım sıfırlama onay penceresi açılamadı. Kayıtlar korunuyor.");
+    }
+
+    private void ConfirmResetAchievements()
     {
         AchievementManager.ResetAllAchievements();
 
@@ -321,6 +344,7 @@ public class MenuManager : MonoBehaviour
 
     public void CloseScoresPanel()
     {
+        PixelGameUI.DismissScoreReset();
         if (scoresPanel != null)
             scoresPanel.SetActive(false);
 
@@ -335,6 +359,7 @@ public class MenuManager : MonoBehaviour
 
     private void UpdateMainMenuButtonPositions()
     {
+        if (PixelGameUI.RefreshLayout()) return;
         if (exitButtonRect == null)
         {
             return;
@@ -356,6 +381,13 @@ public class MenuManager : MonoBehaviour
         int hardScore = PlayerPrefs.GetInt("BestScore_Zor - 4x6", 0);
         int veryHardScore = PlayerPrefs.GetInt("BestScore_Çok Zor - 4x7", PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0));
 
+        bool customTable = PixelGameUI.RefreshScoreTable(easyScore, mediumScore, hardScore, veryHardScore);
+        if (customTable)
+        {
+            if (scoresInfoTMPText != null) scoresInfoTMPText.enabled = false;
+            if (scoresInfoLegacyText != null) scoresInfoLegacyText.enabled = false;
+        }
+
         string scoreText =
             T("scores.easy") + ": " + easyScore + "\n\n" +
             T("scores.medium") + ": " + mediumScore + "\n\n" +
@@ -375,6 +407,7 @@ public class MenuManager : MonoBehaviour
 
     private void UpdateSettingsPopupPosition()
     {
+        if (PixelGameUI.RefreshLayout()) return;
         if (settingsPopupRect == null)
         {
             return;
@@ -496,6 +529,7 @@ public class MenuManager : MonoBehaviour
 
         // Keep button labels localized cleanly without prefix pollution
         RefreshSettingsButtonTexts();
+        PixelGameUI.RefreshSkin();
     }
 
     private GameObject EnsureSelectionIndicator(Button button)
@@ -536,10 +570,10 @@ public class MenuManager : MonoBehaviour
     {
         if (button == null) return;
 
-        GameObject indicatorObj = EnsureSelectionIndicator(button);
-        if (indicatorObj != null)
+        Transform existing = button.transform.Find("SelectionIndicator");
+        if (existing != null)
         {
-            indicatorObj.SetActive(isSelected);
+            existing.gameObject.SetActive(false);
         }
     }
 
@@ -631,40 +665,44 @@ public class MenuManager : MonoBehaviour
 
     public void OpenSettings()
     {
+        if (settingsPopupPanel == null || settingsPopupPanel.activeSelf)
+            return;
+
+        restoreMainButtonsAfterSettings = mainButtonsPanel != null && mainButtonsPanel.activeSelf;
+        if (restoreMainButtonsAfterSettings)
+            mainButtonsPanel.SetActive(false);
+
+        settingsPopupPanel.SetActive(true);
+        UpdateSettingsButtonVisibility();
         UpdateSettingsPopupPosition();
-
-        if (settingsPopupPanel != null)
-            settingsPopupPanel.SetActive(true);
-
         UpdateSelectedSettingsUI();
+        PixelGameUI.RefreshSettingsModal();
     }
 
     public void CloseSettings()
     {
-        if (settingsPopupPanel != null)
-            settingsPopupPanel.SetActive(false);
+        if (settingsPopupPanel == null || !settingsPopupPanel.activeSelf)
+            return;
+
+        settingsPopupPanel.SetActive(false);
+
+        if (restoreMainButtonsAfterSettings && mainButtonsPanel != null)
+            mainButtonsPanel.SetActive(true);
+
+        restoreMainButtonsAfterSettings = false;
+        UpdateSettingsButtonVisibility();
+        PixelGameUI.RefreshSettingsModal();
     }
 
     public void ToggleSettings()
     {
         if (settingsPopupPanel == null)
-        {
             return;
-        }
 
-        bool willOpen = !settingsPopupPanel.activeSelf;
-
-        if (willOpen)
-        {
-            UpdateSettingsPopupPosition();
-        }
-
-        settingsPopupPanel.SetActive(willOpen);
-
-        if (willOpen)
-        {
-            UpdateSelectedSettingsUI();
-        }
+        if (settingsPopupPanel.activeSelf)
+            CloseSettings();
+        else
+            OpenSettings();
     }
 
     public void SelectShapesTheme()
@@ -793,7 +831,7 @@ public class MenuManager : MonoBehaviour
         GameSettings.Columns = 4;
         GameSettings.DifficultyName = "Kolay - 3x4";
         GameSettings.TimeLimit = 45f;
-        GameSettings.MoveLimit = 15;
+        GameSettings.MoveLimit = 18;
 
         SceneManager.LoadScene("Main");
     }
@@ -804,7 +842,7 @@ public class MenuManager : MonoBehaviour
         GameSettings.Columns = 4;
         GameSettings.DifficultyName = "Orta - 4x4";
         GameSettings.TimeLimit = 60f;
-        GameSettings.MoveLimit = 19;
+        GameSettings.MoveLimit = 24;
 
         SceneManager.LoadScene("Main");
     }
@@ -815,7 +853,7 @@ public class MenuManager : MonoBehaviour
         GameSettings.Columns = 6;
         GameSettings.DifficultyName = "Zor - 4x6";
         GameSettings.TimeLimit = 85f;
-        GameSettings.MoveLimit = 27;
+        GameSettings.MoveLimit = 36;
 
         SceneManager.LoadScene("Main");
     }
@@ -826,7 +864,7 @@ public class MenuManager : MonoBehaviour
         GameSettings.Columns = 7;
         GameSettings.DifficultyName = "Çok Zor - 4x7";
         GameSettings.TimeLimit = 105f;
-        GameSettings.MoveLimit = 31;
+        GameSettings.MoveLimit = 44;
 
         SceneManager.LoadScene("Main");
     }

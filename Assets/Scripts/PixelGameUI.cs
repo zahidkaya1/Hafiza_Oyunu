@@ -1,0 +1,1934 @@
+using System.Collections.Generic;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+/// <summary>Runtime presentation for the existing scene UI. Serialized callbacks remain intact.</summary>
+public class PixelGameUI : MonoBehaviour
+{
+    public enum LayoutProfile { Automatic, Desktop, Phone }
+    [Tooltip("Automatic uses the device platform. Overrides allow testing both layouts in the Editor.")]
+    [SerializeField] private LayoutProfile layoutProfile = LayoutProfile.Automatic;
+    private LayoutProfile lastProfile;
+    private bool PhoneLayout => layoutProfile == LayoutProfile.Phone ||
+        (layoutProfile == LayoutProfile.Automatic && Application.isMobilePlatform);
+    private RectTransform safeRoot;
+    private readonly Dictionary<string,RectTransform> elements = new Dictionary<string,RectTransform>();
+    private bool menu;
+    private Vector2 lastSize;
+    private Rect lastSafe;
+    private bool lastSettingsPosition;
+    private VisualTheme lastTheme;
+    private TooltipManager pixelTooltips;
+
+    // Gameplay HUD reads the existing GameManager state without changing rules.
+    private GameManager hudGameManager;
+    private readonly Image[] hudPanels = new Image[3];
+    private readonly Image[] hudIcons = new Image[3];
+    private readonly TMP_Text[] hudTexts = new TMP_Text[3];
+    private Image hudTimerTrack, hudTimerFill;
+    private float lastHudRatio = -1f;
+    private int lastHudPlayer = -1;
+    private bool lastHudCompetitive;
+    private bool CompetitiveHud => GameSettings.SelectedGameMode != GameMode.SinglePlayer;
+
+    // New modal is a full-canvas sibling of the safe area, so it can block
+    // pointer input even outside the safe area while its box fits inside it.
+    private Image gameModalBackdrop, gameModalBox, gameModalIcon, gameModalDivider;
+    private Image gameModalHero, gameModalNotice, gameModalAchievementBox;
+    private Graphic gameModalTitle, gameModalMessage, gameModalHeroLabel, gameModalHeroValue;
+    private Graphic gameModalNoticeText, gameModalAchievementText;
+    private readonly Image[] gameModalStats = new Image[4];
+    private readonly Graphic[] gameModalStatLabels = new Graphic[4];
+    private readonly Graphic[] gameModalStatValues = new Graphic[4];
+    private readonly Image[] gameModalPlayers = new Image[2];
+    private readonly Graphic[] gameModalPlayerLabels = new Graphic[2];
+    private readonly Graphic[] gameModalPlayerValues = new Graphic[2];
+    private Button gameModalResume, gameModalRestart, gameModalMenu;
+    private Graphic gameModalResumeLabel, gameModalRestartLabel, gameModalMenuLabel;
+    private CanvasGroup gameModalUnderlying;
+    private bool underlyingInteractable, underlyingRaycasts;
+    private GameObject gameModalPreviousSelection;
+    private bool gameModalReady, gameModalHasAchievements;
+    private int gameModalKind; // 0=closed, 1=pause, 2=solo win, 3=solo loss, 4=match
+    private Language gameModalLanguage;
+
+    // Display values mirror the existing Start*Game methods in MenuManager.
+    // This presentation layer does not change any gameplay settings.
+    private static readonly string[] DifficultyButtons =
+        { "EasyButton", "MediumButton", "HardButton", "VeryHardButton" };
+    private static readonly int[] DifficultyRows = { 3, 4, 4, 4 };
+    private static readonly int[] DifficultyColumns = { 4, 4, 6, 7 };
+    private static readonly int[] DifficultyTimes = { 45, 60, 85, 105 };
+    private static readonly int[] DifficultyMoves = { 18, 24, 36, 44 };
+    private static readonly string[] DifficultyNamesTr = { "Kolay", "Orta", "Zor", "Çok Zor" };
+    private static readonly string[] DifficultyNamesEn = { "Easy", "Medium", "Hard", "Very Hard" };
+    private static readonly Color[] DifficultyColors =
+    {
+        new Color32(139, 211, 155, 255),
+        new Color32(237, 202, 97, 255),
+        new Color32(236, 155, 98, 255),
+        new Color32(229, 130, 152, 255)
+    };
+
+    private sealed class DifficultyCardView
+    {
+        public Graphic Title;
+        public Graphic Details;
+        public Graphic Limits;
+    }
+
+    private readonly DifficultyCardView[] difficultyCards = new DifficultyCardView[4];
+
+    private sealed class ScoreRowView
+    {
+        public Image Background, Accent;
+        public Graphic Name, Grid, Value;
+    }
+    private readonly ScoreRowView[] scoreRows = new ScoreRowView[4];
+    private readonly int[] scoreValues = new int[4];
+    private Image scoreTrophy, scoreDivider, scoreResetBackdrop, scoreResetBox;
+    private Graphic scoreColumnName, scoreColumnValue, scoreResetTitle, scoreResetMessage;
+    private Graphic scoreCancelLabel, scoreConfirmLabel;
+    private Button scoreCancelButton, scoreConfirmButton;
+    private Button scoreOriginalReset, scoreOriginalBack;
+    private bool scoreResetWasInteractable, scoreBackWasInteractable;
+    private System.Action pendingScoreReset;
+    private bool scoreTableReady;
+    private bool achievementsReady;
+    private sealed class AchievementView
+    {
+        public string Key;
+        public Image Background, Badge, Icon;
+        public Graphic Title, Description, Status;
+    }
+    private readonly List<AchievementView> achievementViews = new List<AchievementView>();
+    private readonly Button[] achievementFilters = new Button[3];
+    private readonly Graphic[] achievementFilterLabels = new Graphic[3];
+    private Image achievementHeaderIcon, achievementDivider, achievementTrack, achievementFill;
+    private Graphic achievementProgress, achievementEmpty;
+    private ScrollRect achievementScroll;
+    private RectTransform achievementContent;
+    private Scrollbar achievementScrollbar;
+    private Image achievementScrollbarTrack, achievementScrollbarHandle;
+    private Button achievementOriginalReset;
+    private Image achievementResetBackdrop, achievementResetBox;
+    private Graphic achievementResetTitle, achievementResetMessage, achievementCancelLabel, achievementConfirmLabel;
+    private Button achievementCancelButton, achievementConfirmButton;
+    private readonly Dictionary<Button,bool> achievementSavedButtons = new Dictionary<Button,bool>();
+    private System.Action pendingAchievementReset;
+    private int achievementFilter;
+    private bool achievementWasOpen;
+    private bool achievementScrollWasEnabled, achievementScrollbarWasInteractable;
+
+
+    public static PixelGameUI Install(bool isMenu)
+    {
+        Canvas canvas=FindFirstObjectByType<Canvas>();
+        if (!canvas) return null;
+        var existing=canvas.GetComponent<PixelGameUI>();
+        if(existing) return existing;
+        var ui=canvas.gameObject.AddComponent<PixelGameUI>();
+        ui.menu=isMenu;
+        ui.Build(canvas);
+        return ui;
+    }
+
+    private void Build(Canvas canvas)
+    {
+        var scaler=canvas.GetComponent<CanvasScaler>();
+        if(scaler)
+        {
+            scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution=new Vector2(1280,720);
+            scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight=1;
+        }
+        foreach(var rect in canvas.GetComponentsInChildren<RectTransform>(true))
+            if(!elements.ContainsKey(rect.name)) elements.Add(rect.name,rect);
+        safeRoot=new GameObject("PixelSafeArea",typeof(RectTransform)).GetComponent<RectTransform>();
+        safeRoot.SetParent(canvas.transform,false);
+        var children=new List<Transform>();
+        foreach(Transform child in canvas.transform)
+            if(child!=safeRoot && child.name!="Background") children.Add(child);
+        foreach(var child in children) child.SetParent(safeRoot,false);
+        if(!menu && Get("Board")) Get("Board").SetParent(safeRoot,false);
+        // Keep modal panels above the board after reparenting.
+        if(Get("PausePanel")) Get("PausePanel").SetAsLastSibling();
+        if(Get("GameOverPanel")) Get("GameOverPanel").SetAsLastSibling();
+        CreateBackgroundPattern();
+        if(menu)
+        {
+            CreateSettingsBackdrop();
+            CreateSettingsTitleDivider();
+            CreateDifficultyCards();
+            CreateScoreTable();
+            CreateAchievementTable();
+            CreateGear();
+            var header=new GameObject("MenuHeader",typeof(RectTransform)).GetComponent<RectTransform>();
+            header.SetParent(safeRoot,false);
+            header.SetAsFirstSibling();
+            elements.Add("MenuHeader",header);
+            PixelMenuHeader.Create(header);
+            if(Get("TitleText")) Get("TitleText").gameObject.SetActive(false);
+        }
+        else
+        {
+            CreateGameHud();
+            CreateGameModal(canvas);
+        }
+        ApplyLayout();
+        ApplySkin();
+        pixelTooltips=TooltipManager.Install(canvas);
+        RegisterTooltips();
+        if(menu)
+        {
+            int created=0;
+            foreach(var view in difficultyCards)
+                if(view!=null) created++;
+            Debug.Log($"[Hafiza] Asama 3 UI aktif: {created}/4 zorluk karti olusturuldu.");
+        }
+    }
+
+    private RectTransform Get(string name)
+    {
+        if (elements.Count == 0)
+            foreach (var rect in GetComponentsInChildren<RectTransform>(true))
+                if (!elements.ContainsKey(rect.name)) elements.Add(rect.name, rect);
+        return elements.TryGetValue(name, out var rectTransform) ? rectTransform : null;
+    }
+
+    public static bool RefreshLayout()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(!ui) return false;
+        ui.ApplyLayout(); return true;
+    }
+
+    public static void RefreshSkin()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(ui) ui.ApplySkin();
+    }
+
+    public static void RefreshSettingsModal()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(ui) ui.SyncSettingsModal();
+    }
+
+    private void SyncSettingsModal()
+    {
+        if(!menu) return;
+
+        var popup=Get("SettingsPopupPanel");
+        var backdrop=Get("PixelSettingsBackdrop");
+        var mainPanel=Get("MainButtonsPanel");
+        var header=Get("MenuHeader");
+        bool open=popup && popup.gameObject.activeSelf;
+
+        // Keep the decorative header visible behind the modal, even when
+        // MenuManager temporarily hides the main button panel.
+        if(header)
+        {
+            bool showHeader=open || (mainPanel && mainPanel.gameObject.activeSelf);
+            if(header.gameObject.activeSelf!=showHeader)
+                header.gameObject.SetActive(showHeader);
+        }
+
+        if(!backdrop || !popup) return;
+        if(backdrop.gameObject.activeSelf!=open)
+            backdrop.gameObject.SetActive(open);
+        if(!open) return;
+
+        // Both objects are direct children of PixelSafeArea. The popup must
+        // render and receive input above the full-screen raycast blocker.
+        if(popup.parent!=backdrop.parent) return;
+        int last=popup.parent.childCount-1;
+        if(popup.GetSiblingIndex()!=last)
+            popup.SetAsLastSibling();
+        int behind=popup.GetSiblingIndex()-1;
+        if(backdrop.GetSiblingIndex()!=behind)
+            backdrop.SetSiblingIndex(behind);
+    }
+
+    private void LateUpdate()
+    {
+        if(lastSize!=new Vector2(Screen.width,Screen.height) || lastSafe!=Screen.safeArea ||
+            lastSettingsPosition!=GameSettings.UseTopRightSettingsButton || lastProfile!=layoutProfile) ApplyLayout();
+        if(lastTheme!=GameSettings.SelectedVisualTheme) ApplySkin();
+        if(menu)
+        {
+            SyncSettingsModal();
+            if(scoreResetBackdrop && scoreResetBackdrop.gameObject.activeSelf &&
+                (!Get("ScoresPanel") || !Get("ScoresPanel").gameObject.activeInHierarchy))
+                CloseScoreResetModal();
+            var achievementPanel=Get("AchievementsPanel");
+            bool achievementOpen=achievementPanel && achievementPanel.gameObject.activeInHierarchy;
+            if(achievementResetBackdrop && achievementResetBackdrop.gameObject.activeSelf && !achievementOpen)
+                CloseAchievementResetModal();
+            if(achievementOpen && !achievementWasOpen) RefreshAchievementCards(true);
+            achievementWasOpen=achievementOpen;
+        }
+        else
+        {
+            RefreshGameHud();
+            SyncGameModal();
+        }
+    }
+
+    private void ApplyLayout()
+    {
+        if(!safeRoot || Screen.width<=0 || Screen.height<=0) return;
+        lastSize=new Vector2(Screen.width,Screen.height); lastSafe=Screen.safeArea;
+        lastSettingsPosition=GameSettings.UseTopRightSettingsButton;
+        lastProfile=layoutProfile;
+        safeRoot.anchorMin=PhoneLayout ? new Vector2(lastSafe.xMin/Screen.width,lastSafe.yMin/Screen.height) : Vector2.zero;
+        safeRoot.anchorMax=PhoneLayout ? new Vector2(lastSafe.xMax/Screen.width,lastSafe.yMax/Screen.height) : Vector2.one;
+        safeRoot.offsetMin=new Vector2(20,16); safeRoot.offsetMax=new Vector2(-20,-16);
+        Canvas.ForceUpdateCanvases();
+        if(menu)
+        {
+            LayoutMenu();
+            ApplyMenuProfile();
+            SyncSettingsModal();
+        }
+        else
+        {
+            if(PhoneLayout) LayoutGame();
+            else LayoutDesktopGame();
+            lastHudRatio=-1f;
+            RefreshGameHud();
+            LayoutGameModal();
+        }
+    }
+
+    private void ApplyMenuProfile()
+    {
+        float headerScale=Mathf.Min(1,(safeRoot.rect.width-150)/640);
+        float headerY=safeRoot.rect.height*.5f-104*headerScale;
+        Place("MenuHeader",0,headerY,640,184);
+        var header=Get("MenuHeader");
+        if(header) header.localScale=Vector3.one*headerScale;
+        // Fit whole dialogs without changing their internal spacing; desktop controls
+        // deliberately occupy less of the window than the touch-oriented phone layout.
+        float preferredScale=PhoneLayout ? 1f : .8f;
+        foreach(string name in new[]{"MainButtonsPanel","DifficultyPanel","ScoresPanel","AchievementsPanel","SettingsPopupPanel"})
+        {
+            var panel=Get(name);
+            if(!panel) continue;
+            float scale=Mathf.Min(preferredScale,(safeRoot.rect.width-24)/Mathf.Max(1,panel.rect.width));
+            if(name=="DifficultyPanel" || (name=="ScoresPanel" && scoreTableReady) || (name=="AchievementsPanel" && achievementsReady))
+            {
+                // Scale the entire dialog, not individual controls, to fit the safe area.
+                scale=Mathf.Min(scale,(safeRoot.rect.height-24)/Mathf.Max(1,panel.rect.height));
+                scale=Mathf.Max(.01f,scale);
+            }
+            panel.localScale=Vector3.one*scale;
+        }
+        var mainPanel=Get("MainButtonsPanel");
+        if(mainPanel)
+        {
+            float headerBottom=headerY-92*headerScale;
+            float bottomEdge=-safeRoot.rect.height*.5f;
+            float halfH=mainPanel.rect.height*.5f*mainPanel.localScale.y;
+            float targetY=(headerBottom+bottomEdge)*.5f+10;
+            float maxY=headerBottom-16-halfH;
+            mainPanel.anchoredPosition=new Vector2(0,Mathf.Min(targetY,maxY));
+        }
+        if(!PhoneLayout)
+        {
+            Place("TitleText",0,safeRoot.rect.height*.34f,Mathf.Min(800,safeRoot.rect.width-140),74);
+            TextSize(Get("TitleText"),46);
+            Place("SettingsButtonTopRight",safeRoot.rect.width*.5f-30,safeRoot.rect.height*.5f-30,56,56);
+        }
+    }
+
+    private void LayoutDesktopGame()
+    {
+        LayoutGameplay(false);
+    }
+
+    private void Place(string name,float x,float y,float w,float h)
+    {
+        Place(Get(name),x,y,w,h);
+    }
+    private static void Place(RectTransform r,float x,float y,float w,float h)
+    {
+        if(!r) return;
+        r.anchorMin=r.anchorMax=r.pivot=new Vector2(.5f,.5f);
+        r.anchoredPosition=new Vector2(x,y); r.sizeDelta=new Vector2(w,h);
+        r.localScale=Vector3.one;
+    }
+    private static void Stretch(RectTransform r,Vector2 min,Vector2 max)
+    {
+        if(!r) return;
+        r.anchorMin=min; r.anchorMax=max;
+        r.offsetMin=r.offsetMax=Vector2.zero; r.localScale=Vector3.one;
+    }
+
+    private void LayoutMenu()
+    {
+        float width=Mathf.Min(safeRoot.rect.width-32,1040);
+        float height=safeRoot.rect.height;
+        Place("TitleText",0,height*.35f,width-160,86);
+        TextSize(Get("TitleText"),54);
+        Place("SettingsButtonTopRight",safeRoot.rect.width*.5f-38,height*.5f-38,72,72);
+        bool topRightSettings=GameSettings.UseTopRightSettingsButton;
+        float mainPanelHeight=topRightSettings ? 350f : 410f;
+        float firstRowY=topRightSettings ? 102f : 134f;
+        Place("MainButtonsPanel",0,-88,width,mainPanelHeight);
+        string[] names={"SinglePlayerButton","TwoPlayerButton","BotButton","ScoresButton","AchievementsButton","ExitButton"};
+        float buttonWidth=(width-60)/2;
+        for(int i=0;i<names.Length;i++) Place(names[i],(i%2==0?-1:1)*(buttonWidth+16)/2,firstRowY-i/2*102,buttonWidth,86);
+        Place("SettingsButtonMenu",0,-154,250,50);
+        LayoutDifficulty();
+
+        if(scoreTableReady) LayoutScoreTable();
+        else
+        {
+            Place("ScoresPanel",0,-20,width,490);
+            Place("ScoresTitleText",0,185,width-60,64);
+            Place("ScoresInfoText",0,15,width-80,250);
+            Place("ResetScoresButton",-210,-190,350,64);
+            Place("ScoresBackButton",210,-190,350,64);
+        }
+        if(achievementsReady) LayoutAchievementTable();
+        else
+        {
+            Place("AchievementsPanel",0,-20,width,490);
+            Place("AchievementsTitleText",0,185,width-60,60);
+            Place("AchievementsScrollView",0,10,width-70,280);
+            Place("ResetAchievementsButton",-210,-190,350,64); Place("AchievementsBackButton",210,-190,350,64);
+        }
+        LayoutSettings(width,height);
+    }
+
+    // Score records are supplied by MenuManager. No PlayerPrefs writes here.
+    public static bool RefreshScoreTable(int easy,int medium,int hard,int veryHard)
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(!ui || !ui.menu || !ui.scoreTableReady) return false;
+        ui.scoreValues[0]=easy;
+        ui.scoreValues[1]=medium;
+        ui.scoreValues[2]=hard;
+        ui.scoreValues[3]=veryHard;
+        ui.RefreshScoreLabels();
+        return true;
+    }
+
+    public static bool RequestScoreReset(System.Action confirm)
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        return ui && ui.OpenScoreResetModal(confirm);
+    }
+
+    public static void DismissScoreReset()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(ui) ui.CloseScoreResetModal();
+    }
+
+    private void CreateScoreTable()
+    {
+        var panel=Get("ScoresPanel");
+        var title=Get("ScoresTitleText");
+        if(!panel || !title) return;
+        Graphic source=title.GetComponent<TMP_Text>();
+        if(!source) source=title.GetComponent<Text>();
+        if(!source) return;
+
+        scoreTrophy=CreateHudImage(panel,"PixelScoreTrophy");
+        scoreTrophy.sprite=PixelUiSkin.Trophy;
+        scoreTrophy.preserveAspect=true;
+        scoreDivider=CreateHudImage(panel,"PixelScoreTitleDivider");
+        scoreColumnName=CreateDifficultyLabel(panel,source,"PixelScoreDifficultyHeading",22,true);
+        scoreColumnValue=CreateDifficultyLabel(panel,source,"PixelScoreValueHeading",22,true);
+
+        for(int i=0;i<scoreRows.Length;i++)
+        {
+            var row=CreateHudImage(panel,"PixelScoreRow"+i);
+            scoreRows[i]=new ScoreRowView
+            {
+                Background=row,
+                Accent=CreateHudImage(row.transform,"Accent"),
+                Name=CreateDifficultyLabel(row.rectTransform,source,"LevelName",30,true),
+                Grid=CreateDifficultyLabel(row.rectTransform,source,"GridSize",24,false),
+                Value=CreateDifficultyLabel(row.rectTransform,source,"BestScore",34,true)
+            };
+        }
+        // Keep original serialized text references and only hide the old presentation.
+        var oldInfo=Get("ScoresInfoText");
+        if(oldInfo)
+        {
+            foreach(var label in oldInfo.GetComponentsInChildren<TMP_Text>(true)) label.enabled=false;
+            foreach(var label in oldInfo.GetComponentsInChildren<Text>(true)) label.enabled=false;
+        }
+
+        scoreOriginalReset=Get("ResetScoresButton") ? Get("ResetScoresButton").GetComponent<Button>() : null;
+        scoreOriginalBack=Get("ScoresBackButton") ? Get("ScoresBackButton").GetComponent<Button>() : null;
+
+        scoreResetBackdrop=CreateHudImage(panel,"PixelScoreResetBackdrop");
+        scoreResetBackdrop.raycastTarget=true;
+        Stretch(scoreResetBackdrop.rectTransform,Vector2.zero,Vector2.one);
+        scoreResetBox=CreateHudImage(scoreResetBackdrop.transform,"PixelScoreResetDialog");
+        scoreResetBox.raycastTarget=true;
+        scoreResetTitle=CreateDifficultyLabel(scoreResetBox.rectTransform,source,"ResetTitle",34,true);
+        scoreResetMessage=CreateDifficultyLabel(scoreResetBox.rectTransform,source,"ResetMessage",24,false);
+        scoreCancelButton=CreateScoreModalButton(scoreResetBox.rectTransform,source,"PixelScoreCancel",out scoreCancelLabel);
+        scoreConfirmButton=CreateScoreModalButton(scoreResetBox.rectTransform,source,"PixelScoreConfirm",out scoreConfirmLabel);
+        scoreCancelButton.onClick.AddListener(CloseScoreResetModal);
+        scoreConfirmButton.onClick.AddListener(ConfirmScoreResetModal);
+
+        // Keep keyboard/controller navigation inside the confirmation dialog.
+        var cancelNav=scoreCancelButton.navigation;
+        cancelNav.mode=Navigation.Mode.Explicit;
+        cancelNav.selectOnRight=scoreConfirmButton;
+        scoreCancelButton.navigation=cancelNav;
+        var confirmNav=scoreConfirmButton.navigation;
+        confirmNav.mode=Navigation.Mode.Explicit;
+        confirmNav.selectOnLeft=scoreCancelButton;
+        scoreConfirmButton.navigation=confirmNav;
+
+        scoreResetBackdrop.gameObject.SetActive(false);
+        scoreTableReady=true;
+    }
+
+    private static Button CreateScoreModalButton(RectTransform parent,Graphic source,string name,out Graphic label)
+    {
+        var image=CreateHudImage(parent,name);
+        image.raycastTarget=true;
+        var button=image.gameObject.AddComponent<Button>();
+        button.targetGraphic=image;
+        label=CreateDifficultyLabel(image.rectTransform,source,"Label",28,true);
+        return button;
+    }
+
+    private void LayoutScoreTable()
+    {
+        Place("ScoresPanel",0,0,1040,600);
+        Place("ScoresTitleText",24,250,620,60);
+        Place(scoreTrophy.rectTransform,-160,250,46,46);
+        Place(scoreDivider.rectTransform,0,210,940,3);
+        Place(scoreColumnName.rectTransform,-255,177,370,32);
+        Place(scoreColumnValue.rectTransform,285,177,350,32);
+
+        for(int i=0;i<scoreRows.Length;i++)
+        {
+            var row=scoreRows[i];
+            Place(row.Background.rectTransform,0,127-i*85,940,74);
+            Place(row.Accent.rectTransform,-451,0,8,54);
+            Place(row.Name.rectTransform,-257,0,300,52);
+            Place(row.Grid.rectTransform,0,0,160,48);
+            Place(row.Value.rectTransform,270,0,350,52);
+        }
+        Place("ResetScoresButton",-246,-241,448,66);
+        Place("ScoresBackButton",246,-241,448,66);
+
+        Stretch(scoreResetBackdrop.rectTransform,Vector2.zero,Vector2.one);
+        Place(scoreResetBox.rectTransform,0,0,780,300);
+        Place(scoreResetTitle.rectTransform,0,91,690,56);
+        Place(scoreResetMessage.rectTransform,0,14,680,86);
+        Place(scoreCancelButton.GetComponent<RectTransform>(),-172,-92,300,64);
+        Place(scoreConfirmButton.GetComponent<RectTransform>(),172,-92,300,64);
+        scoreResetBackdrop.transform.SetAsLastSibling();
+        RefreshScoreLabels();
+    }
+
+    private static void SetScoreLabel(Graphic label,string value,Color color)
+    {
+        if(!label) return;
+        label.color=color;
+        if(label is TMP_Text tmp) tmp.text=value;
+        else if(label is Text legacy) legacy.text=value;
+    }
+
+    private static void AlignScoreLabel(Graphic label,bool right)
+    {
+        if(label is TMP_Text tmp)
+            tmp.alignment=right ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+        else if(label is Text legacy)
+            legacy.alignment=right ? TextAnchor.MiddleRight : TextAnchor.MiddleLeft;
+    }
+
+    private void RefreshScoreLabels()
+    {
+        if(!scoreTableReady) return;
+        bool english=GameSettings.SelectedLanguage==Language.English;
+        bool dark=GameSettings.SelectedVisualTheme==VisualTheme.Dark;
+        Color text=dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        Color muted=dark ? new Color32(220,204,246,255) : new Color32(74,49,113,255);
+        var culture=System.Globalization.CultureInfo.GetCultureInfo(english ? "en-US" : "tr-TR");
+        SetScoreLabel(scoreColumnName,english ? "DIFFICULTY" : "ZORLUK",muted);
+        SetScoreLabel(scoreColumnValue,english ? "BEST SCORE" : "EN İYİ SKOR",muted);
+        AlignScoreLabel(scoreColumnName,false);
+        AlignScoreLabel(scoreColumnValue,true);
+        for(int i=0;i<scoreRows.Length;i++)
+        {
+            var row=scoreRows[i];
+            // Darken the difficulty text in light mode for readable contrast.
+            Color accent=dark ? DifficultyColors[i] : Color.Lerp(DifficultyColors[i],PixelUiSkin.Ink,.67f);
+            SetScoreLabel(row.Name,english ? DifficultyNamesEn[i] : DifficultyNamesTr[i],accent);
+            SetScoreLabel(row.Grid,$"{DifficultyRows[i]}×{DifficultyColumns[i]}",muted);
+            SetScoreLabel(row.Value,scoreValues[i].ToString("N0",culture),text);
+            AlignScoreLabel(row.Name,false);
+            AlignScoreLabel(row.Value,true);
+        }
+        SetScoreLabel(scoreResetTitle,english ? "Reset scores?" : "Skorlar sıfırlansın mı?",text);
+        SetScoreLabel(scoreResetMessage,english
+            ? "All four best scores will be deleted. This cannot be undone."
+            : "Dört zorluk seviyesindeki tüm rekorlar silinecek. Bu işlem geri alınamaz.",text);
+        SetScoreLabel(scoreCancelLabel,english ? "Cancel" : "İptal",PixelUiSkin.Ink);
+        SetScoreLabel(scoreConfirmLabel,english ? "Reset" : "Sıfırla",PixelUiSkin.Ink);
+    }
+
+    private void ApplyScoreSkin(bool dark)
+    {
+        if(!scoreTableReady) return;
+        var title=Get("ScoresTitleText");
+        if(title)
+        {
+            TextSize(title,38);
+            if(title.TryGetComponent<TMP_Text>(out var tmpTitle))
+                tmpTitle.fontStyle |= FontStyles.Bold;
+            if(title.TryGetComponent<Text>(out var legacyTitle))
+                legacyTitle.fontStyle=FontStyle.Bold;
+        }
+        PixelUiSkin.GoldIcon(scoreTrophy,PixelUiSkin.Trophy,dark);
+        scoreDivider.color=dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
+        foreach(var row in scoreRows)
+            PixelUiSkin.Panel(row.Background,dark ? new Color32(51,37,87,255) : new Color32(244,234,255,255));
+        for(int i=0;i<scoreRows.Length;i++)
+            scoreRows[i].Accent.color=DifficultyColors[i];
+        scoreResetBackdrop.color=new Color32(16,11,36,225);
+        PixelUiSkin.Panel(scoreResetBox,dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255));
+        if(scoreOriginalReset) PixelUiSkin.Button(scoreOriginalReset,DifficultyColors[3]);
+        PixelUiSkin.Button(scoreCancelButton,PixelUiSkin.Lavender);
+        PixelUiSkin.Button(scoreConfirmButton,DifficultyColors[3]);
+        RefreshScoreLabels();
+    }
+
+    private bool OpenScoreResetModal(System.Action confirm)
+    {
+        var panel=Get("ScoresPanel");
+        if(!scoreTableReady || !panel || !panel.gameObject.activeInHierarchy || confirm==null)
+            return false;
+        if(scoreResetBackdrop.gameObject.activeSelf) return true;
+        pendingScoreReset=confirm;
+        if(scoreOriginalReset)
+        {
+            scoreResetWasInteractable=scoreOriginalReset.interactable;
+            scoreOriginalReset.interactable=false;
+        }
+        if(scoreOriginalBack)
+        {
+            scoreBackWasInteractable=scoreOriginalBack.interactable;
+            scoreOriginalBack.interactable=false;
+        }
+        RefreshScoreLabels();
+        scoreResetBackdrop.transform.SetAsLastSibling();
+        scoreResetBackdrop.gameObject.SetActive(true);
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        if(events) events.SetSelectedGameObject(scoreCancelButton.gameObject);
+        return true;
+    }
+
+    private void CloseScoreResetModal()
+    {
+        pendingScoreReset=null;
+        if(!scoreResetBackdrop || !scoreResetBackdrop.gameObject.activeSelf) return;
+        scoreResetBackdrop.gameObject.SetActive(false);
+        if(scoreOriginalReset) scoreOriginalReset.interactable=scoreResetWasInteractable;
+        if(scoreOriginalBack) scoreOriginalBack.interactable=scoreBackWasInteractable;
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        if(events && scoreOriginalReset && scoreOriginalReset.gameObject.activeInHierarchy)
+            events.SetSelectedGameObject(scoreOriginalReset.gameObject);
+    }
+
+    private void ConfirmScoreResetModal()
+    {
+        var panel=Get("ScoresPanel");
+        var action=pendingScoreReset;
+        bool valid=scoreResetBackdrop && scoreResetBackdrop.gameObject.activeInHierarchy &&
+            panel && panel.gameObject.activeInHierarchy;
+        CloseScoreResetModal();
+        if(valid) action?.Invoke();
+    }
+
+
+    public static bool RefreshAchievementsTable()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(!ui || !ui.menu || !ui.achievementsReady) return false;
+        ui.RefreshAchievementCards(false);
+        return true;
+    }
+
+    public static bool RequestAchievementReset(System.Action confirm)
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        return ui && ui.OpenAchievementResetModal(confirm);
+    }
+
+    public static void DismissAchievementReset()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(ui) ui.CloseAchievementResetModal();
+    }
+
+    private static string AchievementText(string key,string tr,string en)
+    {
+        var language=LanguageManager.Instance;
+        if(language)
+        {
+            string value=language.GetText(key);
+            if(value!=key && !string.IsNullOrEmpty(value)) return value;
+        }
+        return GameSettings.SelectedLanguage==Language.English ? en : tr;
+    }
+
+    private void CreateAchievementTable()
+    {
+        var panel=Get("AchievementsPanel");
+        var title=Get("AchievementsTitleText");
+        if(!panel || !title) return;
+        Graphic source=title.GetComponent<TMP_Text>();
+        if(!source) source=title.GetComponent<Text>();
+        if(!source) return;
+        achievementHeaderIcon=CreateHudImage(panel,"PixelAchievementHeaderIcon");
+        achievementHeaderIcon.sprite=PixelUiSkin.HudIcon(2);
+        achievementHeaderIcon.preserveAspect=true;
+        achievementDivider=CreateHudImage(panel,"PixelAchievementDivider");
+        achievementProgress=CreateDifficultyLabel(panel,source,"PixelAchievementProgress",24,true);
+        achievementTrack=CreateHudImage(panel,"PixelAchievementTrack");
+        achievementFill=CreateHudImage(achievementTrack.transform,"Fill");
+        for(int i=0;i<3;i++)
+        {
+            int filter=i;
+            achievementFilters[i]=CreateScoreModalButton(panel,source,"PixelAchievementFilter"+i,out achievementFilterLabels[i]);
+            achievementFilters[i].onClick.AddListener(()=>SetAchievementFilter(filter));
+        }
+        // Use a dedicated scroll view so the original scene content and references stay intact.
+        var scrollImage=CreateHudImage(panel,"PixelAchievementScroll");
+        scrollImage.raycastTarget=true;
+        scrollImage.color=Color.clear;
+        achievementScroll=scrollImage.gameObject.AddComponent<ScrollRect>();
+        achievementScroll.horizontal=false;
+        achievementScroll.vertical=true;
+        achievementScroll.movementType=ScrollRect.MovementType.Clamped;
+        achievementScroll.scrollSensitivity=35f;
+        var viewport=CreateHudImage(scrollImage.transform,"Viewport");
+        viewport.color=Color.clear;
+        viewport.raycastTarget=true;
+        viewport.gameObject.AddComponent<RectMask2D>();
+        achievementContent=new GameObject("Content",typeof(RectTransform)).GetComponent<RectTransform>();
+        achievementContent.SetParent(viewport.transform,false);
+        achievementContent.anchorMin=new Vector2(0,1);
+        achievementContent.anchorMax=new Vector2(1,1);
+        achievementContent.pivot=new Vector2(.5f,1);
+        achievementContent.anchoredPosition=Vector2.zero;
+        achievementContent.sizeDelta=new Vector2(0,0);
+        achievementScroll.viewport=viewport.rectTransform;
+        achievementScroll.content=achievementContent;
+        Stretch(viewport.rectTransform,Vector2.zero,Vector2.one);
+        viewport.rectTransform.offsetMax=new Vector2(-26,0);
+
+        achievementScrollbarTrack=CreateHudImage(scrollImage.transform,"Scrollbar");
+        achievementScrollbarTrack.raycastTarget=true;
+        achievementScrollbar=achievementScrollbarTrack.gameObject.AddComponent<Scrollbar>();
+        var slidingArea=new GameObject("Sliding Area",typeof(RectTransform)).GetComponent<RectTransform>();
+        slidingArea.SetParent(achievementScrollbarTrack.transform,false);
+        Stretch(slidingArea,Vector2.zero,Vector2.one);
+        slidingArea.offsetMin=new Vector2(3,3);
+        slidingArea.offsetMax=new Vector2(-3,-3);
+        achievementScrollbarHandle=CreateHudImage(slidingArea,"Handle");
+        achievementScrollbarHandle.raycastTarget=true;
+        Stretch(achievementScrollbarHandle.rectTransform,Vector2.zero,Vector2.one);
+        achievementScrollbar.targetGraphic=achievementScrollbarHandle;
+        achievementScrollbar.handleRect=achievementScrollbarHandle.rectTransform;
+        achievementScrollbar.direction=Scrollbar.Direction.BottomToTop;
+        achievementScrollbar.navigation=new Navigation { mode=Navigation.Mode.None };
+        achievementScroll.verticalScrollbar=achievementScrollbar;
+        achievementScroll.verticalScrollbarVisibility=ScrollRect.ScrollbarVisibility.Permanent;
+
+        foreach(string key in AchievementManager.AllAchievements)
+        {
+            var row=CreateHudImage(achievementContent,"PixelAchievementCard_"+key);
+            var view=new AchievementView
+            {
+                Key=key,
+                Background=row,
+                Badge=CreateHudImage(row.transform,"Badge"),
+                Title=CreateDifficultyLabel(row.rectTransform,source,"Name",24,true),
+                Description=CreateDifficultyLabel(row.rectTransform,source,"Description",19,false),
+                Status=CreateDifficultyLabel(row.rectTransform,source,"Status",17,true)
+            };
+            view.Icon=CreateHudImage(view.Badge.transform,"Icon");
+            view.Icon.sprite=PixelUiSkin.AchievementIcon(key);
+            view.Icon.preserveAspect=true;
+            achievementViews.Add(view);
+        }
+        achievementEmpty=CreateDifficultyLabel(achievementContent,source,"EmptyFilter",26,true);
+        var oldScroll=Get("AchievementsScrollView");
+        if(oldScroll) oldScroll.gameObject.SetActive(false);
+        achievementOriginalReset=Get("ResetAchievementsButton") ? Get("ResetAchievementsButton").GetComponent<Button>() : null;
+
+        achievementResetBackdrop=CreateHudImage(panel,"PixelAchievementResetBackdrop");
+        achievementResetBackdrop.raycastTarget=true;
+        Stretch(achievementResetBackdrop.rectTransform,Vector2.zero,Vector2.one);
+        achievementResetBox=CreateHudImage(achievementResetBackdrop.transform,"PixelAchievementResetDialog");
+        achievementResetBox.raycastTarget=true;
+        achievementResetTitle=CreateDifficultyLabel(achievementResetBox.rectTransform,source,"ResetTitle",34,true);
+        achievementResetMessage=CreateDifficultyLabel(achievementResetBox.rectTransform,source,"ResetMessage",24,false);
+        achievementCancelButton=CreateScoreModalButton(achievementResetBox.rectTransform,source,"PixelAchievementCancel",out achievementCancelLabel);
+        achievementConfirmButton=CreateScoreModalButton(achievementResetBox.rectTransform,source,"PixelAchievementConfirm",out achievementConfirmLabel);
+        achievementCancelButton.onClick.AddListener(CloseAchievementResetModal);
+        achievementConfirmButton.onClick.AddListener(ConfirmAchievementResetModal);
+        achievementCancelButton.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnRight=achievementConfirmButton};
+        achievementConfirmButton.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnLeft=achievementCancelButton};
+        achievementResetBackdrop.gameObject.SetActive(false);
+        achievementsReady=true;
+    }
+
+    private void LayoutAchievementTable()
+    {
+        if(!achievementsReady) return;
+        Place("AchievementsPanel",0,0,1120,640);
+        Place("AchievementsTitleText",24,278,620,52);
+        Place(achievementHeaderIcon.rectTransform,-190,278,42,42);
+        Place(achievementDivider.rectTransform,0,244,1020,3);
+        Place(achievementProgress.rectTransform,0,219,1010,34);
+        Place(achievementTrack.rectTransform,0,190,1010,16);
+        for(int i=0;i<3;i++) Place(achievementFilters[i].GetComponent<RectTransform>(),(i-1)*340,151,330,44);
+        Place(achievementScroll.GetComponent<RectTransform>(),0,-36,1020,314);
+        Place(achievementScrollbarTrack.rectTransform,498,0,20,314);
+        Place("ResetAchievementsButton",-252,-273,484,64);
+        Place("AchievementsBackButton",252,-273,484,64);
+        Stretch(achievementResetBackdrop.rectTransform,Vector2.zero,Vector2.one);
+        Place(achievementResetBox.rectTransform,0,0,820,320);
+        Place(achievementResetTitle.rectTransform,0,100,750,54);
+        Place(achievementResetMessage.rectTransform,0,18,730,92);
+        Place(achievementCancelButton.GetComponent<RectTransform>(),-185,-100,330,64);
+        Place(achievementConfirmButton.GetComponent<RectTransform>(),185,-100,330,64);
+        achievementResetBackdrop.transform.SetAsLastSibling();
+        RefreshAchievementCards(false);
+    }
+
+    private void SetAchievementFilter(int filter)
+    {
+        if(!achievementsReady || achievementResetBackdrop.gameObject.activeSelf) return;
+        achievementFilter=filter;
+        RefreshAchievementCards(true);
+    }
+
+    private void RefreshAchievementCards(bool scrollTop)
+    {
+        if(!achievementsReady) return;
+        bool dark=GameSettings.SelectedVisualTheme==VisualTheme.Dark;
+        Color normal=dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        Color muted=dark ? new Color32(215,204,232,255) : new Color32(82,67,112,255);
+        Color lockedText=dark ? new Color32(192,180,210,255) : new Color32(91,81,111,255);
+        Color green=dark ? new Color32(139,211,155,255) : new Color32(35,112,56,255);
+        int unlockedCount=0, visible=0;
+        float oldPosition=achievementScroll.verticalNormalizedPosition;
+        foreach(var view in achievementViews)
+        {
+            bool unlocked=AchievementManager.HasAchievement(view.Key);
+            if(unlocked) unlockedCount++;
+            bool show=achievementFilter==0 || (achievementFilter==1 && unlocked) || (achievementFilter==2 && !unlocked);
+            view.Background.gameObject.SetActive(show);
+            if(show)
+            {
+                // Top-centered fixed-size cards, two columns with a 12px gap.
+                var rect=view.Background.rectTransform;
+                rect.anchorMin=rect.anchorMax=new Vector2(.5f,1);
+                rect.pivot=new Vector2(.5f,1);
+                rect.sizeDelta=new Vector2(482,140);
+                rect.anchoredPosition=new Vector2(visible%2==0?-247:247,-6-(visible/2)*150);
+                rect.localScale=Vector3.one;
+                visible++;
+            }
+            Place(view.Badge.rectTransform,-188,0,82,82);
+            Place(view.Icon.rectTransform,0,0,56,56);
+            Place(view.Title.rectTransform,48,43,352,36);
+            Place(view.Description.rectTransform,48,0,352,48);
+            Place(view.Status.rectTransform,48,-48,352,25);
+            Color cardColor=unlocked
+                ? (dark ? new Color32(51,37,87,255) : new Color32(247,237,255,255))
+                : (dark ? new Color32(62,52,80,255) : new Color32(218,210,231,255));
+            Color badgeColor=unlocked
+                ? (dark ? new Color32(112,81,40,255) : new Color32(255,225,151,255))
+                : (dark ? new Color32(83,74,99,255) : new Color32(193,184,209,255));
+            PixelUiSkin.Panel(view.Background,cardColor);
+            PixelUiSkin.Panel(view.Badge,badgeColor);
+            var iconMask=PixelUiSkin.AchievementIcon(view.Key);
+            if(unlocked) PixelUiSkin.GoldIcon(view.Icon,iconMask,dark);
+            else
+            {
+                view.Icon.sprite=iconMask;
+                view.Icon.color=lockedText;
+            }
+            SetScoreLabel(view.Title,AchievementManager.GetAchievementName(view.Key),unlocked ? normal : lockedText);
+            SetScoreLabel(view.Description,AchievementManager.GetAchievementDescription(view.Key),unlocked ? muted : lockedText);
+            SetScoreLabel(view.Status,unlocked ? AchievementText("common.opened","AÇILDI","UNLOCKED") : AchievementText("common.locked","KİLİTLİ","LOCKED"),unlocked ? green : lockedText);
+            AlignScoreLabel(view.Title,false);
+            AlignScoreLabel(view.Description,false);
+            AlignScoreLabel(view.Status,false);
+        }
+        int total=achievementViews.Count;
+        float ratio=total>0 ? (float)unlockedCount/total : 0f;
+        int percent=Mathf.RoundToInt(ratio*100);
+        SetScoreLabel(achievementProgress,AchievementText("achievements.progress","Tamamlanan başarımlar","Achievements unlocked")+$"  {unlockedCount}/{total}  (%{percent})",normal);
+        if(GameSettings.SelectedLanguage==Language.English)
+            SetScoreLabel(achievementProgress,AchievementText("achievements.progress","Tamamlanan başarımlar","Achievements unlocked")+$"  {unlockedCount}/{total}  ({percent}%)",normal);
+        var fill=achievementFill.rectTransform;
+        fill.anchorMin=new Vector2(0,0);
+        fill.anchorMax=new Vector2(0,1);
+        fill.pivot=new Vector2(0,.5f);
+        fill.offsetMin=new Vector2(4,4);
+        // Stable inner width, including the zero and very small fill cases.
+        fill.offsetMax=new Vector2(4+Mathf.Max(0,achievementTrack.rectTransform.rect.width-8)*ratio,-4);
+        achievementFill.enabled=ratio>0;
+        string[] filters={AchievementText("achievements.filter_all","Tümü","All"),AchievementText("achievements.filter_unlocked","Açılanlar","Unlocked"),AchievementText("achievements.filter_locked","Kilitliler","Locked")};
+        for(int i=0;i<3;i++)
+        {
+            PixelUiSkin.Button(achievementFilters[i],i==achievementFilter ? PixelUiSkin.Gold : PixelUiSkin.Lavender);
+            SetScoreLabel(achievementFilterLabels[i],filters[i],PixelUiSkin.Ink);
+        }
+        achievementEmpty.gameObject.SetActive(visible==0);
+        SetScoreLabel(achievementEmpty,AchievementText("achievements.empty","Bu filtrede başarım bulunmuyor.","No achievements in this filter."),muted);
+        Place(achievementEmpty.rectTransform,0,0,920,70);
+        float contentHeight=Mathf.Max(314,Mathf.CeilToInt(visible/2f)*150+12);
+        achievementContent.sizeDelta=new Vector2(0,contentHeight);
+        // Force layout only when visible, then restore the previous scroll or go to top.
+        if(achievementScroll.gameObject.activeInHierarchy)
+        {
+            achievementScroll.StopMovement();
+            Canvas.ForceUpdateCanvases();
+            achievementScroll.verticalNormalizedPosition=scrollTop ? 1f : Mathf.Clamp01(oldPosition);
+        }
+        else achievementContent.anchoredPosition=Vector2.zero;
+        SetScoreLabel(achievementResetTitle,AchievementText("achievements.reset_title","Başarımlar sıfırlansın mı?","Reset achievements?"),normal);
+        SetScoreLabel(achievementResetMessage,AchievementText("achievements.reset_message","Tüm başarımlar ve başarım ilerlemesi silinecek. Bu işlem geri alınamaz.","All achievements and achievement progress will be deleted. This cannot be undone."),normal);
+        SetScoreLabel(achievementCancelLabel,AchievementText("achievements.cancel","İptal","Cancel"),PixelUiSkin.Ink);
+        SetScoreLabel(achievementConfirmLabel,AchievementText("achievements.confirm","Sıfırla","Reset"),PixelUiSkin.Ink);
+    }
+
+    private void ApplyAchievementSkin(bool dark)
+    {
+        if(!achievementsReady) return;
+        var title=Get("AchievementsTitleText");
+        TextSize(title,38);
+        if(title && title.TryGetComponent<TMP_Text>(out var tmp)) tmp.fontStyle|=FontStyles.Bold;
+        if(title && title.TryGetComponent<Text>(out var legacy)) legacy.fontStyle=FontStyle.Bold;
+        PixelUiSkin.GoldIcon(achievementHeaderIcon,PixelUiSkin.HudIcon(2),dark);
+        achievementDivider.color=dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
+        PixelUiSkin.Panel(achievementTrack,dark ? new Color32(57,43,88,255) : new Color32(143,119,184,255));
+        achievementFill.color=PixelUiSkin.Gold;
+        PixelUiSkin.Panel(achievementScrollbarTrack,dark ? new Color32(57,43,88,255) : new Color32(143,119,184,255));
+        PixelUiSkin.Panel(achievementScrollbarHandle,PixelUiSkin.Lavender);
+        achievementResetBackdrop.color=new Color32(16,11,36,225);
+        PixelUiSkin.Panel(achievementResetBox,dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255));
+        if(achievementOriginalReset) PixelUiSkin.Button(achievementOriginalReset,DifficultyColors[3]);
+        PixelUiSkin.Button(achievementCancelButton,PixelUiSkin.Lavender);
+        PixelUiSkin.Button(achievementConfirmButton,DifficultyColors[3]);
+        RefreshAchievementCards(false);
+    }
+
+    private bool OpenAchievementResetModal(System.Action confirm)
+    {
+        var panel=Get("AchievementsPanel");
+        if(!achievementsReady || !panel || !panel.gameObject.activeInHierarchy || confirm==null) return false;
+        if(achievementResetBackdrop.gameObject.activeSelf) return true;
+        pendingAchievementReset=confirm;
+        achievementSavedButtons.Clear();
+        foreach(var b in panel.GetComponentsInChildren<Button>(true))
+        {
+            if(b==achievementCancelButton || b==achievementConfirmButton) continue;
+            achievementSavedButtons[b]=b.interactable;
+            b.interactable=false;
+        }
+        achievementScrollWasEnabled=achievementScroll.enabled;
+        achievementScroll.StopMovement();
+        achievementScroll.enabled=false;
+        achievementScrollbarWasInteractable=achievementScrollbar.interactable;
+        achievementScrollbar.interactable=false;
+        achievementResetBackdrop.transform.SetAsLastSibling();
+        achievementResetBackdrop.gameObject.SetActive(true);
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        if(events) events.SetSelectedGameObject(achievementCancelButton.gameObject);
+        return true;
+    }
+
+    private void CloseAchievementResetModal()
+    {
+        pendingAchievementReset=null;
+        if(!achievementResetBackdrop || !achievementResetBackdrop.gameObject.activeSelf) return;
+        achievementResetBackdrop.gameObject.SetActive(false);
+        foreach(var pair in achievementSavedButtons)
+            if(pair.Key) pair.Key.interactable=pair.Value;
+        achievementSavedButtons.Clear();
+        achievementScroll.enabled=achievementScrollWasEnabled;
+        achievementScrollbar.interactable=achievementScrollbarWasInteractable;
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        if(events && achievementOriginalReset && achievementOriginalReset.gameObject.activeInHierarchy)
+            events.SetSelectedGameObject(achievementOriginalReset.gameObject);
+    }
+
+    private void ConfirmAchievementResetModal()
+    {
+        var action=pendingAchievementReset;
+        var panel=Get("AchievementsPanel");
+        bool valid=achievementResetBackdrop && achievementResetBackdrop.gameObject.activeInHierarchy && panel && panel.gameObject.activeInHierarchy;
+        CloseAchievementResetModal();
+        if(valid) action?.Invoke();
+    }
+
+    private void CreateDifficultyCards()
+    {
+        var panel=Get("DifficultyPanel");
+        if(!panel) return;
+
+        var divider=new GameObject("PixelDifficultyTitleDivider",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        divider.transform.SetParent(panel,false);
+        divider.raycastTarget=false;
+        elements.Add("PixelDifficultyTitleDivider",divider.rectTransform);
+
+        for(int i=0;i<DifficultyButtons.Length;i++)
+        {
+            var buttonRect=Get(DifficultyButtons[i]);
+            if(!buttonRect || !buttonRect.GetComponent<Button>()) continue;
+
+            // Reuse the existing label's font. Keep all original objects,
+            // localization components and Button.onClick listeners intact.
+            var tmpLabels=buttonRect.GetComponentsInChildren<TMP_Text>(true);
+            var legacyLabels=buttonRect.GetComponentsInChildren<Text>(true);
+            Graphic source=null;
+            foreach(var label in tmpLabels)
+                if(label.enabled && label.gameObject.activeSelf) { source=label; break; }
+            if(!source)
+                foreach(var label in legacyLabels)
+                    if(label.enabled && label.gameObject.activeSelf) { source=label; break; }
+            if(!source && tmpLabels.Length>0) source=tmpLabels[0];
+            if(!source && legacyLabels.Length>0) source=legacyLabels[0];
+            if(!source) continue; // Leave the original button usable if its label is missing.
+
+            var content=new GameObject("PixelDifficultyContent",typeof(RectTransform)).GetComponent<RectTransform>();
+            content.SetParent(buttonRect,false);
+            Stretch(content,Vector2.zero,Vector2.one);
+
+            var icon=new GameObject("CardGridIcon",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+            icon.transform.SetParent(content,false);
+            icon.sprite=PixelUiSkin.DifficultyGrid(DifficultyRows[i],DifficultyColumns[i]);
+            icon.preserveAspect=true;
+            icon.raycastTarget=false;
+            Place(icon.rectTransform,-151,0,138,138);
+
+            var view=new DifficultyCardView
+            {
+                Title=CreateDifficultyLabel(content,source,"LevelName",32,true),
+                Details=CreateDifficultyLabel(content,source,"CardCount",22,false),
+                Limits=CreateDifficultyLabel(content,source,"GameLimits",20,false)
+            };
+            difficultyCards[i]=view;
+
+            // Hide only the old visual labels; their GameObjects and
+            // serialized LocalizedText references are not removed.
+            foreach(var label in tmpLabels) label.enabled=false;
+            foreach(var label in legacyLabels) label.enabled=false;
+        }
+    }
+
+    private static Graphic CreateDifficultyLabel(RectTransform parent,Graphic source,string objectName,int size,bool bold)
+    {
+        var go=new GameObject(objectName,typeof(RectTransform));
+        go.transform.SetParent(parent,false);
+
+        if(source is TMP_Text sourceTMP)
+        {
+            var label=go.AddComponent<TextMeshProUGUI>();
+            label.font=sourceTMP.font;
+            if(sourceTMP.fontSharedMaterial) label.fontSharedMaterial=sourceTMP.fontSharedMaterial;
+            label.enableAutoSizing=true;
+            label.fontSizeMin=14;
+            label.fontSizeMax=size;
+            label.fontSize=size;
+            label.fontStyle=bold ? FontStyles.Bold : FontStyles.Normal;
+            label.alignment=TextAlignmentOptions.Center;
+            label.color=PixelUiSkin.Ink;
+            label.raycastTarget=false;
+            PixelUiSkin.SetFont(label, GeneratedTextWeight(objectName,bold));
+            return label;
+        }
+
+        var sourceLegacy=source as Text;
+        var legacy=go.AddComponent<Text>();
+        if(sourceLegacy) legacy.font=sourceLegacy.font;
+        legacy.fontSize=size;
+        legacy.resizeTextForBestFit=true;
+        legacy.resizeTextMinSize=14;
+        legacy.resizeTextMaxSize=size;
+        legacy.fontStyle=bold ? FontStyle.Bold : FontStyle.Normal;
+        legacy.alignment=TextAnchor.MiddleCenter;
+        legacy.color=PixelUiSkin.Ink;
+        legacy.raycastTarget=false;
+        PixelUiSkin.SetFont(legacy, GeneratedTextWeight(objectName,bold));
+        return legacy;
+    }
+
+    private static void SetDifficultyLabel(Graphic label,string text)
+    {
+        if(!label) return;
+        label.color=PixelUiSkin.Ink;
+        if(label is TMP_Text tmp) tmp.text=text;
+        else if(label is Text legacy) legacy.text=text;
+    }
+
+    private void LayoutDifficulty()
+    {
+        // Fixed design coordinates; ApplyMenuProfile fits the whole dialog
+        // into the current desktop or phone safe area.
+        Place("DifficultyPanel",0,0,1040,600);
+        Place("DifficultyTitleText",0,250,900,54);
+        Place("PixelDifficultyTitleDivider",0,215,940,3);
+        for(int i=0;i<DifficultyButtons.Length;i++)
+            Place(DifficultyButtons[i],i%2==0?-245:245,112-i/2*194,470,176);
+        Place("BackButton",0,-241,350,64);
+        RefreshDifficultyCards();
+    }
+
+    private void RefreshDifficultyCards()
+    {
+        if(!menu) return;
+        bool english=GameSettings.SelectedLanguage==Language.English;
+        // The available sources confirm these limits for single-player.
+        // Do not advertise them for other modes without checking their rules.
+        bool showLimits=GameSettings.SelectedGameMode==GameMode.SinglePlayer;
+
+        for(int i=0;i<difficultyCards.Length;i++)
+        {
+            var view=difficultyCards[i];
+            if(view==null) continue;
+
+            int rows=DifficultyRows[i], columns=DifficultyColumns[i];
+            SetDifficultyLabel(view.Title,english ? DifficultyNamesEn[i] : DifficultyNamesTr[i]);
+            SetDifficultyLabel(view.Details,english
+                ? $"{rows*columns} Cards · {rows}×{columns}"
+                : $"{rows*columns} Kart · {rows}×{columns}");
+            SetDifficultyLabel(view.Limits,english
+                ? $"{DifficultyTimes[i]} s · {DifficultyMoves[i]} Moves"
+                : $"{DifficultyTimes[i]} sn · {DifficultyMoves[i]} Hamle");
+
+            view.Limits.gameObject.SetActive(showLimits);
+            Place(view.Title.rectTransform,66,showLimits ? 43 : 23,292,44);
+            Place(view.Details.rectTransform,66,showLimits ? 0 : -20,292,34);
+            Place(view.Limits.rectTransform,66,-38,292,32);
+        }
+    }
+
+    private void LayoutSettings(float width,float height)
+    {
+        // A central two-column dialog keeps all controls reachable on a short landscape screen.
+        Place("SettingsPopupPanel",0,0,Mathf.Min(width,1000),Mathf.Min(height-20,640));
+        Place("SettingsTitleText",0,274,600,50);
+        var popup=Get("SettingsPopupPanel");
+        if(popup)
+            Place("PixelSettingsTitleDivider",0,241,Mathf.Max(1,popup.rect.width-96),3);
+        Place("LanguageTitleText",-240,216,420,36);
+        Place("TurkishLanguageButton",-350,160,200,58); Place("EnglishLanguageButton",-130,160,200,58);
+        Place("CardThemeTitleText",-240,102,420,36);
+        string[] themes={"ShapesThemeButton","AnimalsThemeButton","FruitsThemeButton","EmojisThemeButton"};
+        for(int i=0;i<4;i++) Place(themes[i],i%2==0?-350:-130,48-i/2*70,200,58);
+        Place("VisualThemeTitleText",-240,-88,420,36);
+        Place("LightThemeButton",-350,-142,200,58); Place("DarkThemeButton",-130,-142,200,58);
+        Place("MusicVolumeLabelText",225,216,360,36); Place("MusicVolumeSlider",200,160,300,36);
+        Place("MusicVolumeValueText",395,160,70,36);
+        Place("SfxVolumeLabelText",225,102,360,36); Place("SfxVolumeSlider",200,48,300,36);
+        Place("SfxVolumeValueText",395,48,70,36);
+        // Stage 11: mobile uses the existing Phone profile (including Editor overrides).
+        // Visibility is presentation-only; keep the saved desktop fullscreen preference.
+        bool phone=PhoneLayout;
+        var fullscreen=Get("FullscreenToggle");
+        Place(fullscreen,240,-28,390,44);
+        if(fullscreen && fullscreen.gameObject.activeSelf==phone)
+            fullscreen.gameObject.SetActive(!phone);
+        Place("ShowCardsAtStartToggle",240,phone ? -50f : -86f,390,phone ? 54f : 44f);
+        Place("SettingsButtonPositionToggle",240,phone ? -120f : -144f,390,phone ? 54f : 44f);
+        Place("CloseSettingsButton",0,-256,320,62);
+        var settingsPopup=Get("SettingsPopupPanel");
+        if(settingsPopup) foreach(var toggle in settingsPopup.GetComponentsInChildren<Toggle>(true))
+        {
+            var bg=toggle.transform.Find("Background") as RectTransform;
+            if(bg) {bg.anchorMin=bg.anchorMax=new Vector2(0,.5f);bg.pivot=new Vector2(0,.5f);bg.anchoredPosition=Vector2.zero;}
+            PixelUiSkin.ResizeToggle(toggle,phone);
+            var label=toggle.transform.Find("Label") as RectTransform;
+            if(label)
+            {
+                Stretch(label,Vector2.zero,Vector2.one);
+                label.offsetMin=new Vector2(phone ? 58f : 48f,0);
+                TextSize(label,21);
+                if(label.TryGetComponent<TMP_Text>(out var tmp)) tmp.alignment=TextAlignmentOptions.MidlineLeft;
+                if(label.TryGetComponent<Text>(out var legacy)) legacy.alignment=TextAnchor.MiddleLeft;
+            }
+        }
+    }
+
+    private void LayoutGame()
+    {
+        LayoutGameplay(true);
+    }
+
+    private void LayoutGameplay(bool phone)
+    {
+        float w=safeRoot.rect.width, h=safeRoot.rect.height;
+        bool competitive=CompetitiveHud;
+        float hudWidth=Mathf.Max(1f,Mathf.Min(w-16,phone ? 1180f : 1100f));
+        const float topHeight=76f;
+        float footerHeight=phone ? 66f : 48f;
+        float gap=phone ? 12f : 16f;
+        float panelWidth=Mathf.Max(1f,(hudWidth-gap*2)/3f);
+        float step=panelWidth+gap;
+        Place("TopBarPanel",0,h*.5f-8-topHeight*.5f,hudWidth,topHeight);
+        string[] statusNames={"TimeText","MoveText","ScoreText"};
+        for(int i=0;i<3;i++)
+        {
+            float x=(i-1)*step;
+            if(hudPanels[i]) Place(hudPanels[i].rectTransform,x,0,panelWidth,topHeight);
+            float iconSize=Mathf.Clamp(panelWidth*.16f,16f,34f);
+            bool showIcon=panelWidth>=140f;
+            float iconSpace=showIcon ? iconSize+16f : 0f;
+            if(hudIcons[i])
+            {
+                hudIcons[i].gameObject.SetActive(showIcon);
+                Place(hudIcons[i].rectTransform,-panelWidth*.5f+10+iconSize*.5f,0,iconSize,iconSize);
+            }
+            var rect=hudTexts[i] ? hudTexts[i].rectTransform : Get(statusNames[i]);
+            Place(rect,x+iconSpace*.5f,0,Mathf.Max(1,panelWidth-iconSpace-16),topHeight-12);
+        }
+        if(hudTimerTrack)
+        {
+            Place(hudTimerTrack.rectTransform,0,-topHeight*.5f-14,hudWidth,16);
+            hudTimerTrack.gameObject.SetActive(!competitive);
+        }
+        // Reserve the hint row only in single-player; the competitive board has
+        // more usable space because its rules have neither a timer nor hints.
+        float hintHeight=phone ? 50f : 44f;
+        float hintTop=h*.5f-8-topHeight-28-10;
+        Place("HintButton",0,hintTop-hintHeight*.5f,Mathf.Min(w-24,phone ? 210f : 180f),hintHeight);
+        float boardTop=competitive ? h*.5f-8-topHeight-18 : hintTop-hintHeight-16;
+        float boardBottom=-h*.5f+footerHeight+26;
+        float boardHeight=Mathf.Max(1,boardTop-boardBottom);
+        Place("Board",0,(boardTop+boardBottom)*.5f,Mathf.Max(1,Mathf.Min(w-32,phone ? 1120f : 1280f)),boardHeight);
+        float buttonWidth=Mathf.Max(1,Mathf.Min(phone ? 300f : 220f,(w-48-2*gap)/3f));
+        float footerStep=buttonWidth+gap;
+        float footerY=-h*.5f+8+footerHeight*.5f;
+        Place("RestartButton",-footerStep,footerY,buttonWidth,footerHeight);
+        Place("PauseButton",0,footerY,buttonWidth,footerHeight);
+        Place("MainMenuButto",footerStep,footerY,buttonWidth,footerHeight);
+        // Keep the original scene layout as a fallback if the runtime modal cannot be built.
+        Place("PausePanel",0,0,Mathf.Min(w-80,850),370);
+        Place("PauseTitleText",0,85,740,72); Place("PauseInfoText",0,-25,740,120);
+        Stretch(Get("GameOverPanel"),Vector2.zero,Vector2.one);
+        Place("GameOverBox",0,0,Mathf.Min(w-60,900),h-50);
+    }
+
+    private static Image CreateHudImage(Transform parent,string name)
+    {
+        var image=new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        image.transform.SetParent(parent,false);
+        image.raycastTarget=false;
+        return image;
+    }
+
+    private void CreateGameHud()
+    {
+        hudGameManager=FindFirstObjectByType<GameManager>();
+        var top=Get("TopBarPanel");
+        if(!top) return;
+        string[] names={"TimeText","MoveText","ScoreText"};
+        for(int i=0;i<3;i++)
+        {
+            TMP_Text label=null;
+            if(hudGameManager)
+                label=i==0 ? hudGameManager.timeText : i==1 ? hudGameManager.moveText : hudGameManager.scoreText;
+            if(!label && Get(names[i])) label=Get(names[i]).GetComponent<TMP_Text>();
+            hudTexts[i]=label;
+            if(!label) continue;
+            // Keep the original referenced text objects and their data bindings.
+            if(label.transform.parent!=top) label.transform.SetParent(top,false);
+            hudPanels[i]=CreateHudImage(top,"PixelHudPanel"+i);
+            hudPanels[i].transform.SetAsFirstSibling();
+            hudIcons[i]=CreateHudImage(hudPanels[i].transform,"PixelHudIcon"+i);
+            hudIcons[i].preserveAspect=true;
+            label.transform.SetAsLastSibling();
+        }
+        hudTimerTrack=CreateHudImage(top,"PixelHudTimerTrack");
+        hudTimerFill=CreateHudImage(hudTimerTrack.transform,"PixelHudTimerFill");
+        hudTimerFill.rectTransform.anchorMin=Vector2.zero;
+        hudTimerFill.rectTransform.anchorMax=Vector2.one;
+        hudTimerFill.rectTransform.offsetMin=new Vector2(4,4);
+        hudTimerFill.rectTransform.offsetMax=new Vector2(-4,-4);
+        hudTimerTrack.gameObject.SetActive(!CompetitiveHud);
+    }
+
+    private void ApplyGameHudSkin(bool dark)
+    {
+        if(menu) return;
+        Color textColor=dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        for(int i=0;i<3;i++)
+        {
+            if(hudTexts[i])
+            {
+                var label=hudTexts[i];
+                label.color=textColor;
+                label.raycastTarget=false;
+                label.enableAutoSizing=true;
+                label.fontSizeMin=12;
+                label.fontSizeMax=26;
+                label.fontStyle=FontStyles.Bold;
+                label.alignment=TextAlignmentOptions.Center;
+            }
+            if(hudIcons[i])
+                hudIcons[i].sprite=PixelUiSkin.HudIcon(CompetitiveHud ? (i==1 ? 4 : 3) : i);
+        }
+        if(hudTimerTrack) PixelUiSkin.Panel(hudTimerTrack,dark ? new Color32(57,43,88,255) : new Color32(143,119,184,255));
+        lastHudPlayer=-1;
+        lastHudRatio=-1f;
+        RefreshGameHud();
+    }
+
+    private void RefreshGameHud()
+    {
+        if(menu || !hudGameManager) return;
+        bool competitive=CompetitiveHud;
+        bool dark=GameSettings.SelectedVisualTheme==VisualTheme.Dark;
+        int player=competitive ? hudGameManager.HudCurrentPlayer : 0;
+        if(lastHudPlayer!=player || lastHudCompetitive!=competitive)
+        {
+            lastHudPlayer=player;
+            lastHudCompetitive=competitive;
+            Color normal=dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255);
+            Color active=dark ? new Color32(110,79,43,255) : new Color32(255,220,139,255);
+            for(int i=0;i<3;i++)
+            {
+                bool highlighted=competitive && (i==1 || (player==1 && i==0) || (player==2 && i==2));
+                if(hudPanels[i]) PixelUiSkin.Panel(hudPanels[i],highlighted ? active : normal);
+                if(hudIcons[i]) hudIcons[i].color=dark ? (highlighted || !competitive ? PixelUiSkin.Gold : PixelUiSkin.Lavender) : PixelUiSkin.Ink;
+            }
+        }
+        if(!competitive && hudTimerFill)
+        {
+            float ratio=hudGameManager.HudRemainingTimeRatio;
+            if(Mathf.Abs(ratio-lastHudRatio)>0.0001f || (ratio==0f && lastHudRatio!=0f))
+            {
+                lastHudRatio=ratio;
+                // Use an inner track with stable padding on both sides, not
+                // a negative-width RectTransform when the timer reaches zero.
+                float innerWidth=Mathf.Max(0,hudTimerTrack.rectTransform.rect.width-8f);
+                var fill=hudTimerFill.rectTransform;
+                fill.anchorMin=new Vector2(0,0);
+                fill.anchorMax=new Vector2(0,1);
+                fill.pivot=new Vector2(0,.5f);
+                fill.offsetMin=new Vector2(4,4);
+                fill.offsetMax=new Vector2(4+innerWidth*ratio,-4);
+                // Smooth color gradient: green at full, gold at 50%, red at 20%.
+                Color green=new Color32(139,211,155,255);
+                Color red=new Color32(229,98,113,255);
+                hudTimerFill.color=ratio>=.5f
+                    ? Color.Lerp(PixelUiSkin.Gold,green,Mathf.InverseLerp(.5f,1f,ratio))
+                    : Color.Lerp(red,PixelUiSkin.Gold,Mathf.InverseLerp(.2f,.5f,ratio));
+                hudTimerFill.enabled=ratio>0f;
+            }
+        }
+    }
+
+
+    private void CreateGameModal(Canvas canvas)
+    {
+        if(!hudGameManager || !safeRoot) return;
+        var oldPause=hudGameManager.HudPausePanel;
+        var oldResult=hudGameManager.HudGameOverPanel;
+        Graphic source=hudGameManager.HudResultFontSource;
+        if(!source) source=hudGameManager.timeText;
+        // Fail safely: leave the serialized scene UI visible if required
+        // references are missing or point at an unexpected parent.
+        if(!oldPause || !oldResult || oldPause==oldResult || !source ||
+           safeRoot.IsChildOf(oldPause.transform) || safeRoot.IsChildOf(oldResult.transform) ||
+           oldPause.transform==safeRoot || oldResult.transform==safeRoot) return;
+
+        gameModalBackdrop=CreateHudImage(canvas.transform,"PixelGameModalBackdrop");
+        gameModalBackdrop.raycastTarget=true;
+        Stretch(gameModalBackdrop.rectTransform,Vector2.zero,Vector2.one);
+        gameModalBackdrop.color=new Color32(16,11,36,225);
+        gameModalBox=CreateHudImage(gameModalBackdrop.transform,"PixelGameModalBox");
+        gameModalBox.raycastTarget=true;
+        var box=gameModalBox.rectTransform;
+        gameModalIcon=CreateHudImage(box,"ResultIcon");
+        gameModalIcon.preserveAspect=true;
+        gameModalTitle=CreateDifficultyLabel(box,source,"ResultTitle",40,true);
+        gameModalDivider=CreateHudImage(box,"TitleDivider");
+        gameModalMessage=CreateDifficultyLabel(box,source,"PauseMessage",26,false);
+        gameModalHero=CreateHudImage(box,"ResultHero");
+        gameModalHeroLabel=CreateDifficultyLabel(gameModalHero.rectTransform,source,"ScoreHeading",22,true);
+        gameModalHeroValue=CreateDifficultyLabel(gameModalHero.rectTransform,source,"ScoreValue",40,true);
+        for(int i=0;i<4;i++)
+        {
+            gameModalStats[i]=CreateHudImage(box,"Stat"+i);
+            gameModalStatLabels[i]=CreateDifficultyLabel(gameModalStats[i].rectTransform,source,"StatName",20,false);
+            gameModalStatValues[i]=CreateDifficultyLabel(gameModalStats[i].rectTransform,source,"StatValue",24,true);
+        }
+        for(int i=0;i<2;i++)
+        {
+            gameModalPlayers[i]=CreateHudImage(box,"Player"+i);
+            gameModalPlayerLabels[i]=CreateDifficultyLabel(gameModalPlayers[i].rectTransform,source,"PlayerName",25,true);
+            gameModalPlayerValues[i]=CreateDifficultyLabel(gameModalPlayers[i].rectTransform,source,"PlayerScore",42,true);
+        }
+        gameModalNotice=CreateHudImage(box,"ResultNotice");
+        gameModalNoticeText=CreateDifficultyLabel(gameModalNotice.rectTransform,source,"NoticeText",25,true);
+        gameModalAchievementBox=CreateHudImage(box,"NewAchievementBox");
+        gameModalAchievementText=CreateDifficultyLabel(gameModalAchievementBox.rectTransform,source,"NewAchievements",22,false);
+        gameModalResume=CreateScoreModalButton(box,source,"PixelGameResume",out gameModalResumeLabel);
+        gameModalRestart=CreateScoreModalButton(box,source,"PixelGameRestart",out gameModalRestartLabel);
+        gameModalMenu=CreateScoreModalButton(box,source,"PixelGameMainMenu",out gameModalMenuLabel);
+        gameModalResume.onClick.AddListener(hudGameManager.TogglePause);
+        gameModalRestart.onClick.AddListener(hudGameManager.RestartGame);
+        gameModalMenu.onClick.AddListener(hudGameManager.GoToMainMenu);
+        gameModalBackdrop.gameObject.SetActive(false);
+
+        // Do not remove the original panels, texts or Inspector callbacks.
+        // Their activeSelf still drives the existing GameManager lifecycle.
+        HideOriginalGameModal(oldPause);
+        HideOriginalGameModal(oldResult);
+        gameModalUnderlying=safeRoot.GetComponent<CanvasGroup>();
+        if(!gameModalUnderlying) gameModalUnderlying=safeRoot.gameObject.AddComponent<CanvasGroup>();
+        gameModalReady=true;
+    }
+
+    private static void HideOriginalGameModal(GameObject panel)
+    {
+        var group=panel.GetComponent<CanvasGroup>();
+        if(!group) group=panel.AddComponent<CanvasGroup>();
+        group.alpha=0f;
+        group.interactable=false;
+        group.blocksRaycasts=false;
+    }
+
+    private static string ModalText(string key,string tr,string en)
+    {
+        return AchievementText(key,tr,en);
+    }
+
+    private void SyncGameModal()
+    {
+        if(!gameModalReady || !hudGameManager) return;
+        int kind=0;
+        if(hudGameManager.HudGameEnded && hudGameManager.HudGameOverPanel &&
+           hudGameManager.HudGameOverPanel.activeInHierarchy)
+            kind=CompetitiveHud ? 4 : hudGameManager.HudGameWon ? 2 : 3;
+        else if(hudGameManager.HudIsPaused && hudGameManager.HudPausePanel &&
+                hudGameManager.HudPausePanel.activeInHierarchy)
+            kind=1;
+
+        if(kind==gameModalKind)
+        {
+            if(kind!=0 && gameModalLanguage!=GameSettings.SelectedLanguage)
+                RefreshGameModalContent();
+            return;
+        }
+        var events=UnityEngine.EventSystems.EventSystem.current;
+        if(kind==0)
+        {
+            gameModalKind=0;
+            gameModalBackdrop.gameObject.SetActive(false);
+            gameModalUnderlying.interactable=underlyingInteractable;
+            gameModalUnderlying.blocksRaycasts=underlyingRaycasts;
+            if(events)
+            {
+                var previous=gameModalPreviousSelection ? gameModalPreviousSelection.GetComponent<Selectable>() : null;
+                events.SetSelectedGameObject(previous && previous.isActiveAndEnabled && previous.IsInteractable()
+                    ? gameModalPreviousSelection : null);
+            }
+            gameModalPreviousSelection=null;
+            return;
+        }
+        if(gameModalKind==0)
+        {
+            underlyingInteractable=gameModalUnderlying.interactable;
+            underlyingRaycasts=gameModalUnderlying.blocksRaycasts;
+            gameModalPreviousSelection=events ? events.currentSelectedGameObject : null;
+            gameModalUnderlying.interactable=false;
+            gameModalUnderlying.blocksRaycasts=false;
+        }
+        gameModalKind=kind;
+        gameModalBackdrop.transform.SetAsLastSibling();
+        gameModalBackdrop.gameObject.SetActive(true);
+        RefreshGameModalContent();
+        if(events) events.SetSelectedGameObject(kind==1 ? gameModalResume.gameObject : gameModalRestart.gameObject);
+    }
+
+    private void LayoutGameModal()
+    {
+        if(!gameModalReady || gameModalKind==0) return;
+        bool pause=gameModalKind==1, competitive=gameModalKind==4;
+        float w=pause ? 760f : 920f;
+        float h=pause ? 480f : gameModalHasAchievements ? 650f : 560f;
+        Stretch(gameModalBackdrop.rectTransform,Vector2.zero,Vector2.one);
+        var center=gameModalBackdrop.rectTransform.InverseTransformPoint(safeRoot.TransformPoint(safeRoot.rect.center));
+        Place(gameModalBox.rectTransform,center.x,center.y,w,h);
+        float scale=Mathf.Max(.01f,Mathf.Min(PhoneLayout ? 1f : .95f,
+            (safeRoot.rect.width-20)/w,(safeRoot.rect.height-20)/h));
+        gameModalBox.rectTransform.localScale=Vector3.one*scale;
+        if(pause)
+        {
+            Place(gameModalIcon.rectTransform,0,185,46,46);
+            Place(gameModalTitle.rectTransform,0,126,690,56);
+            Place(gameModalDivider.rectTransform,0,88,660,3);
+            Place(gameModalMessage.rectTransform,0,42,660,54);
+            Place(gameModalResume.GetComponent<RectTransform>(),0,-30,500,58);
+            Place(gameModalRestart.GetComponent<RectTransform>(),0,-100,500,58);
+            Place(gameModalMenu.GetComponent<RectTransform>(),0,-170,500,58);
+            return;
+        }
+        float shift=(h-650f)*.5f;
+        Place(gameModalIcon.rectTransform,0,284+shift,46,46);
+        Place(gameModalTitle.rectTransform,0,236+shift,850,54);
+        Place(gameModalDivider.rectTransform,0,199+shift,820,3);
+        Place(gameModalHero.rectTransform,0,145+shift,820,82);
+        Place(gameModalHeroLabel.rectTransform,0,20,760,26);
+        Place(gameModalHeroValue.rectTransform,0,competitive ? 0 : -17,760,competitive ? 62 : 43);
+        if(competitive)
+        {
+            for(int i=0;i<2;i++)
+            {
+                Place(gameModalPlayers[i].rectTransform,i==0?-210:210,48+shift,400,94);
+                Place(gameModalPlayerLabels[i].rectTransform,0,25,370,30);
+                Place(gameModalPlayerValues[i].rectTransform,0,-17,370,46);
+            }
+            for(int i=0;i<3;i++)
+            {
+                Place(gameModalStats[i].rectTransform,(i-1)*276,-40+shift,268,62);
+                Place(gameModalStatLabels[i].rectTransform,0,15,244,24);
+                Place(gameModalStatValues[i].rectTransform,0,-12,244,28);
+            }
+        }
+        else
+        {
+            for(int i=0;i<4;i++)
+            {
+                Place(gameModalStats[i].rectTransform,i%2==0?-210:210,61-i/2*66+shift,400,58);
+                Place(gameModalStatLabels[i].rectTransform,-94,0,184,46);
+                Place(gameModalStatValues[i].rectTransform,97,0,180,46);
+            }
+            Place(gameModalNotice.rectTransform,0,-76+shift,820,58);
+            Place(gameModalNoticeText.rectTransform,0,0,780,50);
+        }
+        Place(gameModalAchievementBox.rectTransform,0,(competitive?-143:-168)+shift,820,108);
+        Place(gameModalAchievementText.rectTransform,0,0,780,96);
+        Place(gameModalRestart.GetComponent<RectTransform>(),-210,-h*.5f+51,400,64);
+        Place(gameModalMenu.GetComponent<RectTransform>(),210,-h*.5f+51,400,64);
+    }
+
+    private void RefreshGameModalContent()
+    {
+        if(!gameModalReady || gameModalKind==0 || !hudGameManager) return;
+        var gm=hudGameManager;
+        bool pause=gameModalKind==1, win=gameModalKind==2, loss=gameModalKind==3, competitive=gameModalKind==4;
+        bool dark=GameSettings.SelectedVisualTheme==VisualTheme.Dark;
+        bool english=GameSettings.SelectedLanguage==Language.English;
+        gameModalLanguage=GameSettings.SelectedLanguage;
+        var culture=System.Globalization.CultureInfo.GetCultureInfo(english ? "en-US" : "tr-TR");
+        Color text=dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        Color muted=dark ? new Color32(220,204,246,255) : new Color32(74,49,113,255);
+        Color gold=dark ? PixelUiSkin.Gold : new Color32(133,84,10,255);
+        Color red=dark ? new Color32(255,168,188,255) : new Color32(142,36,65,255);
+        Color panel=dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255);
+        Color row=dark ? new Color32(51,37,87,255) : new Color32(244,234,255,255);
+        Color goldRow=dark ? new Color32(105,76,40,255) : new Color32(255,225,151,255);
+        Color redRow=dark ? new Color32(107,55,78,255) : new Color32(255,207,220,255);
+        bool draw=competitive && gm.HudPlayer1Score==gm.HudPlayer2Score;
+        PixelUiSkin.Panel(gameModalBox,panel);
+        gameModalBackdrop.color=new Color32(16,11,36,225);
+        gameModalDivider.color=dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
+        var resultMask=PixelUiSkin.ResultIcon(draw ? 5 : gameModalKind);
+        if(loss || draw)
+        {
+            gameModalIcon.sprite=resultMask;
+            gameModalIcon.color=loss ? red : muted;
+        }
+        else PixelUiSkin.GoldIcon(gameModalIcon,resultMask,dark);
+        string title=pause ? ModalText("pause.title","Oyun Duraklatıldı","Game Paused") :
+            competitive ? ModalText("game.match_result","Maç Sonucu","Match Result") :
+            win ? ModalText("game.won","Kazandın!","You Won!") : ModalText("game.lost","Kaybettin!","You Lost!");
+        SetScoreLabel(gameModalTitle,title.ToUpper(culture),win ? gold : loss ? red : text);
+        gameModalMessage.gameObject.SetActive(pause);
+        gameModalHero.gameObject.SetActive(!pause);
+        gameModalHeroLabel.gameObject.SetActive(!competitive);
+        gameModalNotice.gameObject.SetActive(!pause && !competitive);
+        gameModalResume.gameObject.SetActive(pause);
+        for(int i=0;i<4;i++) gameModalStats[i].gameObject.SetActive(!pause && (!competitive || i<3));
+        for(int i=0;i<2;i++) gameModalPlayers[i].gameObject.SetActive(competitive);
+        string achievementText=pause || loss ? "" : gm.HudNewAchievements;
+        gameModalHasAchievements=!string.IsNullOrWhiteSpace(achievementText);
+        gameModalAchievementBox.gameObject.SetActive(gameModalHasAchievements);
+        SetScoreLabel(gameModalMessage,ModalText("result.pause_message","Hazır olduğunda oyuna devam edebilirsin.","Continue whenever you are ready."),muted);
+        if(!pause)
+        {
+            PixelUiSkin.Panel(gameModalHero,row);
+            string time=gm.HudElapsedTime.ToString("F1",culture)+" "+ModalText("game.second_short","sn","sec");
+            string difficulty=gm.HudDifficultyName;
+            string moves=gm.HudMoveCount.ToString(culture);
+            if(competitive)
+            {
+                bool bot=GameSettings.SelectedGameMode==GameMode.Bot;
+                string p1=bot ? ModalText("game.you","Sen","You") : ModalText("game.player1","Oyuncu 1","Player 1");
+                string p2=bot ? ModalText("game.bot","Bot","Bot") : ModalText("game.player2","Oyuncu 2","Player 2");
+                string winner=draw ? ModalText("game.draw","Sonuç: Berabere","Result: Draw") :
+                    ModalText("game.winner","Kazanan","Winner")+": "+(gm.HudPlayer1Score>gm.HudPlayer2Score ? p1 : p2);
+                SetScoreLabel(gameModalHeroValue,winner,draw ? text : gold);
+                for(int i=0;i<2;i++)
+                {
+                    bool highlighted=!draw && (i==0 ? gm.HudPlayer1Score>gm.HudPlayer2Score : gm.HudPlayer2Score>gm.HudPlayer1Score);
+                    PixelUiSkin.Panel(gameModalPlayers[i],highlighted ? goldRow : row);
+                    SetScoreLabel(gameModalPlayerLabels[i],i==0?p1:p2,text);
+                    SetScoreLabel(gameModalPlayerValues[i],(i==0?gm.HudPlayer1Score:gm.HudPlayer2Score).ToString(culture),highlighted?gold:text);
+                }
+                SetGameModalStat(0,ModalText("game.difficulty","Zorluk","Difficulty"),difficulty,row,muted,text);
+                SetGameModalStat(1,ModalText("game.time","Süre","Time"),time,row,muted,text);
+                SetGameModalStat(2,ModalText("game.moves","Hamle","Moves"),moves,row,muted,text);
+            }
+            else
+            {
+                SetScoreLabel(gameModalHeroLabel,ModalText("result.total_score","TOPLAM SKOR","TOTAL SCORE"),muted);
+                SetScoreLabel(gameModalHeroValue,gm.HudResultScore.ToString("N0",culture),win?gold:red);
+                SetGameModalStat(0,ModalText("game.difficulty","Zorluk","Difficulty"),difficulty,row,muted,text);
+                SetGameModalStat(1,ModalText("game.time","Süre","Time"),time,row,muted,text);
+                SetGameModalStat(2,ModalText("game.moves","Hamle","Moves"),moves+" / "+gm.HudMoveLimit,row,muted,text);
+                SetGameModalStat(3,ModalText("game.used_hint","Kullanılan İpucu","Used Hints"),gm.HudUsedHints.ToString(culture),row,muted,text);
+                string best=ModalText("game.best_score","En İyi Skor","Best Score")+": "+gm.HudBestScore.ToString("N0",culture);
+                string notice=loss ? gm.HudLoseReason+"\n"+best : gm.HudNewBestScore ? ModalText("game.new_record","Yeni Rekor!","New Record!")+"  ·  "+best : best;
+                PixelUiSkin.Panel(gameModalNotice,loss?redRow:gm.HudNewBestScore?goldRow:row);
+                SetScoreLabel(gameModalNoticeText,notice,loss?red:gm.HudNewBestScore?gold:text);
+            }
+            PixelUiSkin.Panel(gameModalAchievementBox,goldRow);
+            SetScoreLabel(gameModalAchievementText,achievementText,text);
+        }
+        PixelUiSkin.Button(gameModalResume,PixelUiSkin.Gold);
+        PixelUiSkin.Button(gameModalRestart,pause ? PixelUiSkin.Lavender : PixelUiSkin.Gold);
+        PixelUiSkin.Button(gameModalMenu,PixelUiSkin.Lavender);
+        SetScoreLabel(gameModalResumeLabel,ModalText("game.resume","Devam Et","Resume"),PixelUiSkin.Ink);
+        SetScoreLabel(gameModalRestartLabel,pause ? ModalText("game.restart","Yeniden Başlat","Restart") : ModalText("result.play_again","Yeniden Oyna","Play Again"),PixelUiSkin.Ink);
+        SetScoreLabel(gameModalMenuLabel,ModalText("game.main_menu","Ana Menü","Main Menu"),PixelUiSkin.Ink);
+        if(pause)
+        {
+            gameModalResume.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnDown=gameModalRestart};
+            gameModalRestart.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnUp=gameModalResume,selectOnDown=gameModalMenu};
+            gameModalMenu.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnUp=gameModalRestart};
+        }
+        else
+        {
+            gameModalRestart.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnRight=gameModalMenu};
+            gameModalMenu.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnLeft=gameModalRestart};
+        }
+        LayoutGameModal();
+    }
+
+    private void SetGameModalStat(int index,string label,string value,Color row,Color muted,Color text)
+    {
+        PixelUiSkin.Panel(gameModalStats[index],row);
+        SetScoreLabel(gameModalStatLabels[index],label,muted);
+        SetScoreLabel(gameModalStatValues[index],value,text);
+    }
+
+    private void CreateBackgroundPattern()
+    {
+        var background=Get("Background");
+        if(!background || elements.ContainsKey("PixelBackgroundPattern")) return;
+        var pattern=new GameObject("PixelBackgroundPattern",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        pattern.transform.SetParent(background,false);
+        pattern.sprite=PixelUiSkin.BackgroundPattern;
+        pattern.type=Image.Type.Tiled;
+        pattern.pixelsPerUnitMultiplier=1.0f;
+        pattern.raycastTarget=false;
+        Stretch(pattern.rectTransform,Vector2.zero,Vector2.one);
+        elements.Add("PixelBackgroundPattern",pattern.rectTransform);
+    }
+
+    private void CreateSettingsBackdrop()
+    {
+        if(!safeRoot || elements.ContainsKey("PixelSettingsBackdrop")) return;
+        var backdrop=new GameObject("PixelSettingsBackdrop",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        backdrop.transform.SetParent(safeRoot,false);
+        backdrop.raycastTarget=true;
+        Stretch(backdrop.rectTransform,Vector2.zero,Vector2.one);
+        backdrop.rectTransform.offsetMin=new Vector2(-160,-160);
+        backdrop.rectTransform.offsetMax=new Vector2(160,160);
+        backdrop.gameObject.SetActive(false);
+        elements.Add("PixelSettingsBackdrop",backdrop.rectTransform);
+    }
+
+    private void CreateSettingsTitleDivider()
+    {
+        var popup=Get("SettingsPopupPanel");
+        if(!popup || elements.ContainsKey("PixelSettingsTitleDivider")) return;
+
+        var divider=new GameObject("PixelSettingsTitleDivider",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        divider.transform.SetParent(popup,false);
+        divider.raycastTarget=false;
+        elements.Add("PixelSettingsTitleDivider",divider.rectTransform);
+    }
+
+    private void CreateGear()
+    {
+        var r=Get("SettingsButtonTopRight");
+        if(!r) return;
+        foreach(var text in r.GetComponentsInChildren<Text>(true)) text.gameObject.SetActive(false);
+        var icon=new GameObject("PixelGear",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
+        icon.transform.SetParent(r,false); icon.sprite=PixelUiSkin.Gear; icon.raycastTarget=false;
+        Place(icon.rectTransform,0,0,36,36);
+    }
+
+    private void ApplySkin()
+    {
+        lastTheme=GameSettings.SelectedVisualTheme;
+        bool dark=lastTheme==VisualTheme.Dark;
+        var background=Get("Background");
+        if(background && background.TryGetComponent<Image>(out var bg)) bg.color=dark
+            ? new Color32(32,23,67,255)
+            : (menu ? new Color32(232,226,246,255) : new Color32(239,232,252,255));
+        var bgPattern=Get("PixelBackgroundPattern");
+        if(bgPattern && bgPattern.TryGetComponent<Image>(out var pat)) pat.color=dark
+            ? new Color(0.72f,0.64f,0.94f,0.045f) : new Color(0.46f,0.36f,0.72f,0.11f);
+        var backdrop=Get("PixelSettingsBackdrop");
+        if(backdrop && backdrop.TryGetComponent<Image>(out var bd)) bd.color=dark
+            ? new Color32(16,11,36,215) : new Color32(214,204,240,220);
+        var menuHeader=Get("MenuHeader");
+        if(menuHeader && menuHeader.TryGetComponent<PixelMenuHeader>(out var headerComp)) headerComp.RefreshTheme();
+        foreach(string name in new[]{"MainButtonsPanel","DifficultyPanel","ScoresPanel","AchievementsPanel","SettingsPopupPanel","PausePanel","GameOverBox"})
+        {
+            var r=Get(name);
+            if(r) PixelUiSkin.Panel(r.GetComponent<Image>(),dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255));
+        }
+        Color textColor=dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        foreach(var text in GetComponentsInChildren<TMP_Text>(true)) {text.color=textColor;text.raycastTarget=false;}
+        foreach(var text in GetComponentsInChildren<Text>(true)) {text.color=textColor;text.raycastTarget=false;}
+        foreach(var button in GetComponentsInChildren<Button>(true))
+        {
+            if(button.GetComponent<Card>()) continue;
+            int difficultyIndex=System.Array.IndexOf(DifficultyButtons,button.name);
+            if(menu && difficultyIndex>=0)
+                PixelUiSkin.Button(button,DifficultyColors[difficultyIndex],difficultyCards[difficultyIndex]==null);
+            else
+                PixelUiSkin.Button(button,IsPrimaryButton(button.name));
+        }
+        var settingsPopup=Get("SettingsPopupPanel");
+        if(settingsPopup)
+        {
+            foreach(var slider in settingsPopup.GetComponentsInChildren<Slider>(true)) PixelUiSkin.Slider(slider,dark);
+            foreach(var toggle in settingsPopup.GetComponentsInChildren<Toggle>(true))
+            {
+                PixelUiSkin.Toggle(toggle,textColor);
+                // Theme/language refresh must not reset the larger mobile checkmark.
+                PixelUiSkin.ResizeToggle(toggle,PhoneLayout);
+            }
+        }
+        foreach(var card in GetComponentsInChildren<Card>(true)) PixelUiSkin.Card(card);
+        foreach(string n in new[]{"TimeText","MoveText","ScoreText"})
+        {
+            var r=Get(n); if(!r) continue;
+            TextSize(r,28);
+        }
+        if(Get("Board") && Get("Board").TryGetComponent<Image>(out var board)) board.color=Color.clear;
+        if(Get("TopBarPanel") && Get("TopBarPanel").TryGetComponent<Image>(out var top)) top.color=Color.clear;
+        foreach(string n in new[]{"LanguageTitleText","CardThemeTitleText","VisualThemeTitleText","MusicVolumeLabelText","SfxVolumeLabelText"}) TextSize(Get(n),24);
+        var settingsTitle=Get("SettingsTitleText");
+        if(settingsTitle)
+        {
+            TextSize(settingsTitle,30);
+            if(settingsTitle.TryGetComponent<TMP_Text>(out var tmpTitle))
+                tmpTitle.fontStyle |= FontStyles.Bold;
+            if(settingsTitle.TryGetComponent<Text>(out var legacyTitle))
+                legacyTitle.fontStyle=FontStyle.Bold;
+        }
+        var divider=Get("PixelSettingsTitleDivider");
+        if(divider && divider.TryGetComponent<Image>(out var line))
+            line.color=dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
+
+        var difficultyTitle=Get("DifficultyTitleText");
+        if(difficultyTitle)
+        {
+            TextSize(difficultyTitle,38);
+            if(difficultyTitle.TryGetComponent<TMP_Text>(out var tmpDifficultyTitle))
+                tmpDifficultyTitle.fontStyle |= FontStyles.Bold;
+            if(difficultyTitle.TryGetComponent<Text>(out var legacyDifficultyTitle))
+                legacyDifficultyTitle.fontStyle=FontStyle.Bold;
+        }
+        var difficultyDivider=Get("PixelDifficultyTitleDivider");
+        if(difficultyDivider && difficultyDivider.TryGetComponent<Image>(out var difficultyLine))
+            difficultyLine.color=dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
+        RefreshDifficultyCards();
+        ApplyScoreSkin(dark);
+        ApplyAchievementSkin(dark);
+        ApplyGameHudSkin(dark);
+        if(gameModalReady && gameModalKind!=0) RefreshGameModalContent();
+        ApplyTypography();
+        if(pixelTooltips) pixelTooltips.RefreshRaycasts();
+
+        SyncSettingsModal();
+    }
+
+    // Stage 9: explicit targets; no changes to existing click listeners or game rules.
+    private void AddTooltip(string objectName,string titleKey,string messageKey,bool touch=true)
+    {
+        var rect=Get(objectName);
+        if(rect) pixelTooltips.Register(rect.gameObject,titleKey,messageKey,touch);
+    }
+
+    private void RegisterTooltips()
+    {
+        if(!pixelTooltips) return;
+        // Only explain controls and statistics that benefit from extra context.
+        if(menu)
+        {
+            AddTooltip("ShowCardsAtStartToggle","settings.show_cards","tooltip.show_cards_start");
+            AddTooltip("SettingsButtonPositionToggle","settings.top_right_settings","tooltip.settings_top_right");
+            if(achievementsReady)
+            {
+                pixelTooltips.Register(achievementProgress.gameObject,"achievements.title","tooltip.achievement_progress");
+                pixelTooltips.Register(achievementTrack.gameObject,"achievements.title","tooltip.achievement_progress");
+                foreach(var view in achievementViews)
+                {
+                    var item=view;
+                    pixelTooltips.Register(item.Background.gameObject,
+                        ()=>AchievementManager.GetAchievementName(item.Key),
+                        ()=>AchievementManager.GetAchievementDescription(item.Key)+"\n"+
+                            TooltipManager.Translate(AchievementManager.HasAchievement(item.Key)?"common.opened":"common.locked"));
+                }
+            }
+        }
+        else
+        {
+            AddTooltip("HintButton","game.hint","tooltip.hint");
+            for(int i=0;i<hudPanels.Length;i++)
+            {
+                int index=i;
+                if(hudPanels[i]) pixelTooltips.Register(hudPanels[i].gameObject,
+                    ()=>TooltipManager.Translate(HudTooltipTitle(index)),
+                    ()=>TooltipManager.Translate(CompetitiveHud ? (index==1 ? "tooltip.turn" : "tooltip.pairs") :
+                        index==0 ? "tooltip.time" : index==1 ? "tooltip.moves" : "tooltip.score"));
+            }
+            if(hudTimerTrack) pixelTooltips.Register(hudTimerTrack.gameObject,"game.time","tooltip.time");
+        }
+    }
+
+    private string HudTooltipTitle(int index)
+    {
+        if(!CompetitiveHud) return index==0?"game.time":index==1?"game.moves":"game.score";
+        if(index==1) return "game.turn";
+        if(GameSettings.SelectedGameMode==GameMode.Bot) return index==0?"game.you":"game.bot";
+        return index==0?"game.player1":"game.player2";
+    }
+
+    private static PixelUiSkin.TextWeight GeneratedTextWeight(string name,bool bold)
+    {
+        switch(name)
+        {
+            case "Name":
+            case "PlayerName":
+            case "PixelAchievementProgress":
+            case "PixelScoreDifficultyHeading":
+            case "PixelScoreValueHeading":
+            case "ScoreHeading":
+                return PixelUiSkin.TextWeight.Medium;
+            case "Label":
+            case "Status":
+            case "NoticeText":
+                return PixelUiSkin.TextWeight.SemiBold;
+            default:
+                return bold ? PixelUiSkin.TextWeight.Bold : PixelUiSkin.TextWeight.Regular;
+        }
+    }
+
+    private void ApplyTypography()
+    {
+        var header=Get("MenuHeader");
+        var hiddenTitle=Get("TitleText");
+        foreach(var label in GetComponentsInChildren<TMP_Text>(true))
+            ApplySceneFont(label,header,hiddenTitle);
+        foreach(var label in GetComponentsInChildren<Text>(true))
+            ApplySceneFont(label,header,hiddenTitle);
+        // Explicit roles override button ancestry for the multi-label difficulty cards.
+        foreach(var view in difficultyCards)
+        {
+            if(view==null) continue;
+            PixelUiSkin.SetFont(view.Title,PixelUiSkin.TextWeight.Bold);
+            PixelUiSkin.SetFont(view.Details,PixelUiSkin.TextWeight.Regular);
+            PixelUiSkin.SetFont(view.Limits,PixelUiSkin.TextWeight.Regular);
+        }
+        foreach(var view in achievementViews)
+        {
+            PixelUiSkin.SetFont(view.Title,PixelUiSkin.TextWeight.Medium);
+            PixelUiSkin.SetFont(view.Description,PixelUiSkin.TextWeight.Regular);
+            PixelUiSkin.SetFont(view.Status,PixelUiSkin.TextWeight.SemiBold);
+        }
+        foreach(var label in hudTexts)
+            PixelUiSkin.SetFont(label,PixelUiSkin.TextWeight.Bold);
+    }
+
+    private static void ApplySceneFont(Graphic label,RectTransform header,RectTransform hiddenTitle)
+    {
+        if(!label) return;
+        if((header && label.transform.IsChildOf(header)) ||
+           (hiddenTitle && label.transform.IsChildOf(hiddenTitle)) ||
+           label.GetComponentInParent<Card>(true)) return;
+        string n=label.name;
+        // Labels inside existing buttons stay semibold on all refresh paths.
+        if(label.GetComponentInParent<Button>(true))
+        {
+            PixelUiSkin.SetFont(label,PixelUiSkin.TextWeight.SemiBold);
+            return;
+        }
+        switch(n)
+        {
+            case "LevelName": case "BestScore": case "ResetTitle":
+            case "ResultTitle": case "ScoreValue": case "StatValue": case "PlayerScore":
+            case "TimeText": case "MoveText": case "ScoreText": case "EmptyFilter":
+                PixelUiSkin.SetFont(label,PixelUiSkin.TextWeight.Bold);
+                return;
+            case "Name": case "PlayerName": case "PixelAchievementProgress":
+            case "PixelScoreDifficultyHeading": case "PixelScoreValueHeading": case "ScoreHeading":
+            case "MusicVolumeLabelText": case "SfxVolumeLabelText":
+            case "MusicVolumeValueText": case "SfxVolumeValueText":
+                PixelUiSkin.SetFont(label,PixelUiSkin.TextWeight.Medium);
+                return;
+            case "Status": case "NoticeText":
+                PixelUiSkin.SetFont(label,PixelUiSkin.TextWeight.SemiBold);
+                return;
+        }
+        PixelUiSkin.SetFont(label,n.EndsWith("TitleText",System.StringComparison.Ordinal)
+            ? PixelUiSkin.TextWeight.Bold : PixelUiSkin.TextWeight.Regular);
+    }
+
+    private static bool IsPrimaryButton(string n)
+    {
+        if(n=="SinglePlayerButton" || n=="TwoPlayerButton" || n=="BotButton" ||
+            n=="HintButton" || n=="PauseButton" || n=="CloseSettingsButton") return true;
+        if(n=="TurkishLanguageButton") return GameSettings.SelectedLanguage==Language.Turkish;
+        if(n=="EnglishLanguageButton") return GameSettings.SelectedLanguage==Language.English;
+        if(n=="ShapesThemeButton") return GameSettings.SelectedCardTheme==CardTheme.Shapes;
+        if(n=="AnimalsThemeButton") return GameSettings.SelectedCardTheme==CardTheme.Animals;
+        if(n=="FruitsThemeButton") return GameSettings.SelectedCardTheme==CardTheme.Fruits;
+        if(n=="EmojisThemeButton") return GameSettings.SelectedCardTheme==CardTheme.Emojis;
+        if(n=="LightThemeButton") return GameSettings.SelectedVisualTheme==VisualTheme.Light;
+        if(n=="DarkThemeButton") return GameSettings.SelectedVisualTheme==VisualTheme.Dark;
+        return false;
+    }
+
+    private static void TextSize(RectTransform rect,int max)
+    {
+        if(!rect) return;
+        var tmp=rect.GetComponent<TMP_Text>();
+        if(tmp) {tmp.enableAutoSizing=true;tmp.fontSizeMin=16;tmp.fontSizeMax=max;tmp.alignment=TextAlignmentOptions.Center;}
+        var legacy=rect.GetComponent<Text>();
+        if(legacy) {legacy.resizeTextForBestFit=true;legacy.resizeTextMinSize=16;legacy.resizeTextMaxSize=max;}
+    }
+}

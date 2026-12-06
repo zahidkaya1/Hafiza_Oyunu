@@ -27,6 +27,15 @@ public class GameManager : MonoBehaviour
     public int columns = 4;
     public float mismatchDelay = 0.8f;
 
+    [Header("Mismatch Feedback")]
+    [SerializeField, Min(0f)] private float mismatchShakeDuration = 0.32f;
+    [SerializeField, Min(0f)] private float mismatchShakeAngle = 5f;
+
+    private Transform shakingFirst;
+    private Transform shakingSecond;
+    private Quaternion shakingFirstRotation;
+    private Quaternion shakingSecondRotation;
+
     [Header("Start Preview")]
     [SerializeField] private bool showCardsAtStart = true;
 
@@ -49,10 +58,12 @@ public class GameManager : MonoBehaviour
 
     [Header("Hint Settings")]
     [SerializeField] private float hintShowDuration = 0.3f;
+    [SerializeField, Min(0f)] private float hintCooldownDuration = 3f;
 
     private int hintCount;
     private int initialHintCount;
     private bool hintActive;
+    private float hintCooldownRemaining;
 
     [Header("Game Over UI")]
     [SerializeField] private GameObject gameOverPanel;
@@ -93,6 +104,32 @@ public class GameManager : MonoBehaviour
     private int player1Score;
     private int player2Score;
     private int currentPlayer = 1;
+
+    // Read-only presentation data for PixelGameUI. No gameplay state is modified.
+    public float HudRemainingTimeRatio => timeLimit > 0f
+        ? Mathf.Clamp01((timeLimit - elapsedTime) / timeLimit) : 0f;
+    public int HudCurrentPlayer => currentPlayer;
+
+    // Stage 7: read-only result data. The original scene objects remain the
+    // source of modal visibility and existing public actions remain unchanged.
+    public GameObject HudPausePanel => pausePanel;
+    public GameObject HudGameOverPanel => gameOverPanel;
+    public TMP_Text HudResultFontSource => gameOverTitleText;
+    public bool HudIsPaused => isPaused;
+    public bool HudGameEnded => gameEnded;
+    public bool HudGameWon => isGameWonState;
+    public int HudResultScore => score;
+    public int HudBestScore => GetBestScore();
+    public bool HudNewBestScore => isNewBestScore;
+    public float HudElapsedTime => elapsedTime;
+    public int HudMoveCount => moveCount;
+    public int HudMoveLimit => moveLimit;
+    public int HudUsedHints => Mathf.Max(0, initialHintCount - hintCount);
+    public int HudPlayer1Score => player1Score;
+    public int HudPlayer2Score => player2Score;
+    public string HudDifficultyName => GetLocalizedDifficultyName();
+    public string HudLoseReason => string.IsNullOrEmpty(lastLoseReasonState) ? "" : T(lastLoseReasonState);
+    public string HudNewAchievements => GetUnlockedAchievementResultText();
 
     private bool gameStarted;
     private bool gameEnded;
@@ -147,6 +184,7 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        PixelGameUI.Install(false);
         if (LanguageManager.Instance != null)
         {
             LanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged;
@@ -348,6 +386,18 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        // Cooldown must also tick before the player's first move.
+        // The pause guard above freezes it with the rest of the game.
+        if (!gameEnded && hintCooldownRemaining > 0f)
+        {
+            int previousSeconds = Mathf.CeilToInt(hintCooldownRemaining);
+            hintCooldownRemaining = Mathf.Max(0f, hintCooldownRemaining - Time.deltaTime);
+            if (Mathf.CeilToInt(hintCooldownRemaining) != previousSeconds)
+            {
+                UpdateHintUI();
+            }
+        }
+
         if (!gameStarted || gameEnded)
         {
             return;
@@ -364,12 +414,12 @@ public class GameManager : MonoBehaviour
 
         if (timeText != null)
         {
-            timeText.text = T("game.time") + ": " + remainingTime.ToString("F1") + " " + T("game.second_short");
+            timeText.text = T("game.time") + "\n" + remainingTime.ToString("F1") + " " + T("game.second_short");
         }
 
         if (remainingTime <= 0)
         {
-            LoseGame(T("game.reason_time_over"));
+            LoseGame("game.reason_time_over");
         }
     }
 
@@ -411,19 +461,19 @@ public class GameManager : MonoBehaviour
         {
             if (timeText != null)
             {
-                timeText.text = T("game.you") + ": " + player1Score;
+                timeText.text = T("game.you") + "\n" + player1Score;
             }
 
             if (moveText != null)
             {
                 moveText.text = currentPlayer == 1
-                    ? T("game.turn") + ": " + T("game.you")
-                    : T("game.turn") + ": " + T("game.bot");
+                    ? T("game.turn") + "\n" + T("game.you")
+                    : T("game.turn") + "\n" + T("game.bot");
             }
 
             if (scoreText != null)
             {
-                scoreText.text = T("game.bot") + ": " + player2Score;
+                scoreText.text = T("game.bot") + "\n" + player2Score;
             }
 
             return;
@@ -431,7 +481,7 @@ public class GameManager : MonoBehaviour
 
         if (timeText != null)
         {
-            timeText.text = T("game.player1") + ": " + player1Score;
+            timeText.text = T("game.player1") + "\n" + player1Score;
         }
 
         if (moveText != null)
@@ -440,12 +490,12 @@ public class GameManager : MonoBehaviour
                 ? T("game.player1")
                 : T("game.player2");
 
-            moveText.text = T("game.turn") + ": " + currentPlayerText;
+            moveText.text = T("game.turn") + "\n" + currentPlayerText;
         }
 
         if (scoreText != null)
         {
-            scoreText.text = T("game.player2") + ": " + player2Score;
+            scoreText.text = T("game.player2") + "\n" + player2Score;
         }
     }
 
@@ -888,7 +938,7 @@ public class GameManager : MonoBehaviour
 
         if (!IsCompetitiveMode() && moveText != null)
         {
-            moveText.text = T("game.moves") + $": {moveCount}/{moveLimit}";
+            moveText.text = T("game.moves") + $"\n{moveCount}/{moveLimit}";
         }
 
         StartCoroutine(CheckMatch());
@@ -920,6 +970,7 @@ public class GameManager : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.25f);
+        if (gameEnded) yield break;
 
         if (first.id == second.id)
         {
@@ -960,7 +1011,8 @@ public class GameManager : MonoBehaviour
 
             PlaySound(mismatchSound);
 
-            yield return new WaitForSeconds(mismatchDelay);
+            yield return WaitWithMismatchShake();
+            if (gameEnded) yield break;
 
             if (first != null)
             {
@@ -981,7 +1033,7 @@ public class GameManager : MonoBehaviour
 
         if (!IsCompetitiveMode() && moveCount >= moveLimit && matchedPairs < totalPairs)
         {
-            LoseGame(T("game.reason_move_over"));
+            LoseGame("game.reason_move_over");
             yield break;
         }
 
@@ -1252,7 +1304,7 @@ public class GameManager : MonoBehaviour
 
         if (unlockedNow)
         {
-            unlockedAchievementText += "\n" + AchievementManager.GetAchievementName(achievementKey);
+            unlockedAchievementText += "\n" + achievementKey;
         }
     }
 
@@ -1280,7 +1332,7 @@ public class GameManager : MonoBehaviour
 
         if (!IsCompetitiveMode() && scoreText != null)
         {
-            scoreText.text = T("game.score") + ": " + score;
+            scoreText.text = T("game.score") + "\n" + score;
         }
         CheckAchievements();
 
@@ -1322,7 +1374,7 @@ public class GameManager : MonoBehaviour
             string trimmed = line.Trim();
             if (!string.IsNullOrEmpty(trimmed))
             {
-                achievementNames.Add(trimmed);
+                achievementNames.Add(AchievementManager.GetAchievementName(trimmed));
             }
         }
 
@@ -1376,7 +1428,58 @@ public class GameManager : MonoBehaviour
         UpdateHintUI();
     }
 
-    private void LoseGame(string reason)
+    // Use local rotation, not position: GridLayoutGroup controls card positions.
+    // The feedback runs within the existing mismatch wait, never on top of it.
+    private IEnumerator WaitWithMismatchShake()
+    {
+        ResetMismatchShake();
+        float delay = Mathf.Max(0f, mismatchDelay);
+        float duration = Mathf.Min(delay, Mathf.Max(0f, mismatchShakeDuration));
+        float angle = Mathf.Max(0f, mismatchShakeAngle);
+        if (duration <= 0f || angle <= 0f || first == null || second == null)
+        {
+            yield return new WaitForSeconds(delay);
+            yield break;
+        }
+
+        shakingFirst = first.transform;
+        shakingSecond = second.transform;
+        shakingFirstRotation = shakingFirst.localRotation;
+        shakingSecondRotation = shakingSecond.localRotation;
+
+        float elapsed = 0f;
+        while (elapsed < delay && !gameEnded)
+        {
+            if (elapsed < duration)
+            {
+                float progress = Mathf.Clamp01(elapsed / duration);
+                float offset = Mathf.Sin(progress * Mathf.PI * 6f) * angle * (1f - progress);
+                if (shakingFirst != null)
+                    shakingFirst.localRotation = shakingFirstRotation * Quaternion.Euler(0f, 0f, offset);
+                if (shakingSecond != null)
+                    shakingSecond.localRotation = shakingSecondRotation * Quaternion.Euler(0f, 0f, -offset);
+            }
+            else
+            {
+                ResetMismatchShake();
+            }
+
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+
+        ResetMismatchShake();
+    }
+
+    private void ResetMismatchShake()
+    {
+        if (shakingFirst != null) shakingFirst.localRotation = shakingFirstRotation;
+        if (shakingSecond != null) shakingSecond.localRotation = shakingSecondRotation;
+        shakingFirst = null;
+        shakingSecond = null;
+    }
+
+    private void LoseGame(string reasonKey)
     {
         if (gameEnded) return;
 
@@ -1384,7 +1487,8 @@ public class GameManager : MonoBehaviour
         gameStarted = false;
         inputLocked = true;
         isGameWonState = false;
-        lastLoseReasonState = reason;
+        lastLoseReasonState = reasonKey;
+        ResetMismatchShake();
         StopBotTurnCoroutine();
         CleanBotMemory();
 
@@ -1394,13 +1498,13 @@ public class GameManager : MonoBehaviour
 
         if (scoreText != null)
         {
-            scoreText.text = T("game.score") + ": 0";
+            scoreText.text = T("game.score") + "\n0";
         }
 
         PrepareGameOverUI();
         RefreshGameOverTexts();
 
-        Debug.Log("Oyun kaybedildi: " + reason);
+        Debug.Log("Oyun kaybedildi: " + T(reasonKey));
     }
 
     private void RefreshGameOverTexts()
@@ -1476,7 +1580,7 @@ public class GameManager : MonoBehaviour
                 int savedBestScore = GetBestScore();
 
                 gameOverInfoText.text =
-                    T("game.reason") + ": " + (string.IsNullOrEmpty(lastLoseReasonState) ? "" : lastLoseReasonState) + "\n" +
+                    T("game.reason") + ": " + HudLoseReason + "\n" +
                     T("game.difficulty") + ": " + GetLocalizedDifficultyName() + "\n" +
                     T("game.time") + ": " + elapsedTime.ToString("F1") + " " + T("game.second_short") + "\n" +
                     T("game.moves") + ": " + moveCount + "/" + moveLimit + "\n" +
@@ -1621,6 +1725,7 @@ public class GameManager : MonoBehaviour
         initialHintCount = GetHintCountByDifficulty();
         hintCount = initialHintCount;
         hintActive = false;
+        hintCooldownRemaining = 0f;
 
         gameStarted = false;
         gameEnded = false;
@@ -1650,17 +1755,17 @@ public class GameManager : MonoBehaviour
 
         if (timeText != null)
         {
-            timeText.text = T("game.time") + ": " + remainingTime.ToString("F1") + " " + T("game.second_short");
+            timeText.text = T("game.time") + "\n" + remainingTime.ToString("F1") + " " + T("game.second_short");
         }
 
         if (moveText != null)
         {
-            moveText.text = T("game.moves") + $": {moveCount}/{moveLimit}";
+            moveText.text = T("game.moves") + $"\n{moveCount}/{moveLimit}";
         }
 
         if (scoreText != null)
         {
-            scoreText.text = T("game.score") + ": " + score;
+            scoreText.text = T("game.score") + "\n" + score;
         }
 
         UpdateHintUI();
@@ -1676,9 +1781,20 @@ public class GameManager : MonoBehaviour
         if (hintButton != null)
         {
             hintButton.SetActive(shouldShowHintUI);
+            Button button = hintButton.GetComponent<Button>();
+            if (button != null)
+            {
+                button.interactable = shouldShowHintUI && hintCount > 0 &&
+                    !hintActive && hintCooldownRemaining <= 0f;
+            }
         }
 
         string hintMessage = T("game.hint") + ": " + hintCount;
+        if (hintCount > 0 && hintCooldownRemaining > 0f)
+        {
+            hintMessage += " (" + Mathf.CeilToInt(hintCooldownRemaining) +
+                " " + T("game.second_short") + ")";
+        }
 
         if (hintButtonTMPText != null)
         {
@@ -1703,7 +1819,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        if (gameEnded || inputLocked || hintActive)
+        if (gameEnded || inputLocked || hintActive || hintCooldownRemaining > 0f)
         {
             return;
         }
@@ -1805,7 +1921,7 @@ public class GameManager : MonoBehaviour
         inputLocked = false;
         hintActive = false;
 
-        UpdateHintUI();
+        BeginHintCooldown();
     }
 
     private IEnumerator ShowHintPair()
@@ -1879,6 +1995,15 @@ public class GameManager : MonoBehaviour
         inputLocked = false;
         hintActive = false;
 
+        BeginHintCooldown();
+    }
+
+    // Called only after a successful hint has started closing its revealed cards.
+    // Do not lock card input during the cooldown or charge any additional hints.
+    private void BeginHintCooldown()
+    {
+        hintCooldownRemaining = !gameEnded && hintCount > 0
+            ? Mathf.Max(0f, hintCooldownDuration) : 0f;
         UpdateHintUI();
     }
 
@@ -1904,6 +2029,7 @@ public class GameManager : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        ResetMismatchShake();
     }
     public void TogglePause()
     {
@@ -1976,6 +2102,7 @@ public class GameManager : MonoBehaviour
     public void RestartGame()
     {
         StopAllCoroutines();
+        ResetMismatchShake();
 
         isPaused = false;
         Time.timeScale = 1f;

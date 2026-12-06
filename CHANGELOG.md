@@ -2,6 +2,66 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
+## [1.1.0]
+
+Bu sürüm, oyunun görsel tasarımını yeniler, Android desteğini ekler ve oyun deneyimini iyileştirir.
+
+### Eklendi
+
+- Windows x64 desteğine ek olarak Android ARM64 desteği ve imzalı APK dağıtım paketi.
+- Mor ve altın renk paletine sahip yeni pixel art arayüz ve Pixelify Sans yazı tipi.
+- Yeni uygulama ikonu, Android adaptive ikonları ve özel açılış ekranı.
+- Mobil ekranlara uyarlanan arayüz, güvenli ekran alanı (Safe Area) desteği ve yatay ekran yönleri.
+- Yanlış eşleşen kartlar için titreme animasyonu.
+- İpucu gösterimi sona erdikten sonra başlayan 3 saniyelik bekleme süresi ve buton üzerinde geri sayım.
+- Başarım ekranında ilerleme çubuğu ile tüm, açılan ve kilitli başarımları görüntüleme filtreleri.
+- Yeni tasarıma uygun, Türkçe ve İngilizce açıklamalar içeren tooltip sistemi; masaüstünde fareyle bekleme, mobilde uzun basma desteği.
+
+### Değiştirildi ve İyileştirildi
+
+- Ana menü, ayarlar, zorluk seçimi, oyun içi HUD, skorlar, başarımlar, duraklatma ve oyun sonu ekranları yeniden tasarlandı.
+- Aydınlık ve karanlık görünüm modları yeni arayüzle uyumlu hale getirildi.
+- Zorluk seçim ekranına renk kodlu kart düzeni, süre ve hamle bilgileri eklendi.
+- Tek kişilik moddaki hamle sınırları oyun dengesi için artırıldı:
+
+  | Zorluk | Önceki sınır | Yeni sınır |
+  | --- | ---: | ---: |
+  | Kolay | 15 | 18 |
+  | Orta | 19 | 24 |
+  | Zor | 27 | 36 |
+  | Çok Zor | 31 | 44 |
+
+- Süre çubuğunun yeşil, sarı ve kırmızı arasındaki renk geçişleri yumuşatıldı.
+- Oyun sonu ekranlarında sonuç ve yeni kazanılan başarım bildirimleri yeniden düzenlendi.
+- Skor ve başarım sıfırlama işlemlerinde onay pencereleri kullanıldı.
+- Mobil cihazlarda dokunmatik kontroller büyütüldü ve masaüstüne özgü tam ekran seçeneği gizlendi.
+- Tooltip gösterimleri gerekli kontrollerle sınırlandırıldı; gösterim gecikmesi 0,8 saniye olarak düzenlendi.
+- Türkçe ve İngilizce arayüz metinleri yeni tasarıma uyarlandı.
+- TooltipManager eski giriş sistemi bağımlılığından yeni Unity Input System API'sine geçirildi.
+
+### Düzeltildi
+
+- Farklı ekran boyutlarında arayüz hizalama ve yerleşim sorunları.
+- Tema ve dil değişikliklerinde bazı arayüz öğelerinin görsel tutarsızlıkları.
+- Aydınlık görünümde altın renkli ikonların kontrast sorunları.
+- Mobil cihazlarda uzun basma sırasında yanlışlıkla ipucu kullanılması.
+- İpucu butonunun art arda kullanılmasıyla bekleme süresinin aşılması.
+
+### Test ve Dağıtım
+
+- Üç oyun modu, dört zorluk seviyesi, dört kart teması, iki dil ve iki görünüm test edildi.
+- Genel kararlılık, ayar kalıcılığı, skor, başarım, ses, süre ve hamle sistemleri kontrol edildi.
+- Yeni Input System uyumluluk testleri: 12/12 başarılı.
+- Windows son regresyon testleri: 12/12 başarılı.
+- Gerçek Android cihaz testleri: 31/31 başarılı.
+- Windows ZIP paket testleri: 5/5 başarılı.
+- Dağıtım dosyaları: Windows x64 ZIP ve Android ARM64 APK (Android 8.0 ve üzeri).
+
+### Bilinen Sorunlar ve Sonraki Sürüm
+
+- Bazı durumlarda görülen yüklenme gecikmeleri ve kısa takılmalar için v1.1.1 sürümünde performans analizi ve optimizasyon planlanmaktadır.
+- Birikimli ve birden fazla koşula bağlı başarımların geliştirilmesi sonraki güncellemelere bırakılmıştır.
+
 ## [1.0.0] - 2026-07-25
 
 ### Eklendi
@@ -24,7 +84,7 @@ Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
 - Bot kart seçme, taklit etme ve hafızada tutma algoritmaları.
 - Kart yerleşimi, piksel aralıkları ve Board merkezleme hizalaması.
-- Kart sprite vektör çizim hatları ve görsel kalitesi.
+- Kart sprite vektör çizim hataları ve görsel kalitesi.
 - Kazanç ve kayıp durumlarındaki oyun sonu bildirim panelleri.
 - Başarım adları, açıklamaları ve kilit durumlarının yerelleştirilmesi.
 - 16:9 ekran oranında UI nesnelerinin duyarlı hizalanması.

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -168,6 +168,15 @@ public class LanguageManager : MonoBehaviour
         // Achievements
         Add("achievements.title", "Başarımlar", "Achievements");
         Add("achievements.reset", "Başarımları Sıfırla", "Reset Achievements");
+        Add("achievements.progress", "Tamamlanan başarımlar", "Achievements unlocked");
+        Add("achievements.filter_all", "Tümü", "All");
+        Add("achievements.filter_unlocked", "Açılanlar", "Unlocked");
+        Add("achievements.filter_locked", "Kilitliler", "Locked");
+        Add("achievements.empty", "Bu filtrede başarım bulunmuyor.", "No achievements in this filter.");
+        Add("achievements.reset_title", "Başarımlar sıfırlansın mı?", "Reset achievements?");
+        Add("achievements.reset_message", "Tüm başarımlar ve başarım ilerlemesi silinecek. Bu işlem geri alınamaz.", "All achievements and achievement progress will be deleted. This cannot be undone.");
+        Add("achievements.cancel", "İptal", "Cancel");
+        Add("achievements.confirm", "Sıfırla", "Reset");
         Add("common.opened", "AÇILDI", "UNLOCKED");
         Add("common.locked", "KİLİTLİ", "LOCKED");
 
@@ -267,6 +276,10 @@ public class LanguageManager : MonoBehaviour
         Add("game.reason_move_over", "Hamle hakkın bitti!", "No moves left!");
         Add("game.second_short", "sn", "sec");
 
+        Add("result.play_again", "Yeniden Oyna", "Play Again");
+        Add("result.total_score", "TOPLAM SKOR", "TOTAL SCORE");
+        Add("result.pause_message", "Hazır olduğunda oyuna devam edebilirsin.", "Continue whenever you are ready.");
+
         // Pause
         Add("pause.title", "Oyun Duraklatıldı", "Game Paused");
         Add("pause.restart", "Yeniden Başlat", "Restart");
@@ -287,6 +300,34 @@ public class LanguageManager : MonoBehaviour
         Add("tooltip.settings_top_right", "Açıkken ayarlar butonu sağ üstte görünür, kapalıyken menü içinde yer alır.", "When enabled, the settings button appears at the top right. When disabled, it appears in the menu.");
         Add("tooltip.bgm_volume", "Arka plan müziğinin ses seviyesini ayarlar.", "Adjusts the background music volume.");
         Add("tooltip.sfx_volume", "Buton ve oyun efektlerinin ses seviyesini ayarlar.", "Adjusts button and game effect volume.");
+
+        // Stage 9 - additional runtime tooltips
+        Add("tooltip.single_player", "Süre ve hamle sınırı içinde kart çiftlerini bul.", "Find matching pairs within the time and move limits.");
+        Add("tooltip.two_player", "Aynı cihazda sırayla kart çiftlerini bulmaya çalış.", "Take turns finding matching pairs on the same device.");
+        Add("tooltip.bot", "Kart çiftlerini bulmak için bota karşı oyna.", "Play against the bot to find matching pairs.");
+        Add("tooltip.scores", "Her zorluk seviyesindeki en iyi skorlarını görüntüle.", "View your best scores for each difficulty.");
+        Add("tooltip.achievements", "Açılan ve kilitli başarımları görüntüle.", "View unlocked and locked achievements.");
+        Add("tooltip.exit", "Oyunu kapatır.", "Closes the game.");
+        Add("tooltip.settings", "Dil, tema, ses ve diğer oyun ayarlarını değiştir.", "Change language, theme, sound and other game settings.");
+        Add("tooltip.back", "Ana menüye dön.", "Return to the main menu.");
+        Add("tooltip.close_settings", "Ayarlar penceresini kapatır.", "Closes the settings window.");
+        Add("tooltip.reset_scores", "Onay verdiğinde dört zorluk seviyesindeki rekorlar silinir.", "Deletes all four difficulty records after confirmation.");
+        Add("tooltip.best_score", "Bu zorlukta kaydedilen en yüksek tek kişilik skor.", "Highest saved single-player score on this difficulty.");
+        Add("tooltip.reset_achievements", "Onay verdiğinde başarımlar ve başarım ilerlemesi silinir.", "Deletes achievements and achievement progress after confirmation.");
+        Add("tooltip.achievement_progress", "Açılan başarımların toplam başarımlara oranı.", "Proportion of achievements unlocked.");
+        Add("tooltip.filter_all", "Bütün başarımları gösterir.", "Shows all achievements.");
+        Add("tooltip.filter_unlocked", "Yalnızca açılmış başarımları gösterir.", "Shows only unlocked achievements.");
+        Add("tooltip.filter_locked", "Yalnızca kilitli başarımları gösterir.", "Shows only locked achievements.");
+        Add("tooltip.hint", "Bir kart çiftini bulmana yardımcı olur.", "Helps you find a matching pair.");
+        Add("tooltip.restart", "Mevcut zorluk ve oyun moduyla yeni bir oyun başlatır.", "Starts a new game with the current difficulty and mode.");
+        Add("tooltip.pause", "Oyunu duraklatır.", "Pauses the game.");
+        Add("tooltip.resume", "Oyuna kaldığın yerden devam et.", "Continue the current game.");
+        Add("tooltip.main_menu", "Mevcut oyundan çıkar ve ana menüye döner.", "Leaves the current game and returns to the main menu.");
+        Add("tooltip.time", "Oyun bitmeden önce kalan süre.", "Time remaining before the game ends.");
+        Add("tooltip.moves", "Kullanılan hamleler ve toplam hamle hakkı.", "Moves used and total move allowance.");
+        Add("tooltip.score", "Tek kişilik skor oyun sonucuna göre hesaplanır.", "Single-player score is calculated from the game result.");
+        Add("tooltip.turn", "Şu anda hangi oyuncunun sırası olduğunu gösterir.", "Shows whose turn it is.");
+        Add("tooltip.pairs", "Bu oyuncunun bulduğu kart çifti sayısı.", "Number of matching pairs found by this player.");
     }
 
     private void Add(string key, string turkishText, string englishText)

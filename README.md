@@ -1,96 +1,140 @@
-# Hafıza Oyunu
+<div align="center">
+  <img src="Assets/Icons/AppIcon.png" width="128" alt="Hafıza Oyunu uygulama ikonu" />
+  <h1>Hafıza Oyunu</h1>
+  <p><strong>Kartları keşfet. Çiftleri eşleştir. Hafızanı zorla.</strong></p>
+  <p>Unity ve C# ile geliştirilen, pixel art tasarımlı, Windows ve Android destekli hafıza oyunu.</p>
+  <p>
+    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.0-7950B4?style=for-the-badge" alt="Sürüm 1.1.0" />
+    <img src="https://img.shields.io/badge/Unity-6-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6" />
+    <img src="https://img.shields.io/badge/C%23-.NET-7950B4?style=for-the-badge" alt="C#" />
+    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-EFBB32?style=for-the-badge" alt="Windows ve Android" />
+  </p>
+  <p><strong>Türkçe</strong> · <a href="README.en.md">English</a></p>
+  <p>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
+  </p>
+  <p><a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases">Tüm sürümler</a> · <a href="CHANGELOG.md">Değişiklik günlüğü</a></p>
+  <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Hafıza Oyunu karanlık tema ana menüsü" />
+</div>
 
-## Proje Hakkında
+## Oyun hakkında
 
-Hafıza Oyunu, Unity oyun motoru kullanılarak C# ile geliştirilmiş, hem Türkçe hem de İngilizce dil desteğine sahip modern bir hafıza ve kart eşleştirme oyunudur. Oyuncuların zihinsel odaklanma, görsel hafıza ve hızlı karar verme yeteneklerini eğlenceli ve dinamik bir yapıda test etmeyi amaçlar.
+Hafıza Oyunu, kapalı kartların konumlarını hatırlayarak eşleşen çiftleri bulmaya dayanan bir 2D hafıza oyunudur. Tek başına zaman ve hamle sınırlarına karşı yarışabilir, aynı cihazda bir arkadaşınla oynayabilir veya botla rekabet edebilirsin.
+
+**v1.1.0**, tüm oyun arayüzünü pixel art tarzında yeniliyor, ilk Android sürümünü getiriyor ve oynanış dengesini geliştiriyor.
+
+| Oyun modları | Zorluk seviyeleri | Kart temaları | Başarımlar | Diller |
+| :---: | :---: | :---: | :---: | :---: |
+| 3 | 4 | 4 | 21 | TR / EN |
+
+## Ekran görüntüleri
+
+### Windows
+
+| Oyun içi — Karanlık | Oyun içi — Aydınlık |
+| :---: | :---: |
+| <img src="docs/screenshots/windows-gameplay-dark-en.png" alt="Hayvan kartlarıyla oyun" width="420" /> | <img src="docs/screenshots/windows-gameplay-light-tr.png" alt="Şekil kartlarıyla oyun" width="420" /> |
+| **Zorluk seçimi** | **Başarımlar** |
+| <img src="docs/screenshots/windows-difficulty-dark-en.png" alt="Dört zorluk seviyesi" width="420" /> | <img src="docs/screenshots/windows-achievements-light-tr.png" alt="Başarım listesi" width="420" /> |
+
+### Android
+
+Mobil cihazlara uyarlanmış yatay arayüz, dokunmatik kontroller ve ekran güvenli alanı desteği.
+
+| Ana menü | Oyun içi |
+| :---: | :---: |
+| <img src="docs/screenshots/android-menu-light-tr.png" alt="Android Türkçe ana menü" width="420" /> | <img src="docs/screenshots/android-gameplay-dark-en.png" alt="Android İngilizce oyun ekranı" width="420" /> |
+
+<details>
+<summary>Diğer ekran görüntülerini göster</summary>
+
+| Windows — Karanlık / İngilizce | Windows — Aydınlık / Türkçe |
+| :---: | :---: |
+| <img src="docs/screenshots/windows-settings-dark-en.png" width="420" alt="Karanlık ayarlar" /> | <img src="docs/screenshots/windows-settings-light-tr.png" width="420" alt="Aydınlık ayarlar" /> |
+| <img src="docs/screenshots/windows-scores-dark-en.png" width="420" alt="İngilizce skorlar" /> | <img src="docs/screenshots/windows-scores-light-tr.png" width="420" alt="Türkçe skorlar" /> |
+| <img src="docs/screenshots/windows-achievements-dark-en.png" width="420" alt="İngilizce başarımlar" /> | <img src="docs/screenshots/windows-menu-light-tr.png" width="420" alt="Türkçe ana menü" /> |
+
+| Android — Karanlık / İngilizce | Android — Aydınlık / Türkçe |
+| :---: | :---: |
+| <img src="docs/screenshots/android-menu-dark-en.png" width="420" alt="Karanlık mobil ana menü" /> | <img src="docs/screenshots/android-gameplay-light-tr.png" width="420" alt="Aydınlık mobil oyun ekranı" /> |
+| <img src="docs/screenshots/android-settings-dark-en.png" width="420" alt="Karanlık mobil ayarlar" /> | <img src="docs/screenshots/android-settings-light-tr.png" width="420" alt="Aydınlık mobil ayarlar" /> |
+
+</details>
+
+## Oyun modları
+
+| Mod | Açıklama |
+| --- | --- |
+| Tek Kişilik | Süre ve hamle sınırları içinde tüm kart çiftlerini bul. |
+| İki Kişilik | Aynı cihazda sırayla oynayarak en çok çifti bulmaya çalış. |
+| Botla Oyna | Açılan kartları hatırlayabilen bir bota karşı mücadele et. |
+
+## Zorluk seviyeleri
+
+| Seviye | Kart düzeni | Kart sayısı | Süre | Hamle | İpucu |
+| --- | :---: | ---: | ---: | ---: | ---: |
+| Kolay | 3 × 4 | 12 | 45 sn | 18 | 3 |
+| Orta | 4 × 4 | 16 | 60 sn | 24 | 2 |
+| Zor | 4 × 6 | 24 | 85 sn | 36 | 1 |
+| Çok Zor | 4 × 7 | 28 | 105 sn | 44 | 1 |
+
+Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk kart açıldığında başlar. İpucu kartları kapandıktan sonra yeni bir ipucu için 3 saniye beklemek gerekir.
 
 ## Özellikler
 
-- **Çoklu Oyun Modları**: Tek Oyunculu, İki Oyunculu ve Bota Karşı oyun modları.
-- **Zorluk Seviyeleri ve Kart Düzenleri**: Kolay (3x4), Orta (4x4), Zor (4x6) ve Çok Zor (4x7) seviye seçenekleri.
-- **Gelişmiş Bot Zekası**: Oyuncunun hamlelerini takip eden dinamik bot hafıza sistemi.
-- **Yardımcı İpucu Sistemi**: Takıldığınız durumlarda eşleşen kart çiftini gösteren ipucu mekanizması.
-- **Dinamik Oyun Limitleri**: Zorluk seviyesine göre ayarlanmış süre ve hamle sınırları.
-- **21 Başarım**: Oyun içi aksiyonlarla kazandıkça açılan 21 farklı başarım sistemi.
-- **En İyi Skorlar**: Seviye bazında rekor hamle ve süreleri kaydeden skor takip sistemi.
-- **İki Dilli Yapı**: Anında Türkçe ve İngilizce dil değiştirme seçeneği.
-- **Görsel Temalar**: Aydınlık ve Karanlık görünüm modları.
-- **Çeşitli Kart Temaları**: Şekiller, Hayvanlar, Meyveler ve Emojiler kart temaları.
-- **Ses Ayarları**: BGM (Arka Plan Müziği) ve SFX (Ses Efektleri) ses seviyesi kontrolleri.
-- **Ekran Modları**: Doğal monitör çözünürlüğünde net tam ekran (FullScreenWindow) ve 1280x720 pencere modu (Windowed).
-- **Kalıcı Ayarlar**: PlayerPrefs altyapısı ile tercihlerin otomatik kaydedilmesi.
-- **16:9 Ekran Desteği**: Tüm masaüstü ekranlarında kusursuz UI hizalaması.
+- **Pixel art arayüz:** Ana menü, ayarlar, zorluk seçimi, HUD, skorlar, başarımlar ve oyun sonu ekranları.
+- **Özelleştirme:** Şekiller, hayvanlar, meyveler ve emojiler; aydınlık ve karanlık görünüm; Türkçe ve İngilizce.
+- **Oynanış:** Başlangıç kart ön izlemesi, ipucu geri sayımı, yanlış eşleşmede kart titremesi ve yumuşak renk geçişli süre çubuğu.
+- **İlerleme:** 21 başarım, başarım filtreleri, en iyi skorlar ve kalıcı oyuncu tercihleri.
+- **Ses:** Bağımsız müzik ve efekt ses seviyesi kontrolleri.
+- **Platform uyumluluğu:** Windows'ta fare, tam ekran ve pencere modu; Android'de dokunmatik giriş, yatay ekran ve uzun basma ile tooltip.
 
-## Oyun Modları
+## İndirme ve kurulum
 
-- **Tek Oyunculu**: Zamana ve hamle sınırlarına karşı yarışarak kart çiftlerini en hızlı şekilde bulmaya çalıştığınız klasik oyun modu.
-- **İki Oyunculu**: Aynı cihaz üzerinde iki oyuncunun sırayla kart açarak en çok çifti eşleştirmek için mücadele ettiği rekabetçi mod.
-- **Bota Karşı**: Yapay zekaya karşı yarışılan mod. Bot, açılan kartları kendi hafıza seviyesine göre hatırlar ve hamle yapar.
+| Platform | Paket | Boyut (yaklaşık) |
+| --- | --- | ---: |
+| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Windows-x64.zip) | 37,6 MB |
+| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Android.apk) | 33,5 MB |
 
-## Zorluk Seviyeleri
+**Windows:** ZIP dosyasını bir klasöre tamamen çıkar ve `Hafıza Oyunu.exe` dosyasını çalıştır. EXE'yi arşiv içinden çalıştırma; diğer build dosyalarını aynı klasörde tut. Windows 10/11 64 bit hedeflenmiştir.
 
-| Seviye | Kart Düzeni | Süre | Hamle | İpucu |
-| :--- | :--- | :--- | :--- | :--- |
-| **Kolay** | 3x4 | 45 saniye | 15 | 3 |
-| **Orta** | 4x4 | 60 saniye | 19 | 2 |
-| **Zor** | 4x6 | 85 saniye | 27 | 1 |
-| **Çok Zor** | 4x7 | 105 saniye | 31 | 1 |
+**Android:** APK dosyasını Android 8.0 (API 26) veya üzeri, ARM64 destekli cihazına aktar ve yükle. Gerekirse kullandığın dosya yöneticisine bilinmeyen uygulama yükleme izni ver; kurulumdan sonra izni kapatabilirsin. Bu paket GitHub üzerinden doğrudan dağıtım içindir.
 
-## Kurulum
+## Teknik yapı
 
-Windows kullanıcıları için hazır dağıtım paketinin çalıştırılması:
+| Teknoloji | Kullanım |
+| --- | --- |
+| Unity 6000.0.17f1 | Oyun motoru ve platform build'leri |
+| C# | Oyun mantığı, bot, skor ve başarım sistemleri |
+| Unity UI (UGUI) / TextMeshPro | Arayüz, pixel art yazı tipi ve dinamik yerleşim |
+| Unity Input System | Fare ve dokunmatik giriş, tooltip etkileşimi |
+| PlayerPrefs | Yerel ayar, skor ve başarım kayıtları |
+| Mono / IL2CPP | Windows / Android derleme altyapıları |
+| Git / GitHub | Sürüm kontrolü ve dağıtım |
 
-1. GitHub Releases sayfasından `HafizaOyunu-v1.0.0-Windows-x64.zip` dosyasını indirin.
-2. ZIP dosyasının içeriğini bir klasöre çıkarın.
-3. `HafizaOyunu.exe` dosyasını çalıştırın.
-4. `HafizaOyunu.exe` dosyasını ZIP arşivinin içinden doğrudan çalıştırmayın.
-5. `HafizaOyunu_Data`, `MonoBleedingEdge` ve `UnityPlayer.dll` dosyalarını EXE ile aynı klasörde tutun.
-
-## Sistem Gereksinimleri
-
-- **İşletim Sistemi**: Windows 10 veya Windows 11 (64-bit)
-- **Ekran Kartı**: DirectX 11 destekli grafik kartı
-- **Disk Alanı**: Yaklaşık 150 MB boş depolama alanı
-- **Giriş Birimleri**: Fare ve klavye
-- **Ekran Çözünürlüğü**: 1280x720 veya daha yüksek masaüstü çözünürlüğü
-
-## Kontroller
-
-- **Fare**: Kart seçimi, menü etkileşimleri ve buton kullanımları.
-- **Ayarlar**: Ses, dil, tema ve ekran modu tercihleri duraklatma ve ayarlar menüsünden yönetilir.
-
-## Dil ve Görünüm
-
-Oyuncular istedikleri zaman Ayarlar menüsünden:
-- **Dil**: Türkçe ve İngilizce dilleri arasında anında geçiş yapabilir.
-- **Görünüm Teması**: Aydınlık ve Karanlık modları seçebilir.
-- **Kart Teması**: Şekiller, Hayvanlar, Meyveler veya Emojiler arasından kart görsellerini değiştirebilir.
-
-## Geliştirme Teknolojileri
-
-- **Oyun Motoru**: Unity 6000.0.17f1
-- **Programlama Dili**: C#
-- **Kullanıcı Arayüzü**: TextMesh Pro (TMP) & Unity UI (UGUI)
-- **Sürüm Kontrolü**: Git & GitHub
-
-## Projeyi Kaynaktan Çalıştırma
-
-Projeyi Unity Editor ile açıp geliştirmek veya kaynaktan çalıştırmak için:
+## Kaynaktan çalıştırma
 
 ```bash
 git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 ```
 
-1. Unity Hub'ı açın.
-2. Unity **6000.0.17f1** sürümü ile indirilen proje klasörünü ekleyin.
-3. `Assets/Scenes/MainMenu.unity` sahnesini açarak Play modunda çalıştırın.
+1. Unity Hub üzerinden klonlanan proje klasörünü ekle.
+2. Unity `6000.0.17f1` sürümüyle aç.
+3. `Assets/Scenes/MainMenu.unity` sahnesini aç ve Play'e bas.
+4. Android build almak için Android Build Support, SDK, NDK ve OpenJDK modülleri kurulu olmalıdır. Kendi imzalama anahtarını kullan.
 
-## Sürüm
+## Yol haritası
 
-- **Güncel Sürüm**: v1.0.0
-- **Platform**: Windows x64
+- [x] **v1.0.0** — İlk Windows sürümü.
+- [x] **v1.1.0** — Pixel art arayüz, Android desteği ve oynanış iyileştirmeleri.
+- [ ] **v1.1.1 (planlanan)** — Açılış ve sahne geçişi süreleri, takılmalar ve performans optimizasyonu.
+- [ ] **Gelecek sürümler** — Birikimli ve birbirine bağlı başarım koşullarının geliştirilmesi.
+
+Açılış ve sahne geçişlerinde görülebilen gecikmelerin optimizasyonu sonraki güncelleme için planlanmıştır. Daha fazla bilgi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakabilirsin.
 
 ## Geliştirici
 
-- **Mehmet Zahid Kaya**
-- **GitHub**: [zahidkaya1](https://github.com/zahidkaya1)
+**Mehmet Zahid Kaya** — Bireysel Unity oyun geliştirme projesi.
+
+[GitHub profili](https://github.com/zahidkaya1) · [Hata bildir / öneri gönder](https://github.com/zahidkaya1/Hafiza_Oyunu/issues)
