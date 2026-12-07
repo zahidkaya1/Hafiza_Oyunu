@@ -7,7 +7,7 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 
 - [x] İngilizce README güncellemesi.
 - [x] Git değişikliklerinin son kontrolü.
-- [ ] GitHub v1.1.1 Release oluşturulması.
+- [x] GitHub v1.1.1 Release oluşturulması.
 
 ## Kullanıcı Deneyimi
 

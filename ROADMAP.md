@@ -29,7 +29,7 @@ Durum: Yayımlandı.
 
 ## v1.1.1 — Performans ve Optimizasyon
 
-Durum: Geliştirme ve testler tamamlandı; yayın hazırlığında.
+Durum: 8 Aralık 2026 tarihinde yayımlandı.
 
 - [x] Performans analizi
 - [x] Performans odaklı optimizasyonlar
@@ -41,7 +41,7 @@ Durum: Geliştirme ve testler tamamlandı; yayın hazırlığında.
 - [x] Ayarlar sisteminin sadeleştirilmesi
 - [x] Windows ve Android testleri
 - [x] Dağıtım paketleri
-- [ ] GitHub Release
+- [x] GitHub Release
 
 ## v1.1.2 — Kullanıcı Deneyimi
 

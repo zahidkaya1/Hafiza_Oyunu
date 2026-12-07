@@ -14,8 +14,8 @@ Son güncelleme: 8 Aralık 2026
 | Programlama dili | C# |
 | Oyun türü | 2D kart eşleştirme |
 | Platformlar | Windows x64, Android ARM64 |
-| Son yayımlanan sürüm | v1.1.0 |
-| Hazırlanan sürüm | v1.1.1 |
+| Son yayımlanan sürüm | v1.1.1 |
+| Sonraki planlanan sürüm | v1.1.2 |
 | Android Version Code | 2 |
 | Git dalı | main |
 | Repo | https://github.com/zahidkaya1/Hafiza_Oyunu |
@@ -114,9 +114,9 @@ Geliştirme: 11/11 tamamlandı.
 - [x] BACKLOG oluşturulması
 - [x] İngilizce README güncellemesi
 - [x] Son Git değişikliklerinin incelenmesi
-- [ ] Git commit
-- [ ] Git push
-- [ ] GitHub Release
+- [x] Git commit
+- [x] Git push
+- [x] GitHub Release
 
 Test durumu geliştiricinin manuel test onayına dayanmaktadır.
 Karşılaştırmalı performans ölçüm sonuçları bu belgede yer almamaktadır.
@@ -138,9 +138,9 @@ Dağıtım paketleri GitHub Releases üzerinden yayımlanır.
 
 ## Sonraki Adım
 
-v1.1.1 yayın işlemlerinin tamamlanması.
+v1.1.1 yayın işlemleri tamamlandı.
 
-Yayın sonrasında v1.1.2 kapsamı kesinleştirilecektir.
+Sonraki aşama: v1.1.2 kapsamının belirlenmesi ve geliştirme planının hazırlanması.
 
 ## İlgili Belgeler
 
