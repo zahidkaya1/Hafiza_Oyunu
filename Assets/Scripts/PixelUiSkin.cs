@@ -17,53 +17,106 @@ public static class PixelUiSkin
     private static readonly string[] FontNames = { "Regular", "Medium", "SemiBold", "Bold" };
     private static readonly TMP_FontAsset[] TmpFonts = new TMP_FontAsset[4];
     private static readonly Font[] LegacyFonts = new Font[4];
-    private static bool fontsLoaded;
+    private static readonly bool[] TmpFontLoadAttempted = new bool[4];
+    private static readonly bool[] LegacyFontLoadAttempted = new bool[4];
 
-    private static void LoadFonts()
+    // Load only the requested family and weight; keep the asset across scenes.
+    private static TMP_FontAsset GetTmpFont(int index)
     {
-        if (fontsLoaded) return;
-        fontsLoaded = true;
-        int tmpCount = 0, legacyCount = 0;
-        for (int i = 0; i < FontNames.Length; i++)
+        if (!TmpFontLoadAttempted[index])
         {
-            string path = FontRoot + FontNames[i];
-            TmpFonts[i] = Resources.Load<TMP_FontAsset>(path + " SDF");
-            LegacyFonts[i] = Resources.Load<Font>(path);
-            if (TmpFonts[i]) tmpCount++;
-            if (LegacyFonts[i]) legacyCount++;
+            TmpFontLoadAttempted[index] = true;
+            string path = FontRoot + FontNames[index] + " SDF";
+            TmpFonts[index] = Resources.Load<TMP_FontAsset>(path);
+            if (!TmpFonts[index])
+                Debug.LogWarning($"[Hafiza] Missing TMP font: {path}. Using Regular or the original font.");
         }
-        if (tmpCount == 4 && legacyCount == 4)
-            Debug.Log("[Hafiza] Pixelify Sans: 4/4 TMP, 4/4 Legacy fonts loaded.");
-        else
-            Debug.LogWarning($"[Hafiza] Pixelify Sans: {tmpCount}/4 TMP, {legacyCount}/4 Legacy fonts loaded. Check Assets/Resources/Fonts/PixelifySans and exact asset names. Missing fonts use Regular or the original font.");
+
+        if (TmpFonts[index]) return TmpFonts[index];
+        return index == 0 ? null : GetTmpFont(0);
+    }
+
+    private static Font GetLegacyFont(int index)
+    {
+        if (!LegacyFontLoadAttempted[index])
+        {
+            LegacyFontLoadAttempted[index] = true;
+            string path = FontRoot + FontNames[index];
+            LegacyFonts[index] = Resources.Load<Font>(path);
+            if (!LegacyFonts[index])
+                Debug.LogWarning($"[Hafiza] Missing Legacy font: {path}. Using Regular or the original font.");
+        }
+
+        if (LegacyFonts[index]) return LegacyFonts[index];
+        return index == 0 ? null : GetLegacyFont(0);
+    }
+
+    private static readonly HashSet<TMP_FontAsset> WarmedTmpFonts = new HashSet<TMP_FontAsset>();
+    private const string CommonGameCharacters =
+        "Süre Hamle Skor Oyuncu Bot Sıra Sen İpucu Duraklat Devam Et Ana Menü Yeniden Başlat " +
+        "Time Moves Score Player Turn You Hint Pause Resume Main Menu Restart 0123456789/.: sn sec";
+
+    // Only warm already-loaded dynamic assets. Never force new font families
+    // into memory or change static atlas assets. Missing glyphs retain TMP fallback.
+    public static void PrewarmLoadedTmpFont(TextWeight weight)
+    {
+        var asset = TmpFonts[(int)weight];
+        if (!asset || !asset.sourceFontFile || asset.atlasPopulationMode != AtlasPopulationMode.Dynamic)
+            return;
+        if (!WarmedTmpFonts.Add(asset)) return;
+        if (!asset.HasCharacters(CommonGameCharacters))
+            asset.TryAddCharacters(CommonGameCharacters);
     }
 
     public static void SetFont(Graphic graphic, TextWeight weight)
     {
+        SetFont(graphic, weight, false);
+    }
+
+    // Button labels use the actual SemiBold typeface without first applying
+    // simulated bold. Preserve the old bold fallback if no asset is available.
+    private static void SetFont(Graphic graphic, TextWeight weight, bool buttonLabel)
+    {
         if (!graphic) return;
-        LoadFonts();
         int index = (int)weight;
         if (graphic is TMP_Text tmp)
         {
-            TMP_FontAsset asset = TmpFonts[index] ? TmpFonts[index] : TmpFonts[0];
-            if (!asset) return;
+            TMP_FontAsset asset = GetTmpFont(index);
+            if (!asset)
+            {
+                if (buttonLabel && tmp.fontStyle != FontStyles.Bold)
+                    tmp.fontStyle = FontStyles.Bold;
+                return;
+            }
+
             // A material from the former font can point to the wrong atlas.
             if (tmp.font != asset)
             {
                 tmp.font = asset;
                 tmp.fontSharedMaterial = asset.material;
             }
-            tmp.fontStyle &= ~FontStyles.Bold;
-            tmp.fontWeight = TMPro.FontWeight.Regular;
+
+            FontStyles style = buttonLabel ? FontStyles.Normal : tmp.fontStyle & ~FontStyles.Bold;
+            if (tmp.fontStyle != style) tmp.fontStyle = style;
+            if (tmp.fontWeight != TMPro.FontWeight.Regular)
+                tmp.fontWeight = TMPro.FontWeight.Regular;
         }
         else if (graphic is Text legacy)
         {
-            Font asset = LegacyFonts[index] ? LegacyFonts[index] : LegacyFonts[0];
-            if (!asset) return;
+            Font asset = GetLegacyFont(index);
+            if (!asset)
+            {
+                if (buttonLabel && legacy.fontStyle != FontStyle.Bold)
+                    legacy.fontStyle = FontStyle.Bold;
+                return;
+            }
+
             if (legacy.font != asset) legacy.font = asset;
             // The imported TTF already carries the desired weight.
-            if (legacy.fontStyle == FontStyle.BoldAndItalic) legacy.fontStyle = FontStyle.Italic;
-            else if (legacy.fontStyle == FontStyle.Bold) legacy.fontStyle = FontStyle.Normal;
+            FontStyle style = legacy.fontStyle;
+            if (buttonLabel || style == FontStyle.Bold) style = FontStyle.Normal;
+            else if (style == FontStyle.BoldAndItalic) style = FontStyle.Italic;
+            if (legacy.fontStyle != style) legacy.fontStyle = style;
         }
     }
 
@@ -103,7 +156,7 @@ public static class PixelUiSkin
         var texture=Texture(12);
         for(int y=0;y<12;y++) for(int x=0;x<12;x++)
             texture.SetPixel(x,11-y,pixels[y][x]=='1' ? Color.white : Color.clear);
-        texture.Apply();
+        texture.Apply(false, false);
         var sprite=Sprite.Create(texture,new Rect(0,0,12,12),Vector2.one*.5f,12);
         sprite.name="Pixel HUD Icon "+kind;
         hudIcons[kind]=sprite;
@@ -147,8 +200,8 @@ public static class PixelUiSkin
             texture.SetPixel(ox+3,oy+3,shine);
         }
 
-        texture.Apply();
-        var sprite=Sprite.Create(texture,new Rect(0,0,n,n),Vector2.one*.5f,n);
+        texture.Apply(false, true);
+        var sprite=Sprite.Create(texture,new Rect(0,0,n,n),Vector2.one*.5f,n,0,SpriteMeshType.FullRect);
         sprite.name=$"Pixel Difficulty Grid {rows}x{columns}";
         difficultyGrids[key]=sprite;
         return sprite;
@@ -268,7 +321,7 @@ public static class PixelUiSkin
         var texture=Texture(16);
         for(int y=0;y<16;y++) for(int x=0;x<16;x++)
             texture.SetPixel(x,15-y,pixels[y][x]=='1' ? Color.white : Color.clear);
-        texture.Apply();
+        texture.Apply(false, false);
         var sprite=Sprite.Create(texture,new Rect(0,0,16,16),Vector2.one*.5f,16);
         sprite.name="Pixel "+key;
         achievementIcons[key]=sprite;
@@ -297,7 +350,7 @@ public static class PixelUiSkin
         var texture=Texture(12);
         for(int y=0;y<12;y++) for(int x=0;x<12;x++)
             texture.SetPixel(x,11-y,pixels[y][x]=='1' ? Color.white : Color.clear);
-        texture.Apply();
+        texture.Apply(false, false);
         var sprite=Sprite.Create(texture,new Rect(0,0,12,12),Vector2.one*.5f,12);
         sprite.name="Pixel Result Icon "+kind;
         resultIcons[kind]=sprite;
@@ -331,7 +384,7 @@ public static class PixelUiSkin
             for(int y=0;y<16;y++)
             for(int x=0;x<16;x++)
                 texture.SetPixel(x,15-y,pixels[y][x]=='1' ? Color.white : Color.clear);
-            texture.Apply();
+            texture.Apply(false, false);
             trophy=Sprite.Create(texture,new Rect(0,0,16,16),Vector2.one*.5f,16);
             trophy.name="Pixel Score Trophy";
             return trophy;
@@ -385,7 +438,7 @@ public static class PixelUiSkin
             hideFlags = HideFlags.DontSave
         };
         texture.SetPixels32(pixels);
-        texture.Apply();
+        texture.Apply(false, false);
         var sprite = Sprite.Create(texture, new Rect(0, 0, w, h), Vector2.one * .5f,
             mask.pixelsPerUnit, 0, SpriteMeshType.FullRect);
         sprite.name = mask.name + " (Outlined Gold)";
@@ -403,14 +456,14 @@ public static class PixelUiSkin
             for (int y = 0; y < n; y++)
             for (int x = 0; x < n; x++)
             {
-                int edge = Mathf.Min(x, y, n - 1 - x, n - 1 - y);
+                int edge = Mathf.Min(Mathf.Min(x, y), Mathf.Min(n - 1 - x, n - 1 - y));
                 bool corner = (x < 3 || x >= n - 3) && (y < 3 || y >= n - 3);
                 Color color = corner ? Color.clear : edge < 2 ? new Color(.16f,.12f,.30f) :
                     edge < 4 ? (y < n / 2 ? new Color(.55f,.45f,.72f) : Color.white) :
                     y < 6 ? new Color(.72f,.65f,.85f) : new Color(.94f,.91f,1f);
                 texture.SetPixel(x,y,color);
             }
-            texture.Apply();
+            texture.Apply(false, true);
             frame = Sprite.Create(texture, new Rect(0,0,n,n), Vector2.one*.5f, 100, 0,
                 SpriteMeshType.FullRect, new Vector4(6,6,6,6));
             frame.name = "Pixel UI Frame";
@@ -431,8 +484,8 @@ public static class PixelUiSkin
             var texture = Texture(14);
             for(int y=0;y<14;y++) for(int x=0;x<14;x++)
                 texture.SetPixel(x,13-y,pixels[y][x]=='1' ? Ink : Color.clear);
-            texture.Apply();
-            gear = Sprite.Create(texture,new Rect(0,0,14,14),Vector2.one*.5f,14);
+            texture.Apply(false, true);
+            gear = Sprite.Create(texture,new Rect(0,0,14,14),Vector2.one*.5f,14,0,SpriteMeshType.FullRect);
             gear.name = "Pixel Settings Gear";
             return gear;
         }
@@ -463,8 +516,8 @@ public static class PixelUiSkin
                 bool dot = (x == 12 && y == 12) || (x == 4 && y == 4);
                 texture.SetPixel(x, y, dot ? accent : diamond ? soft : clear);
             }
-            texture.Apply();
-            backgroundPattern = Sprite.Create(texture, new Rect(0, 0, n, n), Vector2.one * .5f, 16);
+            texture.Apply(false, true);
+            backgroundPattern = Sprite.Create(texture, new Rect(0, 0, n, n), Vector2.one * .5f, 16, 0, SpriteMeshType.FullRect);
             backgroundPattern.name = "Pixel Background Pattern";
             return backgroundPattern;
         }
@@ -493,13 +546,15 @@ public static class PixelUiSkin
             for (int y = 0; y < 12; y++)
             for (int x = 0; x < 12; x++)
                 texture.SetPixel(x, 11 - y, pixels[y][x] == '1' ? Color.white : Color.clear);
-            texture.Apply();
-            checkmark = Sprite.Create(texture, new Rect(0, 0, 12, 12), Vector2.one * .5f, 12);
+            texture.Apply(false, true);
+            checkmark = Sprite.Create(texture, new Rect(0, 0, 12, 12), Vector2.one * .5f, 12, 0, SpriteMeshType.FullRect);
             checkmark.name = "Pixel Checkmark";
             return checkmark;
         }
     }
 
+    // Display-only sprites release CPU pixel data after upload. Icon masks remain
+    // readable because OutlinedGoldIcon builds light-theme variants on demand.
     private static Texture2D Texture(int size) => new Texture2D(size,size,TextureFormat.RGBA32,false)
     { filterMode=FilterMode.Point, wrapMode=TextureWrapMode.Clamp, hideFlags=HideFlags.DontSave };
 
@@ -539,17 +594,17 @@ public static class PixelUiSkin
         foreach(var text in button.GetComponentsInChildren<TMP_Text>(true))
         {
             text.color=Ink; text.enableAutoSizing=true; text.fontSizeMin=16; text.fontSizeMax=28;
-            text.fontStyle=FontStyles.Bold; text.alignment=TextAlignmentOptions.Center;
+            text.alignment=TextAlignmentOptions.Center;
             text.raycastTarget=false;
             Inset(text.rectTransform);
-            SetFont(text, TextWeight.SemiBold);
+            SetFont(text, TextWeight.SemiBold, true);
         }
         foreach(var text in button.GetComponentsInChildren<Text>(true))
         {
             text.color=Ink; text.resizeTextForBestFit=true; text.resizeTextMinSize=16;
-            text.resizeTextMaxSize=28; text.fontStyle=FontStyle.Bold; text.alignment=TextAnchor.MiddleCenter;
+            text.resizeTextMaxSize=28; text.alignment=TextAnchor.MiddleCenter;
             text.raycastTarget=false; Inset(text.rectTransform);
-            SetFont(text, TextWeight.SemiBold);
+            SetFont(text, TextWeight.SemiBold, true);
         }
     }
 

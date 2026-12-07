@@ -9,14 +9,13 @@ public class MusicManager : MonoBehaviour
 
     private void Awake()
     {
-        GameSettings.LoadSettings();
-
         if (Instance != null && Instance != this)
         {
             Destroy(gameObject);
             return;
         }
 
+        GameSettings.LoadSettings();
         Instance = this;
         DontDestroyOnLoad(gameObject);
 

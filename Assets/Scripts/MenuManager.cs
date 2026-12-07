@@ -1,4 +1,5 @@
-﻿using TMPro;
+using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -33,12 +34,10 @@ public class MenuManager : MonoBehaviour
     [Header("Settings Popup")]
     [SerializeField] private GameObject settingsPopupPanel;
     [SerializeField] private GameObject settingsButtonTopRight;
-    [SerializeField] private GameObject settingsButtonMenu;
     [SerializeField] private RectTransform settingsPopupRect;
 
     [Header("Main Menu Button Positions")]
     [SerializeField] private RectTransform exitButtonRect;
-    [SerializeField] private Vector2 exitButtonNormalPosition;
     [SerializeField] private Vector2 exitButtonTopRightSettingsPosition;
 
     [Header("Settings Controls")]
@@ -48,7 +47,6 @@ public class MenuManager : MonoBehaviour
     [SerializeField] private TMP_Text sfxVolumeValueText;
     [SerializeField] private Toggle fullscreenToggle;
     [SerializeField] private Toggle showCardsAtStartToggle;
-    [SerializeField] private Toggle settingsButtonPositionToggle;
 
     private TMP_Text scoresTitleText;
     private Text resetScoresButtonText;
@@ -59,6 +57,7 @@ public class MenuManager : MonoBehaviour
     private TMP_Text achievementsBackButtonText;
     private bool staticPanelTextsCached = false;
     private bool restoreMainButtonsAfterSettings;
+    private bool sceneLoading;
 
     private void Awake()
     {
@@ -97,8 +96,7 @@ public class MenuManager : MonoBehaviour
 
     private void Start()
     {
-        GameSettings.LoadSettings();
-
+        // Awake already loaded saved settings for this scene.
         if (mainButtonsPanel != null)
             mainButtonsPanel.SetActive(true);
 
@@ -125,6 +123,21 @@ public class MenuManager : MonoBehaviour
         UpdateSelectedSettingsUI();
         UpdateSettingsButtonVisibility();
         PixelGameUI.Install(true);
+        StartCoroutine(PrewarmMenuFonts());
+    }
+
+    private IEnumerator PrewarmMenuFonts()
+    {
+        // Give the initial menu frame priority. Do at most one weight per frame,
+        // and abandon optional work as soon as the player leaves the main panel.
+        yield return new WaitForSecondsRealtime(0.35f);
+        for (int i = 0; i < 4; i++)
+        {
+            if (sceneLoading || !mainButtonsPanel || !mainButtonsPanel.activeInHierarchy)
+                yield break;
+            PixelUiSkin.PrewarmLoadedTmpFont((PixelUiSkin.TextWeight)i);
+            yield return null;
+        }
     }
 
     private void OnDestroy()
@@ -197,6 +210,8 @@ public class MenuManager : MonoBehaviour
 
     public void OpenAchievementsPanel()
     {
+        if (sceneLoading) return;
+
         if (settingsPopupPanel != null)
             settingsPopupPanel.SetActive(false);
 
@@ -209,6 +224,7 @@ public class MenuManager : MonoBehaviour
         if (mainButtonsPanel != null)
             mainButtonsPanel.SetActive(false);
 
+        PixelGameUI.PrepareAchievementPanel();
         if (achievementsPanel != null)
             achievementsPanel.SetActive(true);
 
@@ -218,6 +234,8 @@ public class MenuManager : MonoBehaviour
 
     public void CloseAchievementsPanel()
     {
+        if (sceneLoading) return;
+
         PixelGameUI.DismissAchievementReset();
         if (achievementsPanel != null)
             achievementsPanel.SetActive(false);
@@ -262,6 +280,8 @@ public class MenuManager : MonoBehaviour
 
     public void ResetScores()
     {
+        if (sceneLoading) return;
+
         // The existing Inspector callback now opens a confirmation dialog.
         // Never delete records when the confirmation UI is unavailable.
         if (!PixelGameUI.RequestScoreReset(ConfirmResetScores))
@@ -270,8 +290,10 @@ public class MenuManager : MonoBehaviour
 
     private void ConfirmResetScores()
     {
+        if (sceneLoading) return;
+
         PlayerPrefs.DeleteKey("BestScore_Kolay - 3x4");
-        PlayerPrefs.DeleteKey("BestScore_Orta - 4x4");
+        PlayerPrefs.DeleteKey("BestScore_Orta - 4x5");
         PlayerPrefs.DeleteKey("BestScore_Zor - 4x6");
         PlayerPrefs.DeleteKey("BestScore_Çok Zor - 4x7");
         PlayerPrefs.DeleteKey("BestScore_Çok Zor - 7x4");
@@ -285,12 +307,16 @@ public class MenuManager : MonoBehaviour
 
     public void ResetAchievements()
     {
+        if (sceneLoading) return;
+
         if (!PixelGameUI.RequestAchievementReset(ConfirmResetAchievements))
             Debug.LogWarning("Başarım sıfırlama onay penceresi açılamadı. Kayıtlar korunuyor.");
     }
 
     private void ConfirmResetAchievements()
     {
+        if (sceneLoading) return;
+
         AchievementManager.ResetAllAchievements();
 
         UpdateAchievementsPanel();
@@ -323,6 +349,8 @@ public class MenuManager : MonoBehaviour
 
     public void OpenScoresPanel()
     {
+        if (sceneLoading) return;
+
         if (settingsPopupPanel != null)
             settingsPopupPanel.SetActive(false);
 
@@ -335,6 +363,7 @@ public class MenuManager : MonoBehaviour
         if (mainButtonsPanel != null)
             mainButtonsPanel.SetActive(false);
 
+        PixelGameUI.PrepareScorePanel();
         if (scoresPanel != null)
             scoresPanel.SetActive(true);
 
@@ -344,6 +373,8 @@ public class MenuManager : MonoBehaviour
 
     public void CloseScoresPanel()
     {
+        if (sceneLoading) return;
+
         PixelGameUI.DismissScoreReset();
         if (scoresPanel != null)
             scoresPanel.SetActive(false);
@@ -359,25 +390,18 @@ public class MenuManager : MonoBehaviour
 
     private void UpdateMainMenuButtonPositions()
     {
-        if (PixelGameUI.RefreshLayout()) return;
-        if (exitButtonRect == null)
-        {
-            return;
-        }
+        if (PixelGameUI.RefreshMenuVisibility()) return;
 
-        if (GameSettings.UseTopRightSettingsButton)
+        if (exitButtonRect != null)
         {
-            exitButtonRect.anchoredPosition = exitButtonTopRightSettingsPosition;
-        }
-        else
-        {
-            exitButtonRect.anchoredPosition = exitButtonNormalPosition;
+            exitButtonRect.anchoredPosition =
+                exitButtonTopRightSettingsPosition;
         }
     }
     private void UpdateScoresPanel()
     {
         int easyScore = PlayerPrefs.GetInt("BestScore_Kolay - 3x4", 0);
-        int mediumScore = PlayerPrefs.GetInt("BestScore_Orta - 4x4", 0);
+        int mediumScore = PlayerPrefs.GetInt("BestScore_Orta - 4x5", 0);
         int hardScore = PlayerPrefs.GetInt("BestScore_Zor - 4x6", 0);
         int veryHardScore = PlayerPrefs.GetInt("BestScore_Çok Zor - 4x7", PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0));
 
@@ -386,6 +410,7 @@ public class MenuManager : MonoBehaviour
         {
             if (scoresInfoTMPText != null) scoresInfoTMPText.enabled = false;
             if (scoresInfoLegacyText != null) scoresInfoLegacyText.enabled = false;
+            return;
         }
 
         string scoreText =
@@ -408,27 +433,12 @@ public class MenuManager : MonoBehaviour
     private void UpdateSettingsPopupPosition()
     {
         if (PixelGameUI.RefreshLayout()) return;
-        if (settingsPopupRect == null)
-        {
-            return;
-        }
+        if (settingsPopupRect == null) return;
 
-        if (GameSettings.UseTopRightSettingsButton)
-        {
-            // Sağ üst ayarlar butonu kullanılıyorsa popup sağ üstte açılır.
-            settingsPopupRect.anchorMin = new Vector2(1f, 1f);
-            settingsPopupRect.anchorMax = new Vector2(1f, 1f);
-            settingsPopupRect.pivot = new Vector2(1f, 1f);
-            settingsPopupRect.anchoredPosition = new Vector2(-10f, 0f);
-        }
-        else
-        {
-            // Ayarlar butonu ana menüdeyse popup ortada açılır.
-            settingsPopupRect.anchorMin = new Vector2(0.5f, 0.5f);
-            settingsPopupRect.anchorMax = new Vector2(0.5f, 0.5f);
-            settingsPopupRect.pivot = new Vector2(0.5f, 0.5f);
-            settingsPopupRect.anchoredPosition = Vector2.zero;
-        }
+        settingsPopupRect.anchorMin = new Vector2(0.5f, 0.5f);
+        settingsPopupRect.anchorMax = new Vector2(0.5f, 0.5f);
+        settingsPopupRect.pivot = new Vector2(0.5f, 0.5f);
+        settingsPopupRect.anchoredPosition = Vector2.zero;
     }
 
     private void InitializeSettingsControls()
@@ -455,19 +465,8 @@ public class MenuManager : MonoBehaviour
             showCardsAtStartToggle.SetIsOnWithoutNotify(GameSettings.ShowCardsAtStart);
         }
 
-        if (settingsButtonPositionToggle != null)
-        {
-            settingsButtonPositionToggle.SetIsOnWithoutNotify(GameSettings.UseTopRightSettingsButton);
-        }
     }
 
-    public void OnSettingsButtonPositionChanged(bool isOn)
-    {
-        GameSettings.SetUseTopRightSettingsButton(isOn);
-
-        UpdateSettingsButtonVisibility();
-        UpdateSettingsPopupPosition();
-    }
 
     private void UpdateSettingsButtonVisibility()
     {
@@ -477,16 +476,7 @@ public class MenuManager : MonoBehaviour
 
         if (settingsButtonTopRight != null)
         {
-            settingsButtonTopRight.SetActive(
-                shouldShowSettingsButton && GameSettings.UseTopRightSettingsButton
-            );
-        }
-
-        if (settingsButtonMenu != null)
-        {
-            settingsButtonMenu.SetActive(
-                shouldShowSettingsButton && !GameSettings.UseTopRightSettingsButton
-            );
+            settingsButtonTopRight.SetActive(shouldShowSettingsButton);
         }
 
         UpdateMainMenuButtonPositions();
@@ -522,10 +512,6 @@ public class MenuManager : MonoBehaviour
             showCardsAtStartToggle.SetIsOnWithoutNotify(GameSettings.ShowCardsAtStart);
         }
 
-        if (settingsButtonPositionToggle != null)
-        {
-            settingsButtonPositionToggle.SetIsOnWithoutNotify(GameSettings.UseTopRightSettingsButton);
-        }
 
         // Keep button labels localized cleanly without prefix pollution
         RefreshSettingsButtonTexts();
@@ -621,6 +607,8 @@ public class MenuManager : MonoBehaviour
 
     public void OnMusicVolumeChanged(float value)
     {
+        if (sceneLoading) return;
+
         GameSettings.SetMusicVolume(value);
 
         MusicManager musicManager = MusicManager.Instance ?? FindFirstObjectByType<MusicManager>();
@@ -633,17 +621,23 @@ public class MenuManager : MonoBehaviour
     }
     public void OnSfxVolumeChanged(float value)
     {
+        if (sceneLoading) return;
+
         GameSettings.SetSfxVolume(value);
         UpdateSfxVolumeText(value);
     }
 
     public void OnFullscreenChanged(bool isOn)
     {
+        if (sceneLoading) return;
+
         GameSettings.SetFullscreen(isOn);
     }
 
     public void OnShowCardsAtStartChanged(bool isOn)
     {
+        if (sceneLoading) return;
+
         GameSettings.SetShowCardsAtStart(isOn);
     }
 
@@ -665,6 +659,8 @@ public class MenuManager : MonoBehaviour
 
     public void OpenSettings()
     {
+        if (sceneLoading) return;
+
         if (settingsPopupPanel == null || settingsPopupPanel.activeSelf)
             return;
 
@@ -681,6 +677,8 @@ public class MenuManager : MonoBehaviour
 
     public void CloseSettings()
     {
+        if (sceneLoading) return;
+
         if (settingsPopupPanel == null || !settingsPopupPanel.activeSelf)
             return;
 
@@ -696,6 +694,8 @@ public class MenuManager : MonoBehaviour
 
     public void ToggleSettings()
     {
+        if (sceneLoading) return;
+
         if (settingsPopupPanel == null)
             return;
 
@@ -707,6 +707,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectShapesTheme()
     {
+        if (sceneLoading) return;
+
         GameSettings.SetCardTheme(CardTheme.Shapes);
         UpdateSelectedSettingsUI();
         Debug.Log("Kart teması seçildi: Şekiller");
@@ -714,6 +716,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectAnimalsTheme()
     {
+        if (sceneLoading) return;
+
         GameSettings.SetCardTheme(CardTheme.Animals);
         UpdateSelectedSettingsUI();
         Debug.Log("Kart teması seçildi: Hayvanlar");
@@ -721,6 +725,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectFruitsTheme()
     {
+        if (sceneLoading) return;
+
         GameSettings.SetCardTheme(CardTheme.Fruits);
         UpdateSelectedSettingsUI();
         Debug.Log("Kart teması seçildi: Meyveler");
@@ -728,6 +734,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectEmojisTheme()
     {
+        if (sceneLoading) return;
+
         GameSettings.SetCardTheme(CardTheme.Emojis);
         UpdateSelectedSettingsUI();
         Debug.Log("Kart teması seçildi: Emojiler");
@@ -735,6 +743,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectLightTheme()
     {
+        if (sceneLoading) return;
+
         GameSettings.SetVisualTheme(VisualTheme.Light);
 
         ThemeApplier themeApplier = FindFirstObjectByType<ThemeApplier>();
@@ -750,6 +760,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectDarkTheme()
     {
+        if (sceneLoading) return;
+
         GameSettings.SetVisualTheme(VisualTheme.Dark);
 
         ThemeApplier themeApplier = FindFirstObjectByType<ThemeApplier>();
@@ -765,6 +777,8 @@ public class MenuManager : MonoBehaviour
 
     public void StartSinglePlayer()
     {
+        if (sceneLoading) return;
+
         GameSettings.SelectedGameMode = GameMode.SinglePlayer;
 
         if (settingsPopupPanel != null)
@@ -781,6 +795,8 @@ public class MenuManager : MonoBehaviour
 
     public void StartTwoPlayer()
     {
+        if (sceneLoading) return;
+
         GameSettings.SelectedGameMode = GameMode.TwoPlayer;
 
         if (settingsPopupPanel != null)
@@ -797,6 +813,8 @@ public class MenuManager : MonoBehaviour
 
     public void StartBotGame()
     {
+        if (sceneLoading) return;
+
         GameSettings.SelectedGameMode = GameMode.Bot;
 
         if (settingsPopupPanel != null)
@@ -813,6 +831,8 @@ public class MenuManager : MonoBehaviour
 
     public void BackToMainButtons()
     {
+        if (sceneLoading) return;
+
         if (difficultyPanel != null)
             difficultyPanel.SetActive(false);
 
@@ -827,49 +847,63 @@ public class MenuManager : MonoBehaviour
 
     public void StartEasyGame()
     {
-        GameSettings.Rows = 3;
-        GameSettings.Columns = 4;
-        GameSettings.DifficultyName = "Kolay - 3x4";
-        GameSettings.TimeLimit = 45f;
-        GameSettings.MoveLimit = 18;
-
-        SceneManager.LoadScene("Main");
+        StartGameScene(3, 4, "Kolay - 3x4", 45f, 18);
     }
 
     public void StartMediumGame()
     {
-        GameSettings.Rows = 4;
-        GameSettings.Columns = 4;
-        GameSettings.DifficultyName = "Orta - 4x4";
-        GameSettings.TimeLimit = 60f;
-        GameSettings.MoveLimit = 24;
-
-        SceneManager.LoadScene("Main");
+        StartGameScene(4, 5, "Orta - 4x5", 70f, 30);
     }
 
     public void StartHardGame()
     {
-        GameSettings.Rows = 4;
-        GameSettings.Columns = 6;
-        GameSettings.DifficultyName = "Zor - 4x6";
-        GameSettings.TimeLimit = 85f;
-        GameSettings.MoveLimit = 36;
-
-        SceneManager.LoadScene("Main");
+        StartGameScene(4, 6, "Zor - 4x6", 85f, 36);
     }
 
     public void StartVeryHardGame()
     {
-        GameSettings.Rows = 4;
-        GameSettings.Columns = 7;
-        GameSettings.DifficultyName = "Çok Zor - 4x7";
-        GameSettings.TimeLimit = 105f;
-        GameSettings.MoveLimit = 44;
-
-        SceneManager.LoadScene("Main");
+        StartGameScene(4, 7, "Çok Zor - 4x7", 105f, 44);
     }
+
+    // Accept only the first difficulty selection during a scene transition.
+    private void StartGameScene(int rows, int columns, string difficultyName,
+        float timeLimit, int moveLimit)
+    {
+        if (sceneLoading) return;
+
+        if (!Application.CanStreamedLevelBeLoaded("Main"))
+        {
+            Debug.LogError("Main sahnesi yüklenemiyor. Build Profiles sahne listesini kontrol et.");
+            return;
+        }
+
+        sceneLoading = true;
+
+        GameSettings.Rows = rows;
+        GameSettings.Columns = columns;
+        GameSettings.DifficultyName = difficultyName;
+        GameSettings.TimeLimit = timeLimit;
+        GameSettings.MoveLimit = moveLimit;
+
+        try
+        {
+            if (SceneManager.LoadSceneAsync("Main", LoadSceneMode.Single) == null)
+            {
+                sceneLoading = false;
+                Debug.LogError("Main sahnesi için yükleme başlatılamadı.");
+            }
+        }
+        catch (System.Exception exception)
+        {
+            sceneLoading = false;
+            Debug.LogException(exception);
+        }
+    }
+
     public void ExitGame()
     {
+        if (sceneLoading) return;
+
         Application.Quit();
         Debug.Log("Oyundan çıkıldı.");
     }
@@ -881,6 +915,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectTurkishLanguage()
     {
+        if (sceneLoading) return;
+
         if (LanguageManager.Instance != null)
         {
             LanguageManager.Instance.SetLanguage(Language.Turkish);
@@ -894,6 +930,8 @@ public class MenuManager : MonoBehaviour
 
     public void SelectEnglishLanguage()
     {
+        if (sceneLoading) return;
+
         if (LanguageManager.Instance != null)
         {
             LanguageManager.Instance.SetLanguage(Language.English);

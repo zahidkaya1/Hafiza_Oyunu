@@ -55,3 +55,6 @@ key.properties
 /artifacts/
 *BurstDebugInformation_DoNotShip/
 .utmp/
+
+# Unity profiling data
+/ProfileAnalyzer/

@@ -24,7 +24,7 @@ public class GameManager : MonoBehaviour
 
     [Header("Grid Settings")]
     public int rows = 4;
-    public int columns = 4;
+    public int columns = 5;
     public float mismatchDelay = 0.8f;
 
     [Header("Mismatch Feedback")]
@@ -82,6 +82,9 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Text pauseButtonLegacyText;
 
     private bool isPaused;
+    private bool sceneLoading;
+    private bool initializingBoard;
+    private PixelGameUI pixelUI;
 
     [Header("Audio")]
     [SerializeField] private AudioSource audioSource;
@@ -92,6 +95,8 @@ public class GameManager : MonoBehaviour
     [SerializeField] private AudioClip loseSound;
 
     private float elapsedTime;
+    private int lastDisplayedTimeTenths = -1;
+    private string cachedTimerText = "";
     private int moveCount;
     private int score;
 
@@ -153,10 +158,17 @@ public class GameManager : MonoBehaviour
     private float lastBoardHeight = -1f;
     private int lastRows = -1;
     private int lastColumns = -1;
+    private bool lastPhoneLayout;
+    private bool UsesPhoneLayout => pixelUI != null ? pixelUI.UsesPhoneLayout : Application.isMobilePlatform;
     private Coroutine deferredLayoutCoroutine;
 
-    private List<Card> allCards = new List<Card>();
-    private Dictionary<int, List<Card>> botMemory = new Dictionary<int, List<Card>>();
+    // Reuse buffers instead of allocating temporary lists during gameplay.
+    // Capacities cover the current largest board (28 cards / 14 pairs).
+    private readonly List<Card> allCards = new List<Card>(28);
+    private readonly Dictionary<int, List<Card>> botMemory = new Dictionary<int, List<Card>>(14);
+    private readonly List<int> botKeysToRemove = new List<int>(14);
+    private readonly List<Card> botAvailableCards = new List<Card>(28);
+    private readonly List<int> boardCardIds = new List<int>(28);
     private Coroutine botTurnCoroutine;
 
     private bool IsTwoPlayerMode()
@@ -182,9 +194,9 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void Start()
+    private IEnumerator Start()
     {
-        PixelGameUI.Install(false);
+        initializingBoard = true;
         if (LanguageManager.Instance != null)
         {
             LanguageManager.Instance.OnLanguageChanged += HandleLanguageChanged;
@@ -192,27 +204,29 @@ public class GameManager : MonoBehaviour
 
         rows = GameSettings.Rows;
         columns = GameSettings.Columns;
-
         timeLimit = GameSettings.TimeLimit;
         moveLimit = GameSettings.MoveLimit;
-
         previewDuration = GetPreviewDurationByDifficulty();
 
         SetupGameModeUI();
         SelectCardTheme();
-        ApplyGridLayout();
-
-        if (pausePanel != null)
-        {
-            pausePanel.SetActive(false);
-        }
-
+        if (pausePanel != null) pausePanel.SetActive(false);
+        if (gameOverPanel != null) gameOverPanel.SetActive(false);
         isPaused = false;
         Time.timeScale = 1f;
         UpdatePauseButtonText();
+        ResetValues();
 
-        CreateBoard();
-        UpdateAllUI();
+        // Render the prepared HUD before creating all card objects in the next frame.
+        // Initialize values first so the timer bar starts full, not at zero.
+        pixelUI = PixelGameUI.Install(false);
+        yield return null;
+        if (sceneLoading) yield break;
+
+        ApplyGridLayout();
+        initializingBoard = false;
+        CreateBoard(false);
+        UpdateHintUI();
     }
 
     private void OnDestroy()
@@ -245,7 +259,7 @@ public class GameManager : MonoBehaviour
     private bool IsMediumDifficulty()
     {
         string d = GameSettings.DifficultyName ?? "";
-        return d.Contains("Orta") || d.Contains("Medium") || (rows == 4 && columns == 4);
+        return d.Contains("Orta") || d.Contains("Medium") || (rows == 4 && columns == 5);
     }
 
     private bool IsVeryHardDifficulty()
@@ -377,8 +391,32 @@ public class GameManager : MonoBehaviour
         return false;
     }
 
+    // Only rebuild the visible timer text when its displayed value changes.
+    private void RefreshTimerText(float remainingTime, bool force = false)
+    {
+        if (timeText == null)
+            return;
+
+        int tenths = Mathf.RoundToInt(Mathf.Max(0f, remainingTime) * 10f);
+
+        if (force || tenths != lastDisplayedTimeTenths)
+        {
+            lastDisplayedTimeTenths = tenths;
+            cachedTimerText = T("game.time") + "\n" +
+                (tenths / 10f).ToString("F1") + " " +
+                T("game.second_short");
+        }
+
+        if (timeText.text != cachedTimerText)
+        {
+            timeText.text = cachedTimerText;
+        }
+    }
+
     private void Update()
     {
+        if (sceneLoading || initializingBoard) return;
+
         CheckResolutionOrLayoutChange();
 
         if (isPaused)
@@ -412,10 +450,7 @@ public class GameManager : MonoBehaviour
 
         float remainingTime = Mathf.Max(0, timeLimit - elapsedTime);
 
-        if (timeText != null)
-        {
-            timeText.text = T("game.time") + "\n" + remainingTime.ToString("F1") + " " + T("game.second_short");
-        }
+        RefreshTimerText(remainingTime);
 
         if (remainingTime <= 0)
         {
@@ -446,8 +481,6 @@ public class GameManager : MonoBehaviour
             scoreText.gameObject.SetActive(true);
             scoreText.raycastTarget = false;
         }
-
-        UpdateAllUI();
     }
 
     private void UpdateCompetitiveUI()
@@ -531,7 +564,7 @@ public class GameManager : MonoBehaviour
 
         if (IsMediumDifficulty())
         {
-            return T("difficulty.medium") + " - 4x4";
+            return T("difficulty.medium") + " - 4x5";
         }
 
         if (IsVeryHardDifficulty())
@@ -577,29 +610,35 @@ public class GameManager : MonoBehaviour
     {
         if (botMemory == null) return;
 
-        List<int> keysToRemove = new List<int>();
+        botKeysToRemove.Clear();
 
         foreach (var kvp in botMemory)
         {
             List<Card> cardList = kvp.Value;
             if (cardList == null)
             {
-                keysToRemove.Add(kvp.Key);
+                botKeysToRemove.Add(kvp.Key);
                 continue;
             }
 
-            cardList.RemoveAll(c => c == null || c.IsMatched);
+            for (int i = cardList.Count - 1; i >= 0; i--)
+            {
+                Card card = cardList[i];
+                if (card == null || card.IsMatched)
+                    cardList.RemoveAt(i);
+            }
 
             if (cardList.Count == 0)
             {
-                keysToRemove.Add(kvp.Key);
+                botKeysToRemove.Add(kvp.Key);
             }
         }
 
-        foreach (int key in keysToRemove)
+        foreach (int key in botKeysToRemove)
         {
             botMemory.Remove(key);
         }
+        botKeysToRemove.Clear();
     }
 
     private void RemoveFromBotMemory(Card card)
@@ -623,14 +662,15 @@ public class GameManager : MonoBehaviour
 
         CleanBotMemory();
 
-        if (!botMemory.ContainsKey(card.id))
+        if (!botMemory.TryGetValue(card.id, out List<Card> remembered))
         {
-            botMemory[card.id] = new List<Card>();
+            remembered = new List<Card>(2);
+            botMemory.Add(card.id, remembered);
         }
 
-        if (!botMemory[card.id].Contains(card))
+        if (!remembered.Contains(card))
         {
-            botMemory[card.id].Add(card);
+            remembered.Add(card);
         }
     }
 
@@ -728,22 +768,22 @@ public class GameManager : MonoBehaviour
 
         foreach (var entry in botMemory)
         {
-            List<Card> rememberedCards = entry.Value;
-            List<Card> availableKnownCards = new List<Card>();
-
-            foreach (Card card in rememberedCards)
+            Card firstKnown = null;
+            foreach (Card card in entry.Value)
             {
                 if (card != null && !card.IsMatched && !card.IsFlipped && availableCards.Contains(card))
                 {
-                    availableKnownCards.Add(card);
+                    if (firstKnown == null)
+                    {
+                        firstKnown = card;
+                    }
+                    else
+                    {
+                        cardA = firstKnown;
+                        cardB = card;
+                        return true;
+                    }
                 }
-            }
-
-            if (availableKnownCards.Count >= 2)
-            {
-                cardA = availableKnownCards[0];
-                cardB = availableKnownCards[1];
-                return true;
             }
         }
 
@@ -752,9 +792,8 @@ public class GameManager : MonoBehaviour
 
     private Card TryFindKnownMatchFor(Card firstCard, List<Card> availableCards)
     {
-        if (firstCard == null || botMemory == null || !botMemory.ContainsKey(firstCard.id)) return null;
-
-        List<Card> remembered = botMemory[firstCard.id];
+        if (firstCard == null || botMemory == null ||
+            !botMemory.TryGetValue(firstCard.id, out List<Card> remembered)) return null;
         foreach (Card card in remembered)
         {
             if (card != null && card != firstCard && !card.IsMatched && !card.IsFlipped && availableCards.Contains(card))
@@ -769,7 +808,7 @@ public class GameManager : MonoBehaviour
     private void CheckResolutionOrLayoutChange()
     {
         if (boardParent == null) return;
-        RectTransform boardRect = boardParent.GetComponent<RectTransform>();
+        RectTransform boardRect = boardParent as RectTransform;
         if (boardRect == null) return;
 
         float currentWidth = boardRect.rect.width;
@@ -778,7 +817,7 @@ public class GameManager : MonoBehaviour
         if (Mathf.Abs(currentWidth - lastBoardWidth) > 1f ||
             Mathf.Abs(currentHeight - lastBoardHeight) > 1f ||
             lastRows != rows ||
-            lastColumns != columns)
+            lastColumns != columns || lastPhoneLayout != UsesPhoneLayout)
         {
             ApplyGridLayout();
         }
@@ -803,7 +842,7 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        RectTransform boardRect = boardParent.GetComponent<RectTransform>();
+        RectTransform boardRect = boardParent as RectTransform;
 
         if (boardRect == null)
         {
@@ -816,7 +855,13 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        Canvas.ForceUpdateCanvases();
+        // Kart alanının boyutlarını yerel olarak güncelle.
+        boardRect.ForceUpdateRectTransforms();
+
+        if (boardRect.rect.width <= 0f || boardRect.rect.height <= 0f)
+        {
+            Canvas.ForceUpdateCanvases();
+        }
 
         float width = boardRect.rect.width;
         float height = boardRect.rect.height;
@@ -834,16 +879,23 @@ public class GameManager : MonoBehaviour
         lastBoardHeight = height;
         lastRows = rows;
         lastColumns = columns;
+        bool phone = UsesPhoneLayout;
+        lastPhoneLayout = phone;
 
         boardGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         boardGrid.constraintCount = columns;
         boardGrid.childAlignment = TextAnchor.MiddleCenter;
 
-        float spacingVal = (rows * columns <= 16) ? 18f : 14f;
-        boardGrid.spacing = new Vector2(spacingVal, spacingVal);
-
         float padX = boardGrid.padding.left + boardGrid.padding.right;
         float padY = boardGrid.padding.top + boardGrid.padding.bottom;
+        float spacingVal = (rows * columns <= 16) ? 18f : 14f;
+        if (phone)
+        {
+            // Scale spacing to the actual limiting axis of this board.
+            float slot = Mathf.Min((width - padX) / columns, (height - padY) / rows);
+            spacingVal = Mathf.Clamp(slot * .075f, 4f, 14f);
+        }
+        boardGrid.spacing = new Vector2(spacingVal, spacingVal);
 
         float availableWidth = width - padX - ((columns - 1) * boardGrid.spacing.x);
         float availableHeight = height - padY - ((rows - 1) * boardGrid.spacing.y);
@@ -858,7 +910,8 @@ public class GameManager : MonoBehaviour
 
         float calculatedSize = Mathf.Min(cellWidth, cellHeight);
         float maxCellSize = (rows * columns <= 12) ? 170f : 150f;
-        float finalSize = Mathf.Min(calculatedSize, maxCellSize);
+        // Mobile can use the available area instead of the desktop size cap.
+        float finalSize = phone ? Mathf.Floor(calculatedSize) : Mathf.Min(calculatedSize, maxCellSize);
 
         if (finalSize > 0f)
         {
@@ -903,6 +956,8 @@ public class GameManager : MonoBehaviour
 
     public void OnCardClicked(Card card)
     {
+        if (sceneLoading || initializingBoard) return;
+
         if (isPaused) return;
         if (inputLocked) return;
         if (hintActive) return;
@@ -1073,7 +1128,8 @@ public class GameManager : MonoBehaviour
 
         CleanBotMemory();
 
-        List<Card> availableCards = new List<Card>();
+        List<Card> availableCards = botAvailableCards;
+        availableCards.Clear();
 
         foreach (Card card in allCards)
         {
@@ -1085,6 +1141,7 @@ public class GameManager : MonoBehaviour
 
         if (availableCards.Count < 2)
         {
+            availableCards.Clear();
             if (IsCompetitiveMode() && currentPlayer == 1)
             {
                 inputLocked = false;
@@ -1119,6 +1176,9 @@ public class GameManager : MonoBehaviour
                 botSecond = availableCards[secondIndex];
             }
         }
+
+        // No references in the reusable buffer are needed across coroutine yields.
+        availableCards.Clear();
 
         if (botFirst == null || botSecond == null || botFirst == botSecond)
         {
@@ -1597,7 +1657,7 @@ public class GameManager : MonoBehaviour
         }
     }
 
-    private void CreateBoard()
+    private void CreateBoard(bool resetState = true)
     {
         if (cardPrefab == null)
         {
@@ -1628,7 +1688,8 @@ public class GameManager : MonoBehaviour
             return;
         }
 
-        List<int> ids = new List<int>();
+        List<int> ids = boardCardIds;
+        ids.Clear();
 
         for (int i = 0; i < totalPairs; i++)
         {
@@ -1645,8 +1706,9 @@ public class GameManager : MonoBehaviour
             c.Setup(id, activeSprites[id]);
             allCards.Add(c);
         }
+        ids.Clear();
 
-        ResetValues();
+        if (resetState) ResetValues();
 
         if (showCardsAtStart &&
             GameSettings.ShowCardsAtStart &&
@@ -1658,7 +1720,11 @@ public class GameManager : MonoBehaviour
         ThemeApplier themeApplier = FindFirstObjectByType<ThemeApplier>();
         if (themeApplier != null)
         {
-            themeApplier.ApplyTheme();
+            themeApplier.ApplyBoardCards(allCards, pixelUI != null);
+        }
+        else if (pixelUI != null)
+        {
+            foreach (Card card in allCards) PixelUiSkin.Card(card);
         }
     }
 
@@ -1734,6 +1800,8 @@ public class GameManager : MonoBehaviour
         player2Score = 0;
         currentPlayer = 1;
         StopBotTurnCoroutine();
+        botAvailableCards.Clear();
+        botKeysToRemove.Clear();
         if (botMemory != null)
         {
             botMemory.Clear();
@@ -1753,10 +1821,7 @@ public class GameManager : MonoBehaviour
 
         float remainingTime = Mathf.Max(0, timeLimit - elapsedTime);
 
-        if (timeText != null)
-        {
-            timeText.text = T("game.time") + "\n" + remainingTime.ToString("F1") + " " + T("game.second_short");
-        }
+        RefreshTimerText(remainingTime, true);
 
         if (moveText != null)
         {
@@ -1785,7 +1850,7 @@ public class GameManager : MonoBehaviour
             if (button != null)
             {
                 button.interactable = shouldShowHintUI && hintCount > 0 &&
-                    !hintActive && hintCooldownRemaining <= 0f;
+                    !initializingBoard && !hintActive && hintCooldownRemaining <= 0f;
             }
         }
 
@@ -1809,6 +1874,8 @@ public class GameManager : MonoBehaviour
 
     public void UseHint()
     {
+        if (sceneLoading || initializingBoard) return;
+
         if (isPaused)
         {
             return;
@@ -2033,6 +2100,8 @@ public class GameManager : MonoBehaviour
     }
     public void TogglePause()
     {
+        if (sceneLoading || initializingBoard) return;
+
         if (gameEnded)
         {
             return;
@@ -2094,13 +2163,44 @@ public class GameManager : MonoBehaviour
 
     public void GoToMainMenu()
     {
+        if (sceneLoading) return;
+
+        if (!Application.CanStreamedLevelBeLoaded("MainMenu"))
+        {
+            Debug.LogError("MainMenu sahnesi yüklenemiyor. Build Profiles sahne listesini kontrol et.");
+            return;
+        }
+
+        sceneLoading = true;
+        try
+        {
+            if (SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single) == null)
+            {
+                sceneLoading = false;
+                Debug.LogError("MainMenu sahnesi için yükleme başlatılamadı.");
+                return;
+            }
+        }
+        catch (System.Exception exception)
+        {
+            sceneLoading = false;
+            Debug.LogException(exception);
+            return;
+        }
+
+        // Freeze the outgoing game before restoring time for the incoming scene.
+        StopAllCoroutines();
+        botTurnCoroutine = null;
+        deferredLayoutCoroutine = null;
+        ResetMismatchShake();
         Time.timeScale = 1f;
-        SceneManager.LoadScene("MainMenu");
     }
 
 
     public void RestartGame()
     {
+        if (sceneLoading || initializingBoard) return;
+
         StopAllCoroutines();
         ResetMismatchShake();
 
@@ -2132,6 +2232,5 @@ public class GameManager : MonoBehaviour
         SetupGameModeUI();
         ApplyGridLayout();
         CreateBoard();
-        UpdateAllUI();
     }
 }

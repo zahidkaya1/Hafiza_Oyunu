@@ -4,15 +4,15 @@
   <p><strong>Discover the cards. Match the pairs. Challenge your memory.</strong></p>
   <p>A pixel art memory game for Windows and Android, built with Unity and C#.</p>
   <p>
-    <img src="https://img.shields.io/badge/Version-v1.1.0-7950B4?style=for-the-badge" alt="Version 1.1.0" />
+    <img src="https://img.shields.io/badge/Version-v1.1.1-7950B4?style=for-the-badge" alt="Version 1.1.1" />
     <img src="https://img.shields.io/badge/Unity-6-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6" />
     <img src="https://img.shields.io/badge/C%23-.NET-7950B4?style=for-the-badge" alt="C#" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-EFBB32?style=for-the-badge" alt="Windows and Android" />
   </p>
   <p><a href="README.md">Türkçe</a> · <strong>English</strong></p>
   <p>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Download for Windows" /></a>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Download for Android" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Download for Windows" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Download for Android" /></a>
   </p>
   <p><a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases">All releases</a> · <a href="CHANGELOG.md">Changelog (Turkish)</a></p>
   <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Memory Game main menu in dark mode" />
@@ -22,13 +22,15 @@
 
 Memory Game is a 2D card-matching game in which players remember the positions of face-down cards to find matching pairs. Race against time and move limits, compete with a friend on the same device, or challenge a bot.
 
-**v1.1.0** introduces a complete pixel art UI redesign, the first Android release and gameplay balance improvements.
+**v1.1.1** focuses on performance and optimization, introducing FPS controls, mobile UI improvements, a rebalanced medium difficulty level and a simplified settings screen.
 
 | Game modes | Difficulty levels | Card themes | Achievements | Languages |
 | :---: | :---: | :---: | :---: | :---: |
 | 3 | 4 | 4 | 21 | TR / EN |
 
 ## Screenshots
+
+> Some screenshots were captured in an earlier version. The medium difficulty level and settings screen may differ in the current release.
 
 ### Windows
 
@@ -75,7 +77,7 @@ Landscape UI adapted for mobile devices, with touch controls and safe area suppo
 | Difficulty | Grid | Cards | Time | Moves | Hints |
 | --- | :---: | ---: | ---: | ---: | ---: |
 | Easy | 3 × 4 | 12 | 45 sec | 18 | 3 |
-| Medium | 4 × 4 | 16 | 60 sec | 24 | 2 |
+| Medium | 4 × 5 | 20 | 70 sec | 30 | 2 |
 | Hard | 4 × 6 | 24 | 85 sec | 36 | 1 |
 | Very Hard | 4 × 7 | 28 | 105 sec | 44 | 1 |
 
@@ -90,12 +92,15 @@ Time, move and hint limits apply to Single Player mode. The timer starts when th
 - **Audio:** Independent music and sound effect volume controls.
 - **Platform support:** Mouse, fullscreen and windowed modes on Windows; touch input, landscape orientation and long-press tooltips on Android.
 
+- **Performance:** Configurable FPS limit, optional FPS counter, adjustable FPS counter position and performance-focused optimizations.
+- **Settings:** A fixed settings button in the top-right corner of the main menu and a centered settings dialog.
+
 ## Download and installation
 
 | Platform | Package | Approximate size |
 | --- | --- | ---: |
-| Windows x64 | [Download ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Windows-x64.zip) | 37.6 MB |
-| Android ARM64 | [Download APK](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Android.apk) | 33.5 MB |
+| Windows x64 | [Download ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Windows-x64.zip) | 37.32 MB |
+| Android ARM64 | [Download APK](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Android.apk) | 33.2 MB |
 
 **Windows:** Extract the entire ZIP archive into a folder and run `Hafıza Oyunu.exe`. Do not run it directly from the archive; keep the accompanying build files in the same folder. The build targets 64-bit Windows 10/11.
 
@@ -128,10 +133,18 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 
 - [x] **v1.0.0** — Initial Windows release.
 - [x] **v1.1.0** — Pixel art UI, Android support and gameplay improvements.
-- [ ] **v1.1.1 (planned)** — Startup and scene-loading times, stutters and performance optimization.
-- [ ] **Future releases** — Improvements to cumulative and interdependent achievement conditions.
+- [x] **v1.1.1** — Performance, FPS controls, mobile UI and gameplay balance.
+- [ ] **v1.1.2** — User experience improvements.
+- [ ] **Future releases** — New gameplay mechanics, customization, statistics and online multiplayer.
 
-Optimization of occasional startup and scene transition delays is planned for the next update. See [CHANGELOG.md](CHANGELOG.md) for more information.
+### Project documentation
+
+The following project documents are maintained in Turkish:
+
+- [Changelog](CHANGELOG.md)
+- [Development roadmap](ROADMAP.md)
+- [Current project status](PROJECT_STATUS.md)
+- [Development backlog](BACKLOG.md)
 
 ## Developer
 

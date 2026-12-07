@@ -8,8 +8,8 @@ public class PixelMenuHeader : MonoBehaviour
     private Image title;
     private readonly List<Image> cardFrames = new List<Image>();
     private Language language;
-    private Sprite titleSprite;
-    private Texture2D titleTexture;
+    private static readonly Dictionary<Language, Sprite> TitleSprites = new Dictionary<Language, Sprite>(2);
+    private static readonly Sprite[] MenuArt = new Sprite[3];
     private static readonly Dictionary<char,string> Glyphs = new Dictionary<char,string>
     {
         {'H',"10001/10001/10001/11111/10001/10001/10001"},
@@ -40,7 +40,8 @@ public class PixelMenuHeader : MonoBehaviour
             header.cardFrames.Add(card);
 
             var image=MakeImage(card.transform,"Header"+names[i]);
-            image.sprite=Resources.Load<Sprite>("MenuArt/"+names[i]);
+            if(!MenuArt[i]) MenuArt[i]=Resources.Load<Sprite>("MenuArt/"+names[i]);
+            image.sprite=MenuArt[i];
             SetRect(image.rectTransform,0,0,66,66);
         }
         header.RefreshTitle();
@@ -75,10 +76,15 @@ public class PixelMenuHeader : MonoBehaviour
     {
         language=GameSettings.SelectedLanguage;
         string text=language==Language.English ? "MEMORY GAME" : "HAFIZA OYUNU";
-        if(titleSprite) Destroy(titleSprite);
-        if(titleTexture) Destroy(titleTexture);
+        // Reuse the same bitmap on scene return and language changes.
+        Language cacheKey=language==Language.English ? Language.English : Language.Turkish;
+        if(TitleSprites.TryGetValue(cacheKey,out var cached) && cached)
+        {
+            title.sprite=cached;
+            return;
+        }
         int width=text.Length*6+4, height=13;
-        titleTexture=new Texture2D(width,height,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp};
+        var titleTexture=new Texture2D(width,height,TextureFormat.RGBA32,false){filterMode=FilterMode.Point,wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.DontSave};
         var pixels=new Color[width*height];
         var filled=new List<Vector2Int>();
         for(int i=0;i<text.Length;i++)
@@ -93,12 +99,9 @@ public class PixelMenuHeader : MonoBehaviour
                 pixels[(p.y+y)*width+p.x+x]=PixelUiSkin.Ink;
         foreach(var p in filled) pixels[p.y*width+p.x]=p.y>7?Color.white:new Color32(222,207,255,255);
         titleTexture.SetPixels(pixels);titleTexture.Apply();
-        titleSprite=Sprite.Create(titleTexture,new Rect(0,0,width,height),Vector2.one*.5f,1);
+        var titleSprite=Sprite.Create(titleTexture,new Rect(0,0,width,height),Vector2.one*.5f,1);
+        titleSprite.name="Pixel Menu Title "+cacheKey;
+        TitleSprites[cacheKey]=titleSprite;
         title.sprite=titleSprite;
-    }
-    private void OnDestroy()
-    {
-        if(titleSprite) Destroy(titleSprite);
-        if(titleTexture) Destroy(titleTexture);
     }
 }

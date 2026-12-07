@@ -32,10 +32,10 @@ public static class GameSettings
     public static GameMode SelectedGameMode = GameMode.SinglePlayer;
 
     public static int Rows = 4;
-    public static int Columns = 4;
-    public static string DifficultyName = "Orta - 4x4";
+    public static int Columns = 5;
+    public static string DifficultyName = "Orta - 4x5";
 
-    public static float TimeLimit = 80f;
+    public static float TimeLimit = 70f;
     public static int MoveLimit = 30;
 
     public static Language SelectedLanguage = Language.Turkish;
@@ -49,7 +49,6 @@ public static class GameSettings
 
     // Tek kişilik modda oyun başında kartlar kısa süre gösterilsin mi?
     public static bool ShowCardsAtStart = true;
-    public static bool UseTopRightSettingsButton = true;
 
     public static void LoadSettings()
     {
@@ -65,7 +64,12 @@ public static class GameSettings
         ApplyDisplayMode(IsFullscreen);
 
         wasCorrupted |= LoadBoolSetting("ShowCardsAtStart", true, out ShowCardsAtStart);
-        wasCorrupted |= LoadBoolSetting("UseTopRightSettingsButton", true, out UseTopRightSettingsButton);
+
+        if (PlayerPrefs.HasKey("UseTopRightSettingsButton"))
+        {
+            PlayerPrefs.DeleteKey("UseTopRightSettingsButton");
+            wasCorrupted = true;
+        }
 
         wasCorrupted |= LoadEnumSetting("Language", Language.Turkish, out SelectedLanguage);
 
@@ -211,12 +215,6 @@ public static class GameSettings
         PlayerPrefs.Save();
     }
 
-    public static void SetUseTopRightSettingsButton(bool enabled)
-    {
-        UseTopRightSettingsButton = enabled;
-        PlayerPrefs.SetInt("UseTopRightSettingsButton", enabled ? 1 : 0);
-        PlayerPrefs.Save();
-    }
     public static void SetLanguage(Language language)
     {
         SelectedLanguage = language;

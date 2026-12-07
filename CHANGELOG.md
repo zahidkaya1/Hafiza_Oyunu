@@ -2,6 +2,69 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
+## [1.1.1] - 2026-12-08
+
+Bu sürüm performans, optimizasyon, platform uyumluluğu ve
+oynanış deneyimi iyileştirmelerine odaklanmaktadır.
+
+### Eklendi
+
+- FPS sınırı ayarlama sistemi.
+- İsteğe bağlı FPS göstergesi.
+- FPS göstergesinin ekran konumunu değiştirme desteği.
+- FPSCounter ve PerformanceManager bileşenleri.
+
+### Değiştirildi ve İyileştirildi
+
+- Açılış, sahne geçişleri ve oyun içi performans analizleri gerçekleştirildi.
+- Performans odaklı oyun ve arayüz kodu düzenlemeleri yapıldı.
+- Şekil teması sprite import ayarları güncellendi.
+- Windows ve Android ekran yerleşimleri iyileştirildi.
+- Mobil arayüz ve Safe Area uyumluluğu geliştirildi.
+- Ayarlar butonu ana menünün sağ üst köşesine sabitlendi.
+- Ayarlar butonunun konumunu değiştirme seçeneği kaldırıldı.
+- Ayarlar penceresinin yerleşimi sadeleştirildi.
+- Eski ayarlar konumu kodları ve ilgili dil kayıtları kaldırıldı.
+- Orta zorluk seviyesi yeniden dengelendi.
+
+  | Özellik | Önceki değer | Yeni değer |
+  | --- | --- | --- |
+  | Kart düzeni | 4 × 4 | 4 × 5 |
+  | Kart sayısı | 16 | 20 |
+  | Kart çifti | 8 | 10 |
+  | Süre | 60 saniye | 70 saniye |
+  | Hamle | 24 | 30 |
+  | İpucu | 2 | 2 |
+
+- Diğer zorluk seviyelerinin mevcut dengesi korundu.
+- Orta zorluk için yeni skor anahtarı kullanıldı.
+- Önceki 4 × 4 skor kaydı yeni 4 × 5 skoruyla birleştirilmedi.
+
+### Test ve Dağıtım
+
+- Planlanan 11 geliştirme maddesi tamamlandı.
+- Üç oyun modu ve dört zorluk seviyesi kontrol edildi.
+- Windows ve Android genel testleri gerçekleştirildi.
+- Masaüstü ve mobil ayarlar ekranları kontrol edildi.
+- FPS ayarları, skorlar, başarımlar ve dil sistemi test edildi.
+- Windows x64 ZIP ve Android APK paketleri oluşturuldu.
+- Uygulama sürümü 1.1.1 olarak güncellendi.
+- Android Bundle Version Code değeri 2 olarak güncellendi.
+
+### Dağıtım Paketleri
+
+| Platform | Dosya | Boyut |
+| --- | --- | ---: |
+| Windows x64 | HafizaOyunu-v1.1.1-Windows-x64.zip | 37,32 MB |
+| Android ARM64 | HafizaOyunu-v1.1.1-Android.apk | 33,2 MB |
+
+### Sonraki Sürüm
+
+- Kullanıcı deneyimi iyileştirmeleri.
+- Oyun içi yönlendirme ve açıklamalar.
+- Birikimli ve çok koşullu başarımların geliştirilmesi.
+- Ayrıntılı plan için ROADMAP.md ve BACKLOG.md dosyalarına bakınız.
+
 ## [1.1.0]
 
 Bu sürüm, oyunun görsel tasarımını yeniler, Android desteğini ekler ve oyun deneyimini iyileştirir.

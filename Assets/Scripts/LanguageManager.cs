@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -154,8 +154,18 @@ public class LanguageManager : MonoBehaviour
         Add("settings.sfx_volume", "Efekt Sesi", "SFX Volume");
         Add("settings.fullscreen", "Tam Ekran", "Fullscreen");
         Add("settings.show_cards", "Başta Göster", "Show At Start");
-        Add("settings.top_right_settings", "Ayarlar Butonu Sağ Üstte", "Settings Button Top Right");
         Add("settings.close", "Kapat", "Close");
+        Add("settings.fps_limit", "FPS Sınırı", "FPS Limit");
+        Add("settings.fps_unlimited", "Sınırsız", "Unlimited");
+        Add("settings.show_fps", "FPS Göster", "Show FPS");
+        Add("settings.fps_corner", "FPS Konumu", "FPS Position");
+        Add("settings.fps_top_left", "Sol Üst", "Top Left");
+        Add("settings.fps_top_right", "Sağ Üst", "Top Right");
+        Add("settings.fps_bottom_left", "Sol Alt", "Bottom Left");
+        Add("settings.fps_bottom_right", "Sağ Alt", "Bottom Right");
+        Add("tooltip.show_fps", "Gerçek kare hızını menüde ve oyun sırasında gösterir.", "Displays the measured frame rate in menus and during gameplay.");
+        Add("tooltip.fps_corner", "FPS göstergesinin ekran köşesini seçer.", "Selects the screen corner for the FPS counter.");
+        Add("tooltip.fps_limit", "Kare hızı hedefini belirler. Düşük değerler güç tüketimini azaltabilir.", "Sets the frame rate target. Lower values may reduce power consumption.");
 
         // Scores
         Add("scores.title", "En İyi Skorlar", "Best Scores");
@@ -297,7 +307,6 @@ public class LanguageManager : MonoBehaviour
         Add("tooltip.visual_dark", "Oyunun görünümünü karanlık temaya geçirir.", "Switches the game to dark theme.");
         Add("tooltip.fullscreen", "Oyunu tam ekran modunda açar veya kapatır.", "Turns fullscreen mode on or off.");
         Add("tooltip.show_cards_start", "Oyun başında kartları kısa süreliğine açık gösterir.", "Briefly shows the cards at the start of the game.");
-        Add("tooltip.settings_top_right", "Açıkken ayarlar butonu sağ üstte görünür, kapalıyken menü içinde yer alır.", "When enabled, the settings button appears at the top right. When disabled, it appears in the menu.");
         Add("tooltip.bgm_volume", "Arka plan müziğinin ses seviyesini ayarlar.", "Adjusts the background music volume.");
         Add("tooltip.sfx_volume", "Buton ve oyun efektlerinin ses seviyesini ayarlar.", "Adjusts button and game effect volume.");
 

@@ -7,19 +7,47 @@ using UnityEngine.UI;
 public class PixelGameUI : MonoBehaviour
 {
     public enum LayoutProfile { Automatic, Desktop, Phone }
-    [Tooltip("Automatic uses the device platform. Overrides allow testing both layouts in the Editor.")]
+    [Tooltip("Automatic uses the device platform. In Editor Play Mode, the selected profile is shared across scenes.")]
     [SerializeField] private LayoutProfile layoutProfile = LayoutProfile.Automatic;
+#if UNITY_EDITOR
+    // The Canvas is scene-local; only the preview preference survives scene loads.
+    private static LayoutProfile editorSessionProfile = LayoutProfile.Automatic;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEditorSessionProfile()
+    {
+        // Also reset when Enter Play Mode has domain reload disabled.
+        editorSessionProfile = LayoutProfile.Automatic;
+    }
+#endif
     private LayoutProfile lastProfile;
     private bool PhoneLayout => layoutProfile == LayoutProfile.Phone ||
         (layoutProfile == LayoutProfile.Automatic && Application.isMobilePlatform);
+    public bool UsesPhoneLayout => PhoneLayout;
     private RectTransform safeRoot;
+    private Image mobileControlPanel;
     private readonly Dictionary<string,RectTransform> elements = new Dictionary<string,RectTransform>();
     private bool menu;
     private Vector2 lastSize;
     private Rect lastSafe;
-    private bool lastSettingsPosition;
     private VisualTheme lastTheme;
     private TooltipManager pixelTooltips;
+    private TMP_Dropdown fpsDropdown;
+    private TMP_Text fpsLabel, fpsCaption, fpsItemLabel, fpsArrow;
+    private Image fpsDropdownImage, fpsTemplateImage, fpsItemImage, fpsCheck;
+    private int[] fpsOptions;
+    private bool fpsSettingsWasOpen;
+    private Language fpsLanguage;
+    private Toggle showFpsToggle;
+    private TMP_Text showFpsLabel, fpsCornerLabel;
+    private TMP_Dropdown fpsCornerDropdown;
+    private TMP_Text fpsCornerArrow;
+    private Language fpsCounterLanguage;
+    private bool fpsCounterLanguageSet;
+    private static readonly string[] FpsCornerKeys = {
+        "settings.fps_top_left", "settings.fps_top_right",
+        "settings.fps_bottom_left", "settings.fps_bottom_right"
+    };
 
     // Gameplay HUD reads the existing GameManager state without changing rules.
     private GameManager hudGameManager;
@@ -50,6 +78,8 @@ public class PixelGameUI : MonoBehaviour
     private bool underlyingInteractable, underlyingRaycasts;
     private GameObject gameModalPreviousSelection;
     private bool gameModalReady, gameModalHasAchievements;
+    private bool gameModalCreationAttempted;
+    private GameMode lastDifficultyMode;
     private int gameModalKind; // 0=closed, 1=pause, 2=solo win, 3=solo loss, 4=match
     private Language gameModalLanguage;
 
@@ -58,9 +88,9 @@ public class PixelGameUI : MonoBehaviour
     private static readonly string[] DifficultyButtons =
         { "EasyButton", "MediumButton", "HardButton", "VeryHardButton" };
     private static readonly int[] DifficultyRows = { 3, 4, 4, 4 };
-    private static readonly int[] DifficultyColumns = { 4, 4, 6, 7 };
-    private static readonly int[] DifficultyTimes = { 45, 60, 85, 105 };
-    private static readonly int[] DifficultyMoves = { 18, 24, 36, 44 };
+    private static readonly int[] DifficultyColumns = { 4, 5, 6, 7 };
+    private static readonly int[] DifficultyTimes = { 45, 70, 85, 105 };
+    private static readonly int[] DifficultyMoves = { 18, 30, 36, 44 };
     private static readonly string[] DifficultyNamesTr = { "Kolay", "Orta", "Zor", "Çok Zor" };
     private static readonly string[] DifficultyNamesEn = { "Easy", "Medium", "Hard", "Very Hard" };
     private static readonly Color[] DifficultyColors =
@@ -124,12 +154,25 @@ public class PixelGameUI : MonoBehaviour
 
     public static PixelGameUI Install(bool isMenu)
     {
-        Canvas canvas=FindFirstObjectByType<Canvas>();
+        // The persistent FPS overlay is not a scene UI. Never install on it.
+        Canvas canvas=null;
+        var activeScene=UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        foreach(var candidate in FindObjectsByType<Canvas>(FindObjectsSortMode.None))
+        {
+            if(candidate.GetComponentInParent<FPSCounter>() || !candidate.isRootCanvas) continue;
+            if(!canvas) canvas=candidate;
+            if(candidate.gameObject.scene==activeScene) {canvas=candidate;break;}
+        }
         if (!canvas) return null;
         var existing=canvas.GetComponent<PixelGameUI>();
         if(existing) return existing;
         var ui=canvas.gameObject.AddComponent<PixelGameUI>();
         ui.menu=isMenu;
+#if UNITY_EDITOR
+        // Restore before creating any controls or calculating the first layout.
+        ui.layoutProfile=editorSessionProfile;
+        PerformanceManager.SetEditorPhonePreview(ui.PhoneLayout);
+#endif
         ui.Build(canvas);
         return ui;
     }
@@ -161,9 +204,10 @@ public class PixelGameUI : MonoBehaviour
         {
             CreateSettingsBackdrop();
             CreateSettingsTitleDivider();
+            CreateFpsSelector();
+            CreateFpsCounterSettings();
             CreateDifficultyCards();
-            CreateScoreTable();
-            CreateAchievementTable();
+            // Score and achievement panels are built on their first opening.
             CreateGear();
             var header=new GameObject("MenuHeader",typeof(RectTransform)).GetComponent<RectTransform>();
             header.SetParent(safeRoot,false);
@@ -175,7 +219,7 @@ public class PixelGameUI : MonoBehaviour
         else
         {
             CreateGameHud();
-            CreateGameModal(canvas);
+            // Build the pause/result overlay only when it is first needed.
         }
         ApplyLayout();
         ApplySkin();
@@ -205,6 +249,66 @@ public class PixelGameUI : MonoBehaviour
         ui.ApplyLayout(); return true;
     }
 
+    // Visibility changes normally do not require a global Canvas layout pass.
+    public static bool RefreshMenuVisibility()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(!ui || !ui.menu || !ui.safeRoot) return false;
+        if(ui.lastSize!=new Vector2(Screen.width,Screen.height) || ui.lastSafe!=Screen.safeArea ||
+           ui.lastProfile!=ui.layoutProfile)
+            ui.ApplyLayout();
+        else
+        {
+            if(ui.lastDifficultyMode!=GameSettings.SelectedGameMode) ui.RefreshDifficultyCards();
+            ui.SyncSettingsModal();
+        }
+        return true;
+    }
+
+    public static void PrepareScorePanel()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(ui && ui.menu) ui.EnsureScoreTable();
+    }
+
+    public static void PrepareAchievementPanel()
+    {
+        var ui=FindFirstObjectByType<PixelGameUI>();
+        if(ui && ui.menu) ui.EnsureAchievementTable();
+    }
+
+    private bool EnsureScoreTable()
+    {
+        if(scoreTableReady) return true;
+        CreateScoreTable();
+        if(!scoreTableReady) return false;
+        LayoutScoreTable();
+        ApplyMenuProfile();
+        ApplyScoreSkin(GameSettings.SelectedVisualTheme==VisualTheme.Dark);
+        ApplyPanelTypography(Get("ScoresPanel"));
+        return true;
+    }
+
+    private bool EnsureAchievementTable()
+    {
+        if(achievementsReady) return true;
+        CreateAchievementTable();
+        if(!achievementsReady) return false;
+        LayoutAchievementTable(false);
+        ApplyMenuProfile();
+        ApplyAchievementSkin(GameSettings.SelectedVisualTheme==VisualTheme.Dark, false);
+        ApplyPanelTypography(Get("AchievementsPanel"));
+        RegisterAchievementTooltips();
+        return true;
+    }
+
+    private void ApplyPanelTypography(RectTransform panel)
+    {
+        if(!panel) return;
+        foreach(var label in panel.GetComponentsInChildren<TMP_Text>(true)) ApplySceneFont(label,null,null);
+        foreach(var label in panel.GetComponentsInChildren<Text>(true)) ApplySceneFont(label,null,null);
+    }
+
     public static void RefreshSkin()
     {
         var ui=FindFirstObjectByType<PixelGameUI>();
@@ -226,6 +330,17 @@ public class PixelGameUI : MonoBehaviour
         var mainPanel=Get("MainButtonsPanel");
         var header=Get("MenuHeader");
         bool open=popup && popup.gameObject.activeSelf;
+        if(open && !fpsSettingsWasOpen)
+        {
+            RefreshFpsOptions();
+            RefreshFpsCounterSettings();
+        }
+        if(!open && fpsSettingsWasOpen)
+        {
+            if(fpsDropdown) fpsDropdown.Hide();
+            if(fpsCornerDropdown) fpsCornerDropdown.Hide();
+        }
+        fpsSettingsWasOpen=open;
 
         // Keep the decorative header visible behind the modal, even when
         // MenuManager temporarily hides the main button panel.
@@ -255,7 +370,7 @@ public class PixelGameUI : MonoBehaviour
     private void LateUpdate()
     {
         if(lastSize!=new Vector2(Screen.width,Screen.height) || lastSafe!=Screen.safeArea ||
-            lastSettingsPosition!=GameSettings.UseTopRightSettingsButton || lastProfile!=layoutProfile) ApplyLayout();
+            lastProfile!=layoutProfile) ApplyLayout();
         if(lastTheme!=GameSettings.SelectedVisualTheme) ApplySkin();
         if(menu)
         {
@@ -267,7 +382,7 @@ public class PixelGameUI : MonoBehaviour
             bool achievementOpen=achievementPanel && achievementPanel.gameObject.activeInHierarchy;
             if(achievementResetBackdrop && achievementResetBackdrop.gameObject.activeSelf && !achievementOpen)
                 CloseAchievementResetModal();
-            if(achievementOpen && !achievementWasOpen) RefreshAchievementCards(true);
+            if(achievementOpen && !achievementWasOpen && EnsureAchievementTable()) RefreshAchievementCards(true);
             achievementWasOpen=achievementOpen;
         }
         else
@@ -279,14 +394,41 @@ public class PixelGameUI : MonoBehaviour
 
     private void ApplyLayout()
     {
+#if UNITY_EDITOR
+        // Inspector changes are detected by LateUpdate; persist the selection
+        // before applying the layout so the next scene inherits it.
+        editorSessionProfile=layoutProfile;
+#endif
         if(!safeRoot || Screen.width<=0 || Screen.height<=0) return;
-        lastSize=new Vector2(Screen.width,Screen.height); lastSafe=Screen.safeArea;
-        lastSettingsPosition=GameSettings.UseTopRightSettingsButton;
+
+        lastSize=new Vector2(Screen.width,Screen.height);
+        lastSafe=Screen.safeArea;
         lastProfile=layoutProfile;
-        safeRoot.anchorMin=PhoneLayout ? new Vector2(lastSafe.xMin/Screen.width,lastSafe.yMin/Screen.height) : Vector2.zero;
-        safeRoot.anchorMax=PhoneLayout ? new Vector2(lastSafe.xMax/Screen.width,lastSafe.yMax/Screen.height) : Vector2.one;
-        safeRoot.offsetMin=new Vector2(20,16); safeRoot.offsetMax=new Vector2(-20,-16);
+
+        safeRoot.anchorMin=PhoneLayout
+            ? new Vector2(lastSafe.xMin/Screen.width,lastSafe.yMin/Screen.height)
+            : Vector2.zero;
+
+        safeRoot.anchorMax=PhoneLayout
+            ? new Vector2(lastSafe.xMax/Screen.width,lastSafe.yMax/Screen.height)
+            : Vector2.one;
+
+        safeRoot.offsetMin=new Vector2(20,16);
+        safeRoot.offsetMax=new Vector2(-20,-16);
+
         Canvas.ForceUpdateCanvases();
+
+        // The persistent overlay follows the current preview/device layout,
+        // including changes of scene and Inspector profile.
+        FPSCounter.SetLayoutContext(PhoneLayout,menu);
+
+        // A profile change from either scene must update the preview FPS target.
+        // Only the menu owns the dropdown, and real player behavior is unchanged.
+        if(PerformanceManager.SetEditorPhonePreview(PhoneLayout) && menu)
+        {
+            if(fpsDropdown) fpsDropdown.Hide();
+            RefreshFpsOptions();
+        }
         if(menu)
         {
             LayoutMenu();
@@ -297,6 +439,7 @@ public class PixelGameUI : MonoBehaviour
         {
             if(PhoneLayout) LayoutGame();
             else LayoutDesktopGame();
+
             lastHudRatio=-1f;
             RefreshGameHud();
             LayoutGameModal();
@@ -318,7 +461,7 @@ public class PixelGameUI : MonoBehaviour
             var panel=Get(name);
             if(!panel) continue;
             float scale=Mathf.Min(preferredScale,(safeRoot.rect.width-24)/Mathf.Max(1,panel.rect.width));
-            if(name=="DifficultyPanel" || (name=="ScoresPanel" && scoreTableReady) || (name=="AchievementsPanel" && achievementsReady))
+            if(name=="DifficultyPanel" || name=="SettingsPopupPanel" || (name=="ScoresPanel" && scoreTableReady) || (name=="AchievementsPanel" && achievementsReady))
             {
                 // Scale the entire dialog, not individual controls, to fit the safe area.
                 scale=Mathf.Min(scale,(safeRoot.rect.height-24)/Mathf.Max(1,panel.rect.height));
@@ -374,14 +517,12 @@ public class PixelGameUI : MonoBehaviour
         Place("TitleText",0,height*.35f,width-160,86);
         TextSize(Get("TitleText"),54);
         Place("SettingsButtonTopRight",safeRoot.rect.width*.5f-38,height*.5f-38,72,72);
-        bool topRightSettings=GameSettings.UseTopRightSettingsButton;
-        float mainPanelHeight=topRightSettings ? 350f : 410f;
-        float firstRowY=topRightSettings ? 102f : 134f;
+        float mainPanelHeight=350f;
+        float firstRowY=102f;
         Place("MainButtonsPanel",0,-88,width,mainPanelHeight);
         string[] names={"SinglePlayerButton","TwoPlayerButton","BotButton","ScoresButton","AchievementsButton","ExitButton"};
         float buttonWidth=(width-60)/2;
         for(int i=0;i<names.Length;i++) Place(names[i],(i%2==0?-1:1)*(buttonWidth+16)/2,firstRowY-i/2*102,buttonWidth,86);
-        Place("SettingsButtonMenu",0,-154,250,50);
         LayoutDifficulty();
 
         if(scoreTableReady) LayoutScoreTable();
@@ -408,7 +549,7 @@ public class PixelGameUI : MonoBehaviour
     public static bool RefreshScoreTable(int easy,int medium,int hard,int veryHard)
     {
         var ui=FindFirstObjectByType<PixelGameUI>();
-        if(!ui || !ui.menu || !ui.scoreTableReady) return false;
+        if(!ui || !ui.menu || !ui.EnsureScoreTable()) return false;
         ui.scoreValues[0]=easy;
         ui.scoreValues[1]=medium;
         ui.scoreValues[2]=hard;
@@ -468,7 +609,7 @@ public class PixelGameUI : MonoBehaviour
         scoreOriginalReset=Get("ResetScoresButton") ? Get("ResetScoresButton").GetComponent<Button>() : null;
         scoreOriginalBack=Get("ScoresBackButton") ? Get("ScoresBackButton").GetComponent<Button>() : null;
 
-        scoreResetBackdrop=CreateHudImage(panel,"PixelScoreResetBackdrop");
+        scoreResetBackdrop=CreateHudImage(panel,"PixelScoreResetBackdrop",true);
         scoreResetBackdrop.raycastTarget=true;
         Stretch(scoreResetBackdrop.rectTransform,Vector2.zero,Vector2.one);
         scoreResetBox=CreateHudImage(scoreResetBackdrop.transform,"PixelScoreResetDialog");
@@ -490,7 +631,6 @@ public class PixelGameUI : MonoBehaviour
         confirmNav.selectOnLeft=scoreCancelButton;
         scoreConfirmButton.navigation=confirmNav;
 
-        scoreResetBackdrop.gameObject.SetActive(false);
         scoreTableReady=true;
     }
 
@@ -659,8 +799,11 @@ public class PixelGameUI : MonoBehaviour
     public static bool RefreshAchievementsTable()
     {
         var ui=FindFirstObjectByType<PixelGameUI>();
-        if(!ui || !ui.menu || !ui.achievementsReady) return false;
-        ui.RefreshAchievementCards(false);
+        if(!ui || !ui.menu || !ui.EnsureAchievementTable()) return false;
+        var panel=ui.Get("AchievementsPanel");
+        bool open=panel && panel.gameObject.activeInHierarchy;
+        ui.RefreshAchievementCards(open && !ui.achievementWasOpen);
+        ui.achievementWasOpen=open;
         return true;
     }
 
@@ -673,7 +816,11 @@ public class PixelGameUI : MonoBehaviour
     public static void DismissAchievementReset()
     {
         var ui=FindFirstObjectByType<PixelGameUI>();
-        if(ui) ui.CloseAchievementResetModal();
+        if(ui)
+        {
+            ui.CloseAchievementResetModal();
+            ui.achievementWasOpen=false;
+        }
     }
 
     private static string AchievementText(string key,string tr,string en)
@@ -773,7 +920,7 @@ public class PixelGameUI : MonoBehaviour
         if(oldScroll) oldScroll.gameObject.SetActive(false);
         achievementOriginalReset=Get("ResetAchievementsButton") ? Get("ResetAchievementsButton").GetComponent<Button>() : null;
 
-        achievementResetBackdrop=CreateHudImage(panel,"PixelAchievementResetBackdrop");
+        achievementResetBackdrop=CreateHudImage(panel,"PixelAchievementResetBackdrop",true);
         achievementResetBackdrop.raycastTarget=true;
         Stretch(achievementResetBackdrop.rectTransform,Vector2.zero,Vector2.one);
         achievementResetBox=CreateHudImage(achievementResetBackdrop.transform,"PixelAchievementResetDialog");
@@ -786,11 +933,10 @@ public class PixelGameUI : MonoBehaviour
         achievementConfirmButton.onClick.AddListener(ConfirmAchievementResetModal);
         achievementCancelButton.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnRight=achievementConfirmButton};
         achievementConfirmButton.navigation=new Navigation {mode=Navigation.Mode.Explicit,selectOnLeft=achievementCancelButton};
-        achievementResetBackdrop.gameObject.SetActive(false);
         achievementsReady=true;
     }
 
-    private void LayoutAchievementTable()
+    private void LayoutAchievementTable(bool refreshCards=true)
     {
         if(!achievementsReady) return;
         Place("AchievementsPanel",0,0,1120,640);
@@ -811,7 +957,7 @@ public class PixelGameUI : MonoBehaviour
         Place(achievementCancelButton.GetComponent<RectTransform>(),-185,-100,330,64);
         Place(achievementConfirmButton.GetComponent<RectTransform>(),185,-100,330,64);
         achievementResetBackdrop.transform.SetAsLastSibling();
-        RefreshAchievementCards(false);
+        if(refreshCards) RefreshAchievementCards(false);
     }
 
     private void SetAchievementFilter(int filter)
@@ -914,7 +1060,7 @@ public class PixelGameUI : MonoBehaviour
         SetScoreLabel(achievementConfirmLabel,AchievementText("achievements.confirm","Sıfırla","Reset"),PixelUiSkin.Ink);
     }
 
-    private void ApplyAchievementSkin(bool dark)
+    private void ApplyAchievementSkin(bool dark,bool refreshCards=true)
     {
         if(!achievementsReady) return;
         var title=Get("AchievementsTitleText");
@@ -932,7 +1078,7 @@ public class PixelGameUI : MonoBehaviour
         if(achievementOriginalReset) PixelUiSkin.Button(achievementOriginalReset,DifficultyColors[3]);
         PixelUiSkin.Button(achievementCancelButton,PixelUiSkin.Lavender);
         PixelUiSkin.Button(achievementConfirmButton,DifficultyColors[3]);
-        RefreshAchievementCards(false);
+        if(refreshCards) RefreshAchievementCards(false);
     }
 
     private bool OpenAchievementResetModal(System.Action confirm)
@@ -1100,6 +1246,7 @@ public class PixelGameUI : MonoBehaviour
     private void RefreshDifficultyCards()
     {
         if(!menu) return;
+        lastDifficultyMode=GameSettings.SelectedGameMode;
         bool english=GameSettings.SelectedLanguage==Language.English;
         // The available sources confirm these limits for single-player.
         // Do not advertise them for other modes without checking their rules.
@@ -1129,7 +1276,7 @@ public class PixelGameUI : MonoBehaviour
     private void LayoutSettings(float width,float height)
     {
         // A central two-column dialog keeps all controls reachable on a short landscape screen.
-        Place("SettingsPopupPanel",0,0,Mathf.Min(width,1000),Mathf.Min(height-20,640));
+        Place("SettingsPopupPanel",0,0,1000,704);
         Place("SettingsTitleText",0,274,600,50);
         var popup=Get("SettingsPopupPanel");
         if(popup)
@@ -1153,11 +1300,16 @@ public class PixelGameUI : MonoBehaviour
         if(fullscreen && fullscreen.gameObject.activeSelf==phone)
             fullscreen.gameObject.SetActive(!phone);
         Place("ShowCardsAtStartToggle",240,phone ? -50f : -86f,390,phone ? 54f : 44f);
-        Place("SettingsButtonPositionToggle",240,phone ? -120f : -144f,390,phone ? 54f : 44f);
-        Place("CloseSettingsButton",0,-256,320,62);
+        Place("CloseSettingsButton",0,-316,320,56);
+        if(showFpsToggle) Place(showFpsToggle.transform as RectTransform,-240,-205,420,phone ? 54f : 44f);
+        if(fpsCornerLabel) Place(fpsCornerLabel.rectTransform,-351,-261,198,44);
+        if(fpsCornerDropdown) Place(fpsCornerDropdown.transform as RectTransform,-130,-261,210,44);
+        if(fpsLabel) Place(fpsLabel.rectTransform,130,phone ? -120f : -144f,180,44);
+        if(fpsDropdown) Place(fpsDropdown.transform as RectTransform,340,phone ? -120f : -144f,210,44);
         var settingsPopup=Get("SettingsPopupPanel");
         if(settingsPopup) foreach(var toggle in settingsPopup.GetComponentsInChildren<Toggle>(true))
         {
+            if(IsFpsDropdownItem(toggle)) continue;
             var bg=toggle.transform.Find("Background") as RectTransform;
             if(bg) {bg.anchorMin=bg.anchorMax=new Vector2(0,.5f);bg.pivot=new Vector2(0,.5f);bg.anchoredPosition=Vector2.zero;}
             PixelUiSkin.ResizeToggle(toggle,phone);
@@ -1175,11 +1327,150 @@ public class PixelGameUI : MonoBehaviour
 
     private void LayoutGame()
     {
-        LayoutGameplay(true);
+        // All coordinates are in the safe area's 720-reference-height space.
+        // Leave a small top/bottom margin for the independent FPS overlay.
+        float w=safeRoot.rect.width, h=safeRoot.rect.height;
+        if(w<=0f || h<=0f) return;
+        // Narrow landscape safe areas benefit from the full board width.
+        // Select by usable aspect ratio rather than device brand or DPI.
+        if(w/h<1.55f)
+        {
+            LayoutCompactMobileGame(w,h);
+            return;
+        }
+        bool competitive=CompetitiveHud;
+        const float outer=8f, verticalMargin=24f, padding=12f, gap=10f;
+        float panelWidth=Mathf.Min(Mathf.Clamp(w*.28f,250f,350f),w*.42f);
+        float panelHeight=Mathf.Max(1f,h-2f*verticalMargin);
+        float panelX=w*.5f-outer-panelWidth*.5f;
+        float innerWidth=Mathf.Max(1f,panelWidth-2f*padding);
+        float boardWidth=Mathf.Max(1f,w-panelWidth-3f*outer);
+        float boardX=-w*.5f+outer+boardWidth*.5f;
+
+        if(!mobileControlPanel)
+        {
+            mobileControlPanel=CreateHudImage(safeRoot,"PixelMobileControlPanel");
+            mobileControlPanel.transform.SetAsFirstSibling();
+        }
+        if(!mobileControlPanel.gameObject.activeSelf) mobileControlPanel.gameObject.SetActive(true);
+        Place(mobileControlPanel.rectTransform,panelX,0,panelWidth,panelHeight);
+        ApplyMobileControlPanelSkin(GameSettings.SelectedVisualTheme==VisualTheme.Dark);
+        Place("Board",boardX,0,boardWidth,panelHeight);
+
+        // Three status rows, optional timer and hint, then the existing actions.
+        // Competitive modes reserve no space for the hidden timer/hint controls.
+        int actionCount=competitive ? 3 : 4;
+        int itemCount=3+actionCount+(competitive ? 0 : 1);
+        float timerHeight=competitive ? 0f : 14f;
+        float unit=Mathf.Max(1f,(panelHeight-2f*padding-(itemCount-1)*gap-timerHeight)/(3f*1.15f+actionCount));
+        float statusHeight=unit*1.15f;
+        float hudHeight=3f*statusHeight+2f*gap+(competitive ? 0f : timerHeight+gap);
+        float topY=panelHeight*.5f-padding;
+        Place("TopBarPanel",panelX,topY-hudHeight*.5f,innerWidth,hudHeight);
+        float y=hudHeight*.5f;
+        string[] statusNames={"TimeText","MoveText","ScoreText"};
+        for(int i=0;i<3;i++)
+        {
+            float centerY=y-statusHeight*.5f;
+            if(hudPanels[i]) Place(hudPanels[i].rectTransform,0,centerY,innerWidth,statusHeight);
+            float iconSize=Mathf.Min(34f,statusHeight*.48f,innerWidth*.15f);
+            bool showIcon=innerWidth>=150f && statusHeight>=42f;
+            float iconSpace=showIcon ? iconSize+16f : 0f;
+            if(hudIcons[i])
+            {
+                hudIcons[i].gameObject.SetActive(showIcon);
+                Place(hudIcons[i].rectTransform,-innerWidth*.5f+10f+iconSize*.5f,0,iconSize,iconSize);
+            }
+            var rect=hudTexts[i] ? hudTexts[i].rectTransform : Get(statusNames[i]);
+            Place(rect,iconSpace*.5f,centerY,Mathf.Max(1f,innerWidth-iconSpace-16f),Mathf.Max(1f,statusHeight-10f));
+            y-=statusHeight+gap;
+            if(i==0 && !competitive)
+            {
+                if(hudTimerTrack) Place(hudTimerTrack.rectTransform,0,y-timerHeight*.5f,innerWidth,timerHeight);
+                y-=timerHeight+gap;
+            }
+        }
+        if(hudTimerTrack) hudTimerTrack.gameObject.SetActive(!competitive);
+
+        // Keep serialized Buttons and their listeners/visibility intact.
+        float actionY=topY-hudHeight-gap-unit*.5f;
+        if(!competitive)
+        {
+            Place("HintButton",panelX,actionY,innerWidth,unit);
+            actionY-=unit+gap;
+        }
+        Place("PauseButton",panelX,actionY,innerWidth,unit);
+        actionY-=unit+gap;
+        Place("RestartButton",panelX,actionY,innerWidth,unit);
+        actionY-=unit+gap;
+        Place("MainMenuButto",panelX,actionY,innerWidth,unit);
+        LayoutLegacyGameModals(w,h);
+    }
+
+    private void LayoutCompactMobileGame(float w,float h)
+    {
+        // Tablet-style layout for narrow landscape mobile safe areas.
+        // Keep the existing HUD, board and serialized button callbacks.
+        if(mobileControlPanel) mobileControlPanel.gameObject.SetActive(false);
+        bool competitive=CompetitiveHud;
+        const float edge=8f, verticalMargin=24f, gap=10f;
+        const float statusHeight=64f, footerHeight=54f, timerHeight=12f, timerGap=6f;
+        float contentWidth=Mathf.Max(1f,w-2f*edge);
+        float statusWidth=Mathf.Max(1f,(contentWidth-2f*gap)/3f);
+        float hudTop=h*.5f-verticalMargin;
+        Place("TopBarPanel",0,hudTop-statusHeight*.5f,contentWidth,statusHeight);
+        string[] statusNames={"TimeText","MoveText","ScoreText"};
+        for(int i=0;i<3;i++)
+        {
+            float x=(i-1)*(statusWidth+gap);
+            if(hudPanels[i]) Place(hudPanels[i].rectTransform,x,0,statusWidth,statusHeight);
+            bool showIcon=statusWidth>=140f;
+            float iconSize=Mathf.Min(30f,statusWidth*.16f);
+            float iconSpace=showIcon ? iconSize+16f : 0f;
+            if(hudIcons[i])
+            {
+                hudIcons[i].gameObject.SetActive(showIcon);
+                Place(hudIcons[i].rectTransform,-statusWidth*.5f+10f+iconSize*.5f,0,iconSize,iconSize);
+            }
+            var rect=hudTexts[i] ? hudTexts[i].rectTransform : Get(statusNames[i]);
+            Place(rect,x+iconSpace*.5f,0,Mathf.Max(1f,statusWidth-iconSpace-16f),statusHeight-10f);
+        }
+        if(hudTimerTrack)
+        {
+            Place(hudTimerTrack.rectTransform,0,-statusHeight*.5f-timerGap-timerHeight*.5f,contentWidth,timerHeight);
+            hudTimerTrack.gameObject.SetActive(!competitive);
+        }
+
+        // Hint joins the footer instead of consuming a separate board row.
+        int actionCount=competitive ? 3 : 4;
+        float actionWidth=Mathf.Max(1f,(contentWidth-(actionCount-1)*gap)/actionCount);
+        float footerY=-h*.5f+verticalMargin+footerHeight*.5f;
+        float step=actionWidth+gap;
+        float actionX=-(actionCount-1)*step*.5f;
+        if(!competitive)
+        {
+            Place("HintButton",actionX,footerY,actionWidth,footerHeight);
+            actionX+=step;
+        }
+        Place("PauseButton",actionX,footerY,actionWidth,footerHeight);
+        Place("RestartButton",actionX+step,footerY,actionWidth,footerHeight);
+        Place("MainMenuButto",actionX+2f*step,footerY,actionWidth,footerHeight);
+
+        float boardTop=hudTop-statusHeight-(competitive ? 0f : timerGap+timerHeight)-gap;
+        float boardBottom=footerY+footerHeight*.5f+gap;
+        Place("Board",0,(boardTop+boardBottom)*.5f,contentWidth,Mathf.Max(1f,boardTop-boardBottom));
+        LayoutLegacyGameModals(w,h);
+    }
+
+    private void ApplyMobileControlPanelSkin(bool dark)
+    {
+        if(mobileControlPanel)
+            PixelUiSkin.Panel(mobileControlPanel,dark ? new Color32(51,37,87,255) : new Color32(231,216,251,255));
     }
 
     private void LayoutGameplay(bool phone)
     {
+        if(mobileControlPanel) mobileControlPanel.gameObject.SetActive(false);
         float w=safeRoot.rect.width, h=safeRoot.rect.height;
         bool competitive=CompetitiveHud;
         float hudWidth=Mathf.Max(1f,Mathf.Min(w-16,phone ? 1180f : 1100f));
@@ -1225,6 +1516,11 @@ public class PixelGameUI : MonoBehaviour
         Place("RestartButton",-footerStep,footerY,buttonWidth,footerHeight);
         Place("PauseButton",0,footerY,buttonWidth,footerHeight);
         Place("MainMenuButto",footerStep,footerY,buttonWidth,footerHeight);
+        LayoutLegacyGameModals(w,h);
+    }
+
+    private void LayoutLegacyGameModals(float w,float h)
+    {
         // Keep the original scene layout as a fallback if the runtime modal cannot be built.
         Place("PausePanel",0,0,Mathf.Min(w-80,850),370);
         Place("PauseTitleText",0,85,740,72); Place("PauseInfoText",0,-25,740,120);
@@ -1232,10 +1528,13 @@ public class PixelGameUI : MonoBehaviour
         Place("GameOverBox",0,0,Mathf.Min(w-60,900),h-50);
     }
 
-    private static Image CreateHudImage(Transform parent,string name)
+    private static Image CreateHudImage(Transform parent,string name,bool startInactive=false)
     {
-        var image=new GameObject(name,typeof(RectTransform),typeof(Image)).GetComponent<Image>();
-        image.transform.SetParent(parent,false);
+        var go=new GameObject(name,typeof(RectTransform));
+        if(startInactive) go.SetActive(false);
+        // Parent the object before adding the Graphic, especially under inactive dialogs.
+        go.transform.SetParent(parent,false);
+        var image=go.AddComponent<Image>();
         image.raycastTarget=false;
         return image;
     }
@@ -1264,10 +1563,13 @@ public class PixelGameUI : MonoBehaviour
         }
         hudTimerTrack=CreateHudImage(top,"PixelHudTimerTrack");
         hudTimerFill=CreateHudImage(hudTimerTrack.transform,"PixelHudTimerFill");
-        hudTimerFill.rectTransform.anchorMin=Vector2.zero;
-        hudTimerFill.rectTransform.anchorMax=Vector2.one;
-        hudTimerFill.rectTransform.offsetMin=new Vector2(4,4);
-        hudTimerFill.rectTransform.offsetMax=new Vector2(-4,-4);
+        // Fixed fill geometry is initialized once; only the right edge changes with time.
+        var fill=hudTimerFill.rectTransform;
+        fill.anchorMin=Vector2.zero;
+        fill.anchorMax=new Vector2(0,1);
+        fill.pivot=new Vector2(0,.5f);
+        fill.offsetMin=new Vector2(4,4);
+        fill.offsetMax=new Vector2(4,-4);
         hudTimerTrack.gameObject.SetActive(!CompetitiveHud);
     }
 
@@ -1326,10 +1628,6 @@ public class PixelGameUI : MonoBehaviour
                 // a negative-width RectTransform when the timer reaches zero.
                 float innerWidth=Mathf.Max(0,hudTimerTrack.rectTransform.rect.width-8f);
                 var fill=hudTimerFill.rectTransform;
-                fill.anchorMin=new Vector2(0,0);
-                fill.anchorMax=new Vector2(0,1);
-                fill.pivot=new Vector2(0,.5f);
-                fill.offsetMin=new Vector2(4,4);
                 fill.offsetMax=new Vector2(4+innerWidth*ratio,-4);
                 // Smooth color gradient: green at full, gold at 50%, red at 20%.
                 Color green=new Color32(139,211,155,255);
@@ -1356,7 +1654,7 @@ public class PixelGameUI : MonoBehaviour
            safeRoot.IsChildOf(oldPause.transform) || safeRoot.IsChildOf(oldResult.transform) ||
            oldPause.transform==safeRoot || oldResult.transform==safeRoot) return;
 
-        gameModalBackdrop=CreateHudImage(canvas.transform,"PixelGameModalBackdrop");
+        gameModalBackdrop=CreateHudImage(canvas.transform,"PixelGameModalBackdrop",true);
         gameModalBackdrop.raycastTarget=true;
         Stretch(gameModalBackdrop.rectTransform,Vector2.zero,Vector2.one);
         gameModalBackdrop.color=new Color32(16,11,36,225);
@@ -1393,7 +1691,6 @@ public class PixelGameUI : MonoBehaviour
         gameModalResume.onClick.AddListener(hudGameManager.TogglePause);
         gameModalRestart.onClick.AddListener(hudGameManager.RestartGame);
         gameModalMenu.onClick.AddListener(hudGameManager.GoToMainMenu);
-        gameModalBackdrop.gameObject.SetActive(false);
 
         // Do not remove the original panels, texts or Inspector callbacks.
         // Their activeSelf still drives the existing GameManager lifecycle.
@@ -1420,7 +1717,7 @@ public class PixelGameUI : MonoBehaviour
 
     private void SyncGameModal()
     {
-        if(!gameModalReady || !hudGameManager) return;
+        if(!hudGameManager) return;
         int kind=0;
         if(hudGameManager.HudGameEnded && hudGameManager.HudGameOverPanel &&
            hudGameManager.HudGameOverPanel.activeInHierarchy)
@@ -1428,6 +1725,15 @@ public class PixelGameUI : MonoBehaviour
         else if(hudGameManager.HudIsPaused && hudGameManager.HudPausePanel &&
                 hudGameManager.HudPausePanel.activeInHierarchy)
             kind=1;
+
+        if(!gameModalReady)
+        {
+            if(kind==0 || gameModalCreationAttempted) return;
+            gameModalCreationAttempted=true;
+            var canvas=GetComponent<Canvas>();
+            if(canvas) CreateGameModal(canvas);
+            if(!gameModalReady) return; // Preserve the original scene fallback.
+        }
 
         if(kind==gameModalKind)
         {
@@ -1677,6 +1983,255 @@ public class PixelGameUI : MonoBehaviour
         elements.Add("PixelSettingsTitleDivider",divider.rectTransform);
     }
 
+    private void CreateFpsSelector()
+    {
+        var popup=Get("SettingsPopupPanel");
+        if(!popup || fpsDropdown) return;
+
+        fpsLabel=CreateFpsText(popup,"PixelFpsLabel",22,TextAlignmentOptions.MidlineLeft);
+        fpsDropdownImage=CreateHudImage(popup,"PixelFpsDropdown");
+        fpsDropdownImage.raycastTarget=true;
+        fpsDropdown=fpsDropdownImage.gameObject.AddComponent<TMP_Dropdown>();
+        fpsDropdown.targetGraphic=fpsDropdownImage;
+        fpsDropdown.alphaFadeSpeed=0.05f;
+
+        var root=fpsDropdownImage.rectTransform;
+        fpsCaption=CreateFpsText(root,"PixelFpsCaption",22,TextAlignmentOptions.MidlineLeft);
+        Stretch(fpsCaption.rectTransform,Vector2.zero,Vector2.one);
+        fpsCaption.rectTransform.offsetMin=new Vector2(14,3);
+        fpsCaption.rectTransform.offsetMax=new Vector2(-36,-3);
+        fpsArrow=CreateFpsText(root,"PixelFpsArrow",22,TextAlignmentOptions.Center);
+        fpsArrow.text="v";
+        var arrow=fpsArrow.rectTransform;
+        arrow.anchorMin=arrow.anchorMax=new Vector2(1,.5f);
+        arrow.pivot=new Vector2(1,.5f);
+        arrow.anchoredPosition=new Vector2(-6,0);
+        arrow.sizeDelta=new Vector2(30,34);
+
+        // Open upward from the low settings row. Six 42-unit options fit in
+        // the existing dialog; TMP shrinks the list for fewer options.
+        fpsTemplateImage=CreateHudImage(root,"Template",true);
+        fpsTemplateImage.raycastTarget=true;
+        var template=fpsTemplateImage.rectTransform;
+        template.anchorMin=new Vector2(0,1);
+        template.anchorMax=new Vector2(1,1);
+        template.pivot=new Vector2(.5f,0);
+        template.anchoredPosition=new Vector2(0,4);
+        template.sizeDelta=new Vector2(0,264);
+
+        var content=new GameObject("Content",typeof(RectTransform)).GetComponent<RectTransform>();
+        content.SetParent(template,false);
+        content.anchorMin=new Vector2(0,1);
+        content.anchorMax=new Vector2(1,1);
+        content.pivot=new Vector2(.5f,1);
+        content.anchoredPosition=Vector2.zero;
+        content.sizeDelta=new Vector2(0,54);
+
+        fpsItemImage=CreateHudImage(content,"Item");
+        fpsItemImage.raycastTarget=true;
+        var item=fpsItemImage.rectTransform;
+        item.anchorMin=new Vector2(0,1);
+        item.anchorMax=new Vector2(1,1);
+        item.pivot=new Vector2(.5f,1);
+        item.anchoredPosition=new Vector2(0,-6);
+        item.sizeDelta=new Vector2(-12,42);
+        var toggle=item.gameObject.AddComponent<Toggle>();
+        toggle.targetGraphic=fpsItemImage;
+        fpsCheck=CreateHudImage(item,"Checkmark");
+        fpsCheck.sprite=PixelUiSkin.Checkmark;
+        fpsCheck.preserveAspect=true;
+        fpsCheck.raycastTarget=false;
+        var check=fpsCheck.rectTransform;
+        check.anchorMin=check.anchorMax=new Vector2(0,.5f);
+        check.pivot=new Vector2(0,.5f);
+        check.anchoredPosition=new Vector2(10,0);
+        check.sizeDelta=new Vector2(20,20);
+        toggle.graphic=fpsCheck;
+        toggle.SetIsOnWithoutNotify(false);
+        fpsItemLabel=CreateFpsText(item,"PixelFpsItem",21,TextAlignmentOptions.MidlineLeft);
+        Stretch(fpsItemLabel.rectTransform,Vector2.zero,Vector2.one);
+        fpsItemLabel.rectTransform.offsetMin=new Vector2(38,2);
+        fpsItemLabel.rectTransform.offsetMax=new Vector2(-8,-2);
+        fpsItemLabel.text="60 FPS";
+
+        fpsDropdown.template=template;
+        fpsDropdown.captionText=fpsCaption;
+        fpsDropdown.itemText=fpsItemLabel;
+        fpsDropdown.onValueChanged.AddListener(OnFpsSelected);
+        RefreshFpsOptions();
+    }
+
+    private bool IsFpsDropdownItem(Toggle toggle)
+    {
+        return (fpsDropdown && toggle.transform.IsChildOf(fpsDropdown.transform)) ||
+               (fpsCornerDropdown && toggle.transform.IsChildOf(fpsCornerDropdown.transform));
+    }
+
+    private void CreateFpsCounterSettings()
+    {
+        var popup=Get("SettingsPopupPanel");
+        if(!popup || !fpsDropdown || showFpsToggle) return;
+
+        var toggleRoot=CreateHudImage(popup,"PixelShowFpsToggle");
+        toggleRoot.color=Color.clear;
+        toggleRoot.raycastTarget=true;
+        showFpsToggle=toggleRoot.gameObject.AddComponent<Toggle>();
+        var bg=CreateHudImage(toggleRoot.transform,"Background");
+        bg.raycastTarget=true;
+        var check=CreateHudImage(bg.transform,"Checkmark");
+        check.sprite=PixelUiSkin.Checkmark;
+        check.preserveAspect=true;
+        showFpsToggle.targetGraphic=bg;
+        showFpsToggle.graphic=check;
+        showFpsLabel=CreateFpsText(toggleRoot.transform,"Label",21,TextAlignmentOptions.MidlineLeft);
+        showFpsToggle.SetIsOnWithoutNotify(PerformanceManager.ShowFps);
+        showFpsToggle.onValueChanged.AddListener(OnShowFpsChanged);
+
+        fpsCornerLabel=CreateFpsText(popup,"PixelFpsCornerLabel",22,TextAlignmentOptions.MidlineLeft);
+        fpsCornerDropdown=Instantiate(fpsDropdown,popup,false);
+        fpsCornerDropdown.name="PixelFpsCornerDropdown";
+        // A separate event prevents the position selector from changing the FPS limit.
+        fpsCornerDropdown.onValueChanged=new TMP_Dropdown.DropdownEvent();
+        fpsCornerDropdown.onValueChanged.AddListener(OnFpsCornerSelected);
+        var arrow=fpsCornerDropdown.transform.Find("PixelFpsArrow");
+        if(arrow) fpsCornerArrow=arrow.GetComponent<TMP_Text>();
+        fpsCornerDropdown.template.sizeDelta=new Vector2(0,180);
+        RefreshFpsCounterSettings();
+    }
+
+    private void OnShowFpsChanged(bool show)
+    {
+        PerformanceManager.SetShowFps(show);
+        RefreshFpsCounterSettings();
+    }
+
+    private void OnFpsCornerSelected(int index)
+    {
+        if(index>=0 && index<FpsCornerKeys.Length)
+            PerformanceManager.SetCounterCorner((PerformanceManager.FpsCorner)index);
+    }
+
+    private void RefreshFpsCounterSettings()
+    {
+        if(!showFpsToggle || !fpsCornerDropdown) return;
+        bool show=PerformanceManager.ShowFps;
+        showFpsToggle.SetIsOnWithoutNotify(show);
+        showFpsLabel.text=TooltipManager.Translate("settings.show_fps");
+        fpsCornerLabel.text=TooltipManager.Translate("settings.fps_corner");
+        var language=GameSettings.SelectedLanguage;
+        if(!fpsCounterLanguageSet || fpsCounterLanguage!=language)
+        {
+            fpsCounterLanguage=language;
+            fpsCounterLanguageSet=true;
+            var labels=new List<string>(FpsCornerKeys.Length);
+            foreach(string key in FpsCornerKeys) labels.Add(TooltipManager.Translate(key));
+            fpsCornerDropdown.ClearOptions();
+            fpsCornerDropdown.AddOptions(labels);
+        }
+        fpsCornerDropdown.SetValueWithoutNotify((int)PerformanceManager.CounterCorner);
+        fpsCornerDropdown.RefreshShownValue();
+        fpsCornerDropdown.interactable=show;
+        bool dark=GameSettings.SelectedVisualTheme==VisualTheme.Dark;
+        Color color=dark ? (Color)new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        fpsCornerLabel.color=show ? color : Color.Lerp(color, dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255), .35f);
+    }
+
+    private void ApplyFpsCounterSkin(bool dark)
+    {
+        if(!showFpsToggle || !fpsCornerDropdown) return;
+        Color color=dark ? (Color)new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        PixelUiSkin.Toggle(showFpsToggle,color);
+        PixelUiSkin.ResizeToggle(showFpsToggle,PhoneLayout);
+        PixelUiSkin.SetFont(showFpsLabel,PixelUiSkin.TextWeight.SemiBold);
+        PixelUiSkin.SetFont(fpsCornerLabel,PixelUiSkin.TextWeight.SemiBold);
+        PixelUiSkin.Panel(fpsCornerDropdown.GetComponent<Image>(),PixelUiSkin.Lavender);
+        PixelUiSkin.Panel(fpsCornerDropdown.template.GetComponent<Image>(),dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255));
+        var item=fpsCornerDropdown.itemText.GetComponentInParent<Toggle>(true);
+        if(item)
+        {
+            PixelUiSkin.Panel(item.GetComponent<Image>(),new Color32(232,219,255,255));
+            item.colors=fpsDropdown.colors;
+            if(item.graphic) item.graphic.color=PixelUiSkin.Ink;
+        }
+        fpsCornerDropdown.colors=fpsDropdown.colors;
+        foreach(var text in new[]{fpsCornerDropdown.captionText,fpsCornerDropdown.itemText,fpsCornerArrow})
+        {
+            if(!text) continue;
+            text.color=PixelUiSkin.Ink;
+            PixelUiSkin.SetFont(text,PixelUiSkin.TextWeight.SemiBold);
+        }
+        RefreshFpsCounterSettings();
+    }
+
+    private static TMP_Text CreateFpsText(Transform parent,string name,int size,TextAlignmentOptions alignment)
+    {
+        var go=new GameObject(name,typeof(RectTransform));
+        go.transform.SetParent(parent,false);
+        var text=go.AddComponent<TextMeshProUGUI>();
+        text.raycastTarget=false;
+        text.richText=false;
+        text.enableAutoSizing=true;
+        text.fontSizeMin=14;
+        text.fontSizeMax=size;
+        text.fontSize=size;
+        text.alignment=alignment;
+        PixelUiSkin.SetFont(text,PixelUiSkin.TextWeight.SemiBold);
+        return text;
+    }
+
+    private void RefreshFpsOptions()
+    {
+        if(!fpsDropdown) return;
+        var options=PerformanceManager.GetFrameRateOptions();
+        var language=GameSettings.SelectedLanguage;
+        fpsLabel.text=TooltipManager.Translate("settings.fps_limit");
+        bool changed=fpsOptions==null || fpsOptions.Length!=options.Length || fpsLanguage!=language;
+        if(!changed)
+            for(int i=0;i<options.Length;i++) if(options[i]!=fpsOptions[i]) {changed=true;break;}
+        if(changed)
+        {
+            fpsOptions=options;
+            fpsLanguage=language;
+            var labels=new List<string>(options.Length);
+            foreach(int fps in options)
+                labels.Add(fps<0 ? TooltipManager.Translate("settings.fps_unlimited") : fps+" FPS");
+            fpsDropdown.ClearOptions();
+            fpsDropdown.AddOptions(labels);
+        }
+        int selected=System.Array.IndexOf(fpsOptions,PerformanceManager.SelectedFrameRate);
+        fpsDropdown.SetValueWithoutNotify(Mathf.Max(0,selected));
+        fpsDropdown.RefreshShownValue();
+    }
+
+    private void OnFpsSelected(int index)
+    {
+        if(fpsOptions==null || index<0 || index>=fpsOptions.Length) return;
+        if(!PerformanceManager.SetFrameRate(fpsOptions[index])) RefreshFpsOptions();
+    }
+
+    private void ApplyFpsSkin(bool dark)
+    {
+        if(!fpsDropdown) return;
+        PixelUiSkin.Panel(fpsDropdownImage,PixelUiSkin.Lavender);
+        PixelUiSkin.Panel(fpsTemplateImage,dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255));
+        PixelUiSkin.Panel(fpsItemImage,new Color32(232,219,255,255));
+        var colors=fpsDropdown.colors;
+        colors.normalColor=Color.white;
+        colors.highlightedColor=new Color32(255,245,210,255);
+        colors.pressedColor=new Color32(206,187,229,255);
+        colors.selectedColor=colors.highlightedColor;
+        colors.fadeDuration=.05f;
+        fpsDropdown.colors=colors;
+        var toggle=fpsItemImage.GetComponent<Toggle>();
+        toggle.colors=colors;
+        fpsCheck.color=PixelUiSkin.Ink;
+        fpsCaption.color=fpsArrow.color=fpsItemLabel.color=PixelUiSkin.Ink;
+        fpsLabel.color=dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+        foreach(var text in new[]{fpsLabel,fpsCaption,fpsArrow,fpsItemLabel})
+            PixelUiSkin.SetFont(text,PixelUiSkin.TextWeight.SemiBold);
+        RefreshFpsOptions();
+    }
+
     private void CreateGear()
     {
         var r=Get("SettingsButtonTopRight");
@@ -1726,6 +2281,7 @@ public class PixelGameUI : MonoBehaviour
             foreach(var slider in settingsPopup.GetComponentsInChildren<Slider>(true)) PixelUiSkin.Slider(slider,dark);
             foreach(var toggle in settingsPopup.GetComponentsInChildren<Toggle>(true))
             {
+                if(IsFpsDropdownItem(toggle)) continue;
                 PixelUiSkin.Toggle(toggle,textColor);
                 // Theme/language refresh must not reset the larger mobile checkmark.
                 PixelUiSkin.ResizeToggle(toggle,PhoneLayout);
@@ -1769,8 +2325,11 @@ public class PixelGameUI : MonoBehaviour
         ApplyScoreSkin(dark);
         ApplyAchievementSkin(dark);
         ApplyGameHudSkin(dark);
+        ApplyMobileControlPanelSkin(dark);
         if(gameModalReady && gameModalKind!=0) RefreshGameModalContent();
         ApplyTypography();
+        ApplyFpsSkin(dark);
+        ApplyFpsCounterSkin(dark);
         if(pixelTooltips) pixelTooltips.RefreshRaycasts();
 
         SyncSettingsModal();
@@ -1790,20 +2349,10 @@ public class PixelGameUI : MonoBehaviour
         if(menu)
         {
             AddTooltip("ShowCardsAtStartToggle","settings.show_cards","tooltip.show_cards_start");
-            AddTooltip("SettingsButtonPositionToggle","settings.top_right_settings","tooltip.settings_top_right");
-            if(achievementsReady)
-            {
-                pixelTooltips.Register(achievementProgress.gameObject,"achievements.title","tooltip.achievement_progress");
-                pixelTooltips.Register(achievementTrack.gameObject,"achievements.title","tooltip.achievement_progress");
-                foreach(var view in achievementViews)
-                {
-                    var item=view;
-                    pixelTooltips.Register(item.Background.gameObject,
-                        ()=>AchievementManager.GetAchievementName(item.Key),
-                        ()=>AchievementManager.GetAchievementDescription(item.Key)+"\n"+
-                            TooltipManager.Translate(AchievementManager.HasAchievement(item.Key)?"common.opened":"common.locked"));
-                }
-            }
+            if(fpsLabel) pixelTooltips.Register(fpsLabel.gameObject,"settings.fps_limit","tooltip.fps_limit");
+            if(showFpsToggle) pixelTooltips.Register(showFpsToggle.gameObject,"settings.show_fps","tooltip.show_fps");
+            if(fpsCornerLabel) pixelTooltips.Register(fpsCornerLabel.gameObject,"settings.fps_corner","tooltip.fps_corner");
+            RegisterAchievementTooltips();
         }
         else
         {
@@ -1817,6 +2366,23 @@ public class PixelGameUI : MonoBehaviour
                         index==0 ? "tooltip.time" : index==1 ? "tooltip.moves" : "tooltip.score"));
             }
             if(hudTimerTrack) pixelTooltips.Register(hudTimerTrack.gameObject,"game.time","tooltip.time");
+        }
+    }
+
+    private bool achievementTooltipsRegistered;
+    private void RegisterAchievementTooltips()
+    {
+        if(!pixelTooltips || !achievementsReady || achievementTooltipsRegistered) return;
+        achievementTooltipsRegistered=true;
+        pixelTooltips.Register(achievementProgress.gameObject,"achievements.title","tooltip.achievement_progress");
+        pixelTooltips.Register(achievementTrack.gameObject,"achievements.title","tooltip.achievement_progress");
+        foreach(var view in achievementViews)
+        {
+            var item=view;
+            pixelTooltips.Register(item.Background.gameObject,
+                ()=>AchievementManager.GetAchievementName(item.Key),
+                ()=>AchievementManager.GetAchievementDescription(item.Key)+"\n"+
+                    TooltipManager.Translate(AchievementManager.HasAchievement(item.Key)?"common.opened":"common.locked"));
         }
     }
 

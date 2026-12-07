@@ -1,7 +1,10 @@
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
+// Apply the serialized fallback colors before the default-order runtime UI is installed.
+[DefaultExecutionOrder(-100)]
 public class ThemeApplier : MonoBehaviour
 {
     [Header("Backgrounds / Panels")]
@@ -76,7 +79,13 @@ public class ThemeApplier : MonoBehaviour
     private void ApplyCardTheme()
     {
         Card[] cards = FindObjectsByType<Card>(FindObjectsSortMode.None);
+        ApplyBoardCards(cards, false);
+    }
 
+    // New cards need only their own styling, not a full scene skin refresh.
+    public void ApplyBoardCards(IReadOnlyList<Card> cards, bool pixelStyle)
+    {
+        if (cards == null) return;
         Color cardColor = GameSettings.SelectedVisualTheme == VisualTheme.Dark
             ? darkCardColor
             : lightCardColor;
@@ -87,6 +96,7 @@ public class ThemeApplier : MonoBehaviour
 
         foreach (Card card in cards)
         {
+            if (card == null) continue;
             Image cardImage = card.GetComponent<Image>();
 
             if (cardImage != null)
@@ -98,11 +108,12 @@ public class ThemeApplier : MonoBehaviour
 
             foreach (Image image in childImages)
             {
-                if (image.gameObject.name.ToLower().Contains("back"))
+                if (image.gameObject.name.IndexOf("back", System.StringComparison.OrdinalIgnoreCase) >= 0)
                 {
                     image.color = backColor;
                 }
             }
+            if (pixelStyle) PixelUiSkin.Card(card);
         }
     }
 

@@ -4,15 +4,15 @@
   <p><strong>Kartları keşfet. Çiftleri eşleştir. Hafızanı zorla.</strong></p>
   <p>Unity ve C# ile geliştirilen, pixel art tasarımlı, Windows ve Android destekli hafıza oyunu.</p>
   <p>
-    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.0-7950B4?style=for-the-badge" alt="Sürüm 1.1.0" />
+    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.1-7950B4?style=for-the-badge" alt="Sürüm 1.1.1" />
     <img src="https://img.shields.io/badge/Unity-6-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6" />
     <img src="https://img.shields.io/badge/C%23-.NET-7950B4?style=for-the-badge" alt="C#" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-EFBB32?style=for-the-badge" alt="Windows ve Android" />
   </p>
   <p><strong>Türkçe</strong> · <a href="README.en.md">English</a></p>
   <p>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
   </p>
   <p><a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases">Tüm sürümler</a> · <a href="CHANGELOG.md">Değişiklik günlüğü</a></p>
   <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Hafıza Oyunu karanlık tema ana menüsü" />
@@ -22,13 +22,15 @@
 
 Hafıza Oyunu, kapalı kartların konumlarını hatırlayarak eşleşen çiftleri bulmaya dayanan bir 2D hafıza oyunudur. Tek başına zaman ve hamle sınırlarına karşı yarışabilir, aynı cihazda bir arkadaşınla oynayabilir veya botla rekabet edebilirsin.
 
-**v1.1.0**, tüm oyun arayüzünü pixel art tarzında yeniliyor, ilk Android sürümünü getiriyor ve oynanış dengesini geliştiriyor.
+**v1.1.1**, performans ve optimizasyon odaklı bir güncellemedir. FPS kontrolü, mobil arayüz iyileştirmeleri, yeniden dengelenen orta zorluk seviyesi ve sadeleştirilen ayarlar ekranı sunar.
 
 | Oyun modları | Zorluk seviyeleri | Kart temaları | Başarımlar | Diller |
 | :---: | :---: | :---: | :---: | :---: |
 | 3 | 4 | 4 | 21 | TR / EN |
 
 ## Ekran görüntüleri
+
+> Bazı ekran görüntüleri önceki sürümden alınmıştır. Güncel sürümde orta zorluk ve ayarlar ekranı farklılık gösterebilir.
 
 ### Windows
 
@@ -75,7 +77,7 @@ Mobil cihazlara uyarlanmış yatay arayüz, dokunmatik kontroller ve ekran güve
 | Seviye | Kart düzeni | Kart sayısı | Süre | Hamle | İpucu |
 | --- | :---: | ---: | ---: | ---: | ---: |
 | Kolay | 3 × 4 | 12 | 45 sn | 18 | 3 |
-| Orta | 4 × 4 | 16 | 60 sn | 24 | 2 |
+| Orta | 4 × 5 | 20 | 70 sn | 30 | 2 |
 | Zor | 4 × 6 | 24 | 85 sn | 36 | 1 |
 | Çok Zor | 4 × 7 | 28 | 105 sn | 44 | 1 |
 
@@ -90,12 +92,15 @@ Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk
 - **Ses:** Bağımsız müzik ve efekt ses seviyesi kontrolleri.
 - **Platform uyumluluğu:** Windows'ta fare, tam ekran ve pencere modu; Android'de dokunmatik giriş, yatay ekran ve uzun basma ile tooltip.
 
+- **Performans:** FPS sınırı, isteğe bağlı FPS göstergesi, FPS göstergesi konumu ve performans odaklı optimizasyonlar.
+- **Ayarlar:** Ana menünün sağ üstünde sabit ayarlar butonu ve merkezde açılan ayarlar penceresi.
+
 ## İndirme ve kurulum
 
 | Platform | Paket | Boyut (yaklaşık) |
 | --- | --- | ---: |
-| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Windows-x64.zip) | 37,6 MB |
-| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.0/HafizaOyunu-v1.1.0-Android.apk) | 33,5 MB |
+| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Windows-x64.zip) | 37,32 MB |
+| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Android.apk) | 33,2 MB |
 
 **Windows:** ZIP dosyasını bir klasöre tamamen çıkar ve `Hafıza Oyunu.exe` dosyasını çalıştır. EXE'yi arşiv içinden çalıştırma; diğer build dosyalarını aynı klasörde tut. Windows 10/11 64 bit hedeflenmiştir.
 
@@ -128,10 +133,16 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 
 - [x] **v1.0.0** — İlk Windows sürümü.
 - [x] **v1.1.0** — Pixel art arayüz, Android desteği ve oynanış iyileştirmeleri.
-- [ ] **v1.1.1 (planlanan)** — Açılış ve sahne geçişi süreleri, takılmalar ve performans optimizasyonu.
-- [ ] **Gelecek sürümler** — Birikimli ve birbirine bağlı başarım koşullarının geliştirilmesi.
+- [x] **v1.1.1** — Performans, FPS sistemi, mobil arayüz ve oynanış dengesi.
+- [ ] **v1.1.2** — Kullanıcı deneyimi iyileştirmeleri.
+- [ ] **Gelecek sürümler** — Yeni oyun mekanikleri, özelleştirme, istatistikler ve çevrim içi oyun.
 
-Açılış ve sahne geçişlerinde görülebilen gecikmelerin optimizasyonu sonraki güncelleme için planlanmıştır. Daha fazla bilgi için [CHANGELOG.md](CHANGELOG.md) dosyasına bakabilirsin.
+### Proje belgeleri
+
+- [Değişiklik günlüğü](CHANGELOG.md)
+- [Geliştirme yol haritası](ROADMAP.md)
+- [Güncel proje durumu](PROJECT_STATUS.md)
+- [Geliştirme fikirleri ve görevler](BACKLOG.md)
 
 ## Geliştirici
 

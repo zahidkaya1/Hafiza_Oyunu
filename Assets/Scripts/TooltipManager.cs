@@ -21,6 +21,14 @@ public class TooltipManager : MonoBehaviour
 
     private const float Delay = .8f;
     private Canvas owner;
+    private PixelGameUI layoutUI;
+    private bool lastPhoneLayout;
+    private readonly Vector3[] targetCorners = new Vector3[4];
+
+    // Device builds use the actual platform. The Editor can preview touch UI
+    // with the same scene-persistent profile used by PixelGameUI.
+    private bool PhoneLayout => Application.isEditor && layoutUI
+        ? layoutUI.UsesPhoneLayout : Application.isMobilePlatform;
     private RectTransform root, panel;
     private Image background, divider;
     private TMP_Text heading, body;
@@ -68,8 +76,11 @@ public class TooltipManager : MonoBehaviour
         if (panel) Destroy(panel.gameObject);
         targets.Clear();
         owner = canvas;
+        layoutUI = canvas.GetComponent<PixelGameUI>();
+        lastPhoneLayout = PhoneLayout;
         root = canvas.transform as RectTransform;
         var go = new GameObject("PixelTooltipOverlay", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
+        go.SetActive(false);
         panel = go.GetComponent<RectTransform>();
         panel.SetParent(root, false);
         panel.anchorMin = panel.anchorMax = new Vector2(.5f,.5f);
@@ -90,8 +101,9 @@ public class TooltipManager : MonoBehaviour
 
     private TMP_Text CreateLabel(string labelName, int size, PixelUiSkin.TextWeight weight)
     {
-        var label = new GameObject(labelName, typeof(RectTransform), typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
-        label.transform.SetParent(panel,false);
+        var go = new GameObject(labelName, typeof(RectTransform));
+        go.transform.SetParent(panel,false);
+        var label = go.AddComponent<TextMeshProUGUI>();
         label.raycastTarget = false;
         label.richText = false;
         label.fontSize = size;
@@ -167,7 +179,7 @@ public class TooltipManager : MonoBehaviour
     internal void BeginTouch(PixelTooltipTarget target, PointerEventData data)
     {
         if (!owner || !target.AllowTouch || data.button != PointerEventData.InputButton.Left ||
-            (!Application.isMobilePlatform && !IsTouchPointer(data)) || pressed) return;
+            (!PhoneLayout && !Application.isMobilePlatform && !IsTouchPointer(data)) || pressed) return;
         HideOverlay();
         hovered = blocked = null;
         pressed = target; touchData = data; touchStart = data.position;
@@ -206,6 +218,13 @@ public class TooltipManager : MonoBehaviour
                 tooltipRect.position = (Vector3)legacyMouse.position.ReadValue() + (Vector3)offset;
             return;
         }
+        // Reset hover/press state when the preview switches platform.
+        bool phone = PhoneLayout;
+        if (lastPhoneLayout != phone)
+        {
+            lastPhoneLayout = phone;
+            Clear();
+        }
         if (pressed)
         {
             if (touchData == null || !pressed.isActiveAndEnabled || touchData.dragging ||
@@ -222,7 +241,7 @@ public class TooltipManager : MonoBehaviour
             return;
         }
         var mouse = Mouse.current;
-        if (Application.isMobilePlatform || HasActiveTouch() || mouse == null)
+        if (phone || Application.isMobilePlatform || HasActiveTouch() || mouse == null)
         { hovered = blocked = null; HideOverlay(); return; }
         Vector2 p = mouse.position.ReadValue();
         var target = Hit(p);
@@ -248,6 +267,7 @@ public class TooltipManager : MonoBehaviour
 
     private void ShowTarget(PixelTooltipTarget target, Vector2 pointer)
     {
+        bool phone = PhoneLayout;
         string title = target.Title() ?? "", message = target.Message() ?? "";
         Rect bounds = Bounds();
         if (string.IsNullOrWhiteSpace(message) || bounds.width < 60 || bounds.height < 60)
@@ -257,15 +277,17 @@ public class TooltipManager : MonoBehaviour
         {
             lastTitle = title; lastBody = message; lastTheme = GameSettings.SelectedVisualTheme; lastBounds = bounds;
             PixelUiSkin.Panel(background,dark ? new Color32(51,37,87,255) : new Color32(245,235,255,255));
-            heading.color = dark ? PixelUiSkin.Gold : new Color32(128,84,10,255);
-            body.color = dark ? new Color32(249,243,255,255) : PixelUiSkin.Ink;
+            heading.color = dark ? PixelUiSkin.Gold : (Color)new Color32(128,84,10,255);
+            body.color = dark ? (Color)new Color32(249,243,255,255) : PixelUiSkin.Ink;
             divider.color = dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
             PixelUiSkin.SetFont(heading,PixelUiSkin.TextWeight.Bold);
             PixelUiSkin.SetFont(body,PixelUiSkin.TextWeight.Regular);
             heading.text = title; body.text = message;
             heading.enableAutoSizing = body.enableAutoSizing = false;
-            heading.fontSize = 23; body.fontSize = 20;
-            float width = Mathf.Min(390,bounds.width), inner = Mathf.Max(1,width-32);
+            float titleSize = phone ? 26f : 23f;
+            float bodySize = phone ? 23f : 20f;
+            heading.fontSize = titleSize; body.fontSize = bodySize;
+            float width = Mathf.Min(phone ? 440f : 390f,bounds.width), inner = Mathf.Max(1,width-32);
             float th = string.IsNullOrEmpty(title) ? 0 : Mathf.Ceil(heading.GetPreferredValues(title,inner,0).y)+4;
             float bh = Mathf.Ceil(body.GetPreferredValues(message,inner,0).y)+4;
             float gap = th > 0 ? 12 : 0;
@@ -276,18 +298,75 @@ public class TooltipManager : MonoBehaviour
             SetRect(heading.rectTransform,16,12,inner,th);
             SetRect(divider.rectTransform,16,12+th+4,inner,2);
             SetRect(body.rectTransform,16,12+th+gap,inner,Mathf.Max(1,height-24-th-gap));
-            heading.fontSizeMin = 13; heading.fontSizeMax = 23; heading.enableAutoSizing = true;
-            body.fontSizeMin = 13; body.fontSizeMax = 20; body.enableAutoSizing = true;
+            heading.fontSizeMin = phone ? 16 : 13; heading.fontSizeMax = titleSize; heading.enableAutoSizing = true;
+            body.fontSizeMin = phone ? 16 : 13; body.fontSizeMax = bodySize; body.enableAutoSizing = true;
             panel.gameObject.SetActive(true); visible = true;
         }
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pointer,CanvasCamera,out var p))
         { HideOverlay(); return; }
         float w = panel.rect.width, h = panel.rect.height;
-        float x = p.x+18, y = p.y-18;
-        if (x+w > bounds.xMax) x = p.x-w-18;
-        if (y-h < bounds.yMin) y = p.y+h+18;
-        panel.localPosition = new Vector3(Mathf.Clamp(x,bounds.xMin,bounds.xMax-w),Mathf.Clamp(y,bounds.yMin+h,bounds.yMax),0);
+        if (phone)
+        {
+            Vector2 position = MobilePosition(target,p,bounds,w,h);
+            panel.localPosition = new Vector3(
+                Mathf.Clamp(position.x,bounds.xMin,bounds.xMax-w),
+                Mathf.Clamp(position.y,bounds.yMin+h,bounds.yMax),0);
+        }
+        else
+        {
+            // Keep the original mouse-following desktop placement.
+            float x = p.x+18, y = p.y-18;
+            if (x+w > bounds.xMax) x = p.x-w-18;
+            if (y-h < bounds.yMin) y = p.y+h+18;
+            panel.localPosition = new Vector3(Mathf.Clamp(x,bounds.xMin,bounds.xMax-w),Mathf.Clamp(y,bounds.yMin+h,bounds.yMax),0);
+        }
         if (panel.GetSiblingIndex() != root.childCount-1) panel.SetAsLastSibling();
+    }
+
+    // Coordinates are in the owning Canvas, with the tooltip pivot at top-left.
+    // Prefer a full placement outside both the control and the touch area.
+    private Vector2 MobilePosition(PixelTooltipTarget target, Vector2 p, Rect bounds, float w, float h)
+    {
+        const float fingerGap = 48f;
+        const float controlGap = 12f;
+        Rect control = new Rect(p.x,p.y,0,0);
+        if (target.transform is RectTransform rect)
+        {
+            rect.GetWorldCorners(targetCorners);
+            Vector3 first = root.InverseTransformPoint(targetCorners[0]);
+            float minX = first.x, maxX = first.x, minY = first.y, maxY = first.y;
+            for (int i=1; i<4; i++)
+            {
+                Vector3 corner = root.InverseTransformPoint(targetCorners[i]);
+                minX = Mathf.Min(minX,corner.x); maxX = Mathf.Max(maxX,corner.x);
+                minY = Mathf.Min(minY,corner.y); maxY = Mathf.Max(maxY,corner.y);
+            }
+            control = Rect.MinMaxRect(minX,minY,maxX,maxY);
+        }
+        float above = Mathf.Max(control.yMax+controlGap,p.y+fingerGap);
+        float below = Mathf.Min(control.yMin-controlGap,p.y-fingerGap);
+        float left = Mathf.Min(control.xMin-controlGap,p.x-fingerGap);
+        float right = Mathf.Max(control.xMax+controlGap,p.x+fingerGap);
+        float centeredX = Mathf.Clamp(control.center.x-w*.5f,bounds.xMin,bounds.xMax-w);
+        float centeredY = Mathf.Clamp(control.center.y+h*.5f,bounds.yMin+h,bounds.yMax);
+        if (above+h <= bounds.yMax) return new Vector2(centeredX,above+h);
+        if (left-w >= bounds.xMin && (left-bounds.xMin >= bounds.xMax-right || right+w > bounds.xMax))
+            return new Vector2(left-w,centeredY);
+        if (right+w <= bounds.xMax) return new Vector2(right,centeredY);
+        if (below-h >= bounds.yMin) return new Vector2(centeredX,below);
+
+        // On very small screens the full target may not fit beside the tooltip.
+        // Try again relative to the finger alone before clamping to a safe edge.
+        if (p.y+fingerGap+h <= bounds.yMax) return new Vector2(centeredX,p.y+fingerGap+h);
+        if (p.x-fingerGap-w >= bounds.xMin) return new Vector2(p.x-fingerGap-w,centeredY);
+        if (p.x+fingerGap+w <= bounds.xMax) return new Vector2(p.x+fingerGap,centeredY);
+        if (p.y-fingerGap-h >= bounds.yMin) return new Vector2(centeredX,p.y-fingerGap);
+        float topY = bounds.yMax, bottomY = bounds.yMin+h;
+        float leftX = bounds.xMin, rightX = bounds.xMax-w;
+        // Maximize separation between finger and tooltip center when overlap is unavoidable.
+        float x = p.x < bounds.center.x ? rightX : leftX;
+        float y = p.y < bounds.center.y ? topY : bottomY;
+        return new Vector2(x,y);
     }
 
     private static void SetRect(RectTransform rect,float x,float y,float w,float h)
