@@ -139,6 +139,20 @@ public class LanguageManager : MonoBehaviour
 
         // Settings
         Add("settings.title", "Ayarlar", "Settings");
+        Add("settings.group_appearance", "GÖRÜNÜM VE DİL", "APPEARANCE & LANGUAGE");
+        Add("settings.group_audio", "SES AYARLARI", "AUDIO");
+        Add("settings.group_performance", "PERFORMANS", "PERFORMANCE");
+        Add("settings.group_game", "OYUN VE ARAYÜZ", "GAME & INTERFACE");
+        Add("settings.master_volume", "Ana Ses", "Master Volume");
+        Add("settings.mute", "Tüm Sesleri Kapat", "Mute All Sounds");
+        Add("settings.tooltips", "Yardım Baloncukları", "Tooltips");
+        Add("settings.reset_defaults", "Varsayılana Döndür", "Restore Defaults");
+        Add("settings.reset_confirm", "Onayla: Ayarları Sıfırla", "Confirm: Reset Settings");
+        Add("settings.reset_note", "Skorlar ve başarımlar korunur.", "Scores and achievements are kept.");
+        Add("tooltip.master_volume", "Müzik ve efektlerin genel ses seviyesini ayarlar.", "Adjusts the overall music and effects volume.");
+        Add("tooltip.mute", "Ses seviyelerini değiştirmeden tüm sesleri kapatır.", "Mutes all audio without changing saved volume levels.");
+        Add("tooltip.tooltips", "Yardım baloncuklarını açar veya kapatır.", "Enables or disables help tooltips.");
+        Add("tooltip.reset_defaults", "Yalnızca ayarları sıfırlar. Skorlar ve başarımlar silinmez.", "Resets settings only. Scores and achievements are not deleted.");
         Add("settings.language", "Dil", "Language");
         Add("settings.turkish", "Türkçe", "Turkish");
         Add("settings.english", "İngilizce", "English");

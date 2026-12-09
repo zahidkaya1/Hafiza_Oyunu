@@ -200,11 +200,41 @@ tar.exe -a -c -f ".\Builds\Web\MemoryMZ-Web-Test.zip" -C ".\Builds\Web\UnityUpgr
 - Mobil tarayıcı uyumluluğu henüz doğrulanmadı.
 - Resmî Web desteği v1.2.0 için planlanmaktadır.
 
+## v1.1.2 — A1 Ayarlar ve Arayüz
+
+Durum: Geliştirme ve manuel testler tamamlandı.
+
+### Tamamlanan Özellikler
+
+- Ana ses seviyesi (Master Volume).
+- Ses seviyelerini koruyan genel sessize alma.
+- Tooltip açma ve kapatma seçeneği.
+- Skor ve başarımları koruyan ayar sıfırlama.
+- Application.version üzerinden otomatik sürüm bilgisi.
+- Dört kategorili, tek panelli ayarlar arayüzü.
+- Arayüz hizalama ve taşma düzeltmeleri.
+- Varsayılan görünüm karanlık tema olarak güncellendi.
+- Varsayılan kart teması Şekiller olarak korundu.
+- Mevcut oyuncuların kayıtlı tema tercihleri korundu.
+
+### Test Sonuçları
+
+| Test Grubu | Sonuç |
+| --- | --- |
+| Ses sistemi | 5/5 |
+| Tooltip sistemi | 2/2 |
+| Ayar sıfırlama ve veri koruması | 5/5 |
+| Arayüz ve uyumluluk | 10/10 |
+| Varsayılan karanlık tema | 4/4 |
+| Toplam | 26/26 |
+
+Test sonuçları geliştiricinin manuel test onayına dayanmaktadır.
+
 ## Sonraki Adım
 
 A0 Unity Editor geçişi ve deneysel Web dağıtımı tamamlandı.
 
-Sıradaki aşama: v1.1.2 A1 — Ayarlar ve arayüz.
+Sıradaki aşama: v1.1.2 A2 — Ana menü geliştirmeleri.
 
 Ayrıntılı görevler ROADMAP.md ve BACKLOG.md belgelerindedir.
 

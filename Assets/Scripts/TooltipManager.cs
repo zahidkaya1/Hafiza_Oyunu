@@ -178,7 +178,7 @@ public class TooltipManager : MonoBehaviour
 
     internal void BeginTouch(PixelTooltipTarget target, PointerEventData data)
     {
-        if (!owner || !target.AllowTouch || data.button != PointerEventData.InputButton.Left ||
+        if (!GameSettings.TooltipsEnabled || !owner || !target.AllowTouch || data.button != PointerEventData.InputButton.Left ||
             (!PhoneLayout && !Application.isMobilePlatform && !IsTouchPointer(data)) || pressed) return;
         HideOverlay();
         hovered = blocked = null;
@@ -209,8 +209,22 @@ public class TooltipManager : MonoBehaviour
         HideOverlay();
     }
 
+    public void ApplyPreference()
+    {
+        if (!GameSettings.TooltipsEnabled)
+        {
+            Clear();
+            HideLegacy();
+        }
+    }
+
     private void LateUpdate()
     {
+        if (!GameSettings.TooltipsEnabled)
+        {
+            ApplyPreference();
+            return;
+        }
         if (!owner || !panel)
         {
             var legacyMouse = Mouse.current;
@@ -384,7 +398,7 @@ public class TooltipManager : MonoBehaviour
     // Old immediate callbacks are superseded only in the new PixelGameUI scenes.
     public void ShowTooltip(string message)
     {
-        if (owner || !tooltipPanel) return;
+        if (!GameSettings.TooltipsEnabled || owner || !tooltipPanel) return;
         if (tooltipText) tooltipText.text = message;
         tooltipPanel.SetActive(true);
     }

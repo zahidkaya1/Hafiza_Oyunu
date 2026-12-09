@@ -605,6 +605,22 @@ public class MenuManager : MonoBehaviour
         return LanguageManager.Instance.GetText(key);
     }
 
+    public void ResetSettingsToDefaults()
+    {
+        if (sceneLoading || !settingsPopupPanel || !settingsPopupPanel.activeInHierarchy) return;
+        GameSettings.ResetPreferences();
+        var musicManager = MusicManager.Instance ?? FindFirstObjectByType<MusicManager>();
+        if (musicManager) musicManager.ApplyMusicSetting();
+        InitializeSettingsControls();
+        var themeApplier = FindFirstObjectByType<ThemeApplier>();
+        if (themeApplier) themeApplier.ApplyTheme();
+        if (LanguageManager.Instance != null)
+            LanguageManager.Instance.SetLanguage(GameSettings.SelectedLanguage);
+        UpdateSelectedSettingsUI();
+        PixelGameUI.RefreshLayout();
+        PixelGameUI.RefreshSettingsModal();
+    }
+
     public void OnMusicVolumeChanged(float value)
     {
         if (sceneLoading) return;

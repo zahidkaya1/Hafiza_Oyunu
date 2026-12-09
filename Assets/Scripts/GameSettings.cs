@@ -41,8 +41,11 @@ public static class GameSettings
     public static Language SelectedLanguage = Language.Turkish;
 
     public static CardTheme SelectedCardTheme = CardTheme.Shapes;
-    public static VisualTheme SelectedVisualTheme = VisualTheme.Light;
+    public static VisualTheme SelectedVisualTheme = VisualTheme.Dark;
 
+    public static float MasterVolume = 1f;
+    public static bool IsMuted = false;
+    public static bool TooltipsEnabled = true;
     public static float MusicVolume = 0.8f;
     public static float SfxVolume = 0.8f;
     public static bool IsFullscreen = false;
@@ -55,8 +58,11 @@ public static class GameSettings
         bool wasCorrupted = false;
 
         wasCorrupted |= LoadEnumSetting("CardTheme", CardTheme.Shapes, out SelectedCardTheme);
-        wasCorrupted |= LoadEnumSetting("VisualTheme", VisualTheme.Light, out SelectedVisualTheme);
+        wasCorrupted |= LoadEnumSetting("VisualTheme", VisualTheme.Dark, out SelectedVisualTheme);
 
+        wasCorrupted |= LoadFloatSetting("MasterVolume", 1f, out MasterVolume);
+        wasCorrupted |= LoadBoolSetting("IsMuted", false, out IsMuted);
+        wasCorrupted |= LoadBoolSetting("TooltipsEnabled", true, out TooltipsEnabled);
         wasCorrupted |= LoadFloatSetting("MusicVolume", 0.8f, out MusicVolume);
         wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
 
@@ -72,6 +78,8 @@ public static class GameSettings
         }
 
         wasCorrupted |= LoadEnumSetting("Language", Language.Turkish, out SelectedLanguage);
+
+        ApplyMasterAudio();
 
         if (wasCorrupted)
         {
@@ -141,6 +149,49 @@ public static class GameSettings
         SelectedVisualTheme = theme;
         PlayerPrefs.SetInt("VisualTheme", (int)theme);
         PlayerPrefs.Save();
+    }
+
+    public static void ApplyMasterAudio()
+    {
+        AudioListener.volume = IsMuted ? 0f : Mathf.Clamp01(MasterVolume);
+    }
+
+    public static void SetMasterVolume(float volume)
+    {
+        if (float.IsNaN(volume) || float.IsInfinity(volume)) return;
+        MasterVolume = Mathf.Clamp01(volume);
+        PlayerPrefs.SetFloat("MasterVolume", MasterVolume);
+        PlayerPrefs.Save();
+        ApplyMasterAudio();
+    }
+
+    public static void SetMuted(bool muted)
+    {
+        IsMuted = muted;
+        PlayerPrefs.SetInt("IsMuted", muted ? 1 : 0);
+        PlayerPrefs.Save();
+        ApplyMasterAudio();
+    }
+
+    public static void SetTooltipsEnabled(bool enabled)
+    {
+        TooltipsEnabled = enabled;
+        PlayerPrefs.SetInt("TooltipsEnabled", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    // Explicit preference allowlist: never delete scores or achievement data.
+    public static void ResetPreferences()
+    {
+        string[] keys = {
+            "CardTheme", "VisualTheme", "MusicVolume", "SfxVolume",
+            "MasterVolume", "IsMuted", "TooltipsEnabled", "Fullscreen",
+            "ShowCardsAtStart", "UseTopRightSettingsButton", "Language"
+        };
+        foreach (string key in keys) PlayerPrefs.DeleteKey(key);
+        PerformanceManager.ResetPreferences();
+        PlayerPrefs.Save();
+        LoadSettings();
     }
 
     public static void SetMusicVolume(float volume)

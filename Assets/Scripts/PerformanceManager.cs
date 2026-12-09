@@ -41,6 +41,17 @@ public static class PerformanceManager
         FPSCounter.ApplyPreferences();
     }
 
+    public static void ResetPreferences()
+    {
+        PlayerPrefs.DeleteKey(WindowsKey);
+        PlayerPrefs.DeleteKey(AndroidKey);
+        PlayerPrefs.DeleteKey(ShowFpsKey);
+        PlayerPrefs.DeleteKey(FpsCornerKey);
+        PlayerPrefs.Save();
+        ApplySavedFrameRate();
+        FPSCounter.ApplyPreferences();
+    }
+
     public static bool IsAndroid => Application.platform == RuntimePlatform.Android;
     private static bool editorPhonePreview;
     private static bool UseAndroidOptions => IsAndroid || (Application.isEditor && editorPhonePreview);

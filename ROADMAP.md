@@ -58,12 +58,13 @@ Durum: Geliştiriliyor.
 
 ### A1 — Ayarlar ve Arayüz
 
-- [ ] Ayarları varsayılana döndürme; skor ve başarımları koruma.
-- [ ] Ana ses seviyesi kontrolü.
-- [ ] Ses seviyelerini koruyan genel sessize alma seçeneği.
-- [ ] Tooltip açma ve kapatma seçeneği.
-- [ ] Sürüm bilgisinin Application.version üzerinden gösterilmesi.
-- [ ] Tüm ayarların tek panelde, düzenli ve erişilebilir gösterilmesi.
+- [x] Ayarları varsayılana döndürme; skor ve başarımları koruma.
+- [x] Ana ses seviyesi kontrolü.
+- [x] Ses seviyelerini koruyan genel sessize alma seçeneği.
+- [x] Tooltip açma ve kapatma seçeneği.
+- [x] Sürüm bilgisinin Application.version üzerinden gösterilmesi.
+- [x] Tüm ayarların tek panelde, düzenli ve erişilebilir gösterilmesi.
+- [x] Varsayılan görünümün karanlık tema yapılması.
 
 ### A2 — Ana Menü
 

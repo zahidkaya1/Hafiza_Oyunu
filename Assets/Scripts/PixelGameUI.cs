@@ -32,6 +32,18 @@ public class PixelGameUI : MonoBehaviour
     private Rect lastSafe;
     private VisualTheme lastTheme;
     private TooltipManager pixelTooltips;
+    private Slider masterSlider;
+    private Toggle muteToggle, tooltipsToggle;
+    private TMP_Text masterLabel, masterValue, muteLabel, tooltipsLabel, settingsVersion, settingsResetNote;
+    private readonly TMP_Text[] settingsHeadings = new TMP_Text[4];
+    private readonly Image[] settingsGroups = new Image[4];
+    private Button settingsResetButton;
+    private Graphic settingsResetLabel;
+    private float resetConfirmUntil;
+    private static readonly string[] SettingsGroupKeys = {
+        "settings.group_appearance", "settings.group_audio",
+        "settings.group_performance", "settings.group_game"
+    };
     private TMP_Dropdown fpsDropdown;
     private TMP_Text fpsLabel, fpsCaption, fpsItemLabel, fpsArrow;
     private Image fpsDropdownImage, fpsTemplateImage, fpsItemImage, fpsCheck;
@@ -206,6 +218,7 @@ public class PixelGameUI : MonoBehaviour
             CreateSettingsTitleDivider();
             CreateFpsSelector();
             CreateFpsCounterSettings();
+            CreateExtraSettings();
             CreateDifficultyCards();
             // Score and achievement panels are built on their first opening.
             CreateGear();
@@ -332,11 +345,14 @@ public class PixelGameUI : MonoBehaviour
         bool open=popup && popup.gameObject.activeSelf;
         if(open && !fpsSettingsWasOpen)
         {
+            RefreshExtraSettings();
             RefreshFpsOptions();
             RefreshFpsCounterSettings();
         }
         if(!open && fpsSettingsWasOpen)
         {
+            resetConfirmUntil=0f;
+            RefreshExtraSettings();
             if(fpsDropdown) fpsDropdown.Hide();
             if(fpsCornerDropdown) fpsCornerDropdown.Hide();
         }
@@ -375,6 +391,11 @@ public class PixelGameUI : MonoBehaviour
         if(menu)
         {
             SyncSettingsModal();
+            if(resetConfirmUntil>0f && Time.unscaledTime>=resetConfirmUntil)
+            {
+                resetConfirmUntil=0f;
+                RefreshExtraSettings();
+            }
             if(scoreResetBackdrop && scoreResetBackdrop.gameObject.activeSelf &&
                 (!Get("ScoresPanel") || !Get("ScoresPanel").gameObject.activeInHierarchy))
                 CloseScoreResetModal();
@@ -460,7 +481,8 @@ public class PixelGameUI : MonoBehaviour
         {
             var panel=Get(name);
             if(!panel) continue;
-            float scale=Mathf.Min(preferredScale,(safeRoot.rect.width-24)/Mathf.Max(1,panel.rect.width));
+            float preferred=name=="SettingsPopupPanel" ? 1f : preferredScale;
+            float scale=Mathf.Min(preferred,(safeRoot.rect.width-24)/Mathf.Max(1,panel.rect.width));
             if(name=="DifficultyPanel" || name=="SettingsPopupPanel" || (name=="ScoresPanel" && scoreTableReady) || (name=="AchievementsPanel" && achievementsReady))
             {
                 // Scale the entire dialog, not individual controls, to fit the safe area.
@@ -1275,37 +1297,182 @@ public class PixelGameUI : MonoBehaviour
 
     private void LayoutSettings(float width,float height)
     {
-        // A central two-column dialog keeps all controls reachable on a short landscape screen.
-        Place("SettingsPopupPanel",0,0,1000,704);
-        Place("SettingsTitleText",0,274,600,50);
-        var popup=Get("SettingsPopupPanel");
-        if(popup)
-            Place("PixelSettingsTitleDivider",0,241,Mathf.Max(1,popup.rect.width-96),3);
-        Place("LanguageTitleText",-240,216,420,36);
-        Place("TurkishLanguageButton",-350,160,200,58); Place("EnglishLanguageButton",-130,160,200,58);
-        Place("CardThemeTitleText",-240,102,420,36);
-        string[] themes={"ShapesThemeButton","AnimalsThemeButton","FruitsThemeButton","EmojisThemeButton"};
-        for(int i=0;i<4;i++) Place(themes[i],i%2==0?-350:-130,48-i/2*70,200,58);
-        Place("VisualThemeTitleText",-240,-88,420,36);
-        Place("LightThemeButton",-350,-142,200,58); Place("DarkThemeButton",-130,-142,200,58);
-        Place("MusicVolumeLabelText",225,216,360,36); Place("MusicVolumeSlider",200,160,300,36);
-        Place("MusicVolumeValueText",395,160,70,36);
-        Place("SfxVolumeLabelText",225,102,360,36); Place("SfxVolumeSlider",200,48,300,36);
-        Place("SfxVolumeValueText",395,48,70,36);
-        // Stage 11: mobile uses the existing Phone profile (including Editor overrides).
-        // Visibility is presentation-only; keep the saved desktop fullscreen preference.
+        Place("SettingsPopupPanel",0,0,1120,704);
+        Place("SettingsTitleText",0,307,600,48);
+        Place("PixelSettingsTitleDivider",0,274,1040,3);
+
         bool phone=PhoneLayout;
+
+        // Four groups with consistent inner margins.
+        for(int i=0;i<4;i++)
+        {
+            float x=i%2==0 ? -267 : 267;
+            float y=i<2 ? 116 : -160;
+            float h=i<2 ? 294 : 222;
+
+            if(settingsGroups[i])
+                Place(settingsGroups[i].rectTransform,x,y,516,h);
+
+            if(settingsHeadings[i])
+                Place(settingsHeadings[i].rectTransform,
+                    x,y+h/2-25,472,36);
+        }
+
+        // Appearance and language.
+        Place("LanguageTitleText",-421,181,152,36);
+        Place("TurkishLanguageButton",-258,181,146,46);
+        Place("EnglishLanguageButton",-100,181,146,46);
+
+        Place("CardThemeTitleText",-267,137,460,32);
+
+        string[] themes={
+            "ShapesThemeButton",
+            "AnimalsThemeButton",
+            "FruitsThemeButton",
+            "EmojisThemeButton"
+        };
+
+        for(int i=0;i<4;i++)
+            Place(themes[i],
+                -267+(i%2==0?-119:119),
+                96-i/2*52,216,44);
+
+        Place("VisualThemeTitleText",-421,-6,152,36);
+        Place("LightThemeButton",-258,-6,146,42);
+        Place("DarkThemeButton",-100,-6,146,42);
+
+        // Audio: identical label, slider and value columns.
+        if(masterLabel)
+            Place(masterLabel.rectTransform,108,181,160,36);
+
+        if(masterSlider)
+            Place(masterSlider.transform as RectTransform,
+                312,181,218,36);
+
+        if(masterValue)
+            Place(masterValue.rectTransform,470,181,64,36);
+
+        Place("MusicVolumeLabelText",108,123,160,36);
+        Place("MusicVolumeSlider",312,123,218,36);
+        Place("MusicVolumeValueText",470,123,64,36);
+
+        Place("SfxVolumeLabelText",108,65,160,36);
+        Place("SfxVolumeSlider",312,65,218,36);
+        Place("SfxVolumeValueText",470,65,64,36);
+
+        // Normalize the geometry of all three sliders.
+        Slider musicSlider=Get("MusicVolumeSlider")
+            ? Get("MusicVolumeSlider").GetComponent<Slider>()
+            : null;
+
+        Slider sfxSlider=Get("SfxVolumeSlider")
+            ? Get("SfxVolumeSlider").GetComponent<Slider>()
+            : null;
+
+        foreach(var slider in new[]{
+            masterSlider,musicSlider,sfxSlider
+        })
+        {
+            if(!slider) continue;
+
+            var bg=slider.transform.Find("Background")
+                as RectTransform;
+
+            if(bg)
+            {
+                Stretch(bg,Vector2.zero,Vector2.one);
+                bg.offsetMin=new Vector2(11,10);
+                bg.offsetMax=new Vector2(-11,-10);
+            }
+
+            if(slider.fillRect)
+            {
+                var area=slider.fillRect.parent as RectTransform;
+
+                if(area && area!=slider.transform)
+                {
+                    Stretch(area,Vector2.zero,Vector2.one);
+                    area.offsetMin=new Vector2(11,10);
+                    area.offsetMax=new Vector2(-11,-10);
+                    slider.fillRect.offsetMin=Vector2.zero;
+                    slider.fillRect.offsetMax=Vector2.zero;
+                }
+            }
+
+            if(slider.handleRect)
+            {
+                var area=slider.handleRect.parent as RectTransform;
+
+                if(area && area!=slider.transform)
+                {
+                    Stretch(area,
+                        new Vector2(0,.5f),
+                        new Vector2(1,.5f));
+
+                    area.offsetMin=new Vector2(11,0);
+                    area.offsetMax=new Vector2(-11,0);
+
+                    slider.handleRect.sizeDelta=
+                        new Vector2(22,32);
+
+                    slider.handleRect.anchoredPosition=
+                        Vector2.zero;
+                }
+            }
+        }
+
+        if(muteToggle)
+            Place(muteToggle.transform as RectTransform,
+                267,5,460,46);
+
+        // Performance.
+        if(fpsLabel)
+            Place(fpsLabel.rectTransform,-397,-119,200,42);
+
+        if(fpsDropdown)
+            Place(fpsDropdown.transform as RectTransform,
+                -140,-119,200,42);
+
+        if(showFpsToggle)
+            Place(showFpsToggle.transform as RectTransform,
+                -267,-168,460,46);
+
+        if(fpsCornerLabel)
+            Place(fpsCornerLabel.rectTransform,
+                -397,-217,200,42);
+
+        if(fpsCornerDropdown)
+            Place(fpsCornerDropdown.transform as RectTransform,
+                -140,-217,200,42);
+
+        // Game and interface.
         var fullscreen=Get("FullscreenToggle");
-        Place(fullscreen,240,-28,390,44);
+
+        Place(fullscreen,267,-119,460,46);
+
         if(fullscreen && fullscreen.gameObject.activeSelf==phone)
             fullscreen.gameObject.SetActive(!phone);
-        Place("ShowCardsAtStartToggle",240,phone ? -50f : -86f,390,phone ? 54f : 44f);
-        Place("CloseSettingsButton",0,-316,320,56);
-        if(showFpsToggle) Place(showFpsToggle.transform as RectTransform,-240,-205,420,phone ? 54f : 44f);
-        if(fpsCornerLabel) Place(fpsCornerLabel.rectTransform,-351,-261,198,44);
-        if(fpsCornerDropdown) Place(fpsCornerDropdown.transform as RectTransform,-130,-261,210,44);
-        if(fpsLabel) Place(fpsLabel.rectTransform,130,phone ? -120f : -144f,180,44);
-        if(fpsDropdown) Place(fpsDropdown.transform as RectTransform,340,phone ? -120f : -144f,210,44);
+
+        Place("ShowCardsAtStartToggle",
+            267,phone ? -135 : -168,460,46);
+
+        if(tooltipsToggle)
+            Place(tooltipsToggle.transform as RectTransform,
+                267,phone ? -196 : -217,460,46);
+
+        // Footer with additional bottom padding.
+        if(settingsResetButton)
+            Place(settingsResetButton.transform as RectTransform,
+                -344,-309,320,46);
+
+        if(settingsResetNote)
+            Place(settingsResetNote.rectTransform,0,-298,330,26);
+
+        if(settingsVersion)
+            Place(settingsVersion.rectTransform,0,-324,250,22);
+
+        Place("CloseSettingsButton",344,-309,320,46);
+
         var settingsPopup=Get("SettingsPopupPanel");
         if(settingsPopup) foreach(var toggle in settingsPopup.GetComponentsInChildren<Toggle>(true))
         {
@@ -1983,6 +2150,142 @@ public class PixelGameUI : MonoBehaviour
         elements.Add("PixelSettingsTitleDivider",divider.rectTransform);
     }
 
+    private void CreateExtraSettings()
+    {
+        var popup=Get("SettingsPopupPanel");
+        if(!popup || masterSlider) return;
+        for(int i=0;i<4;i++)
+        {
+            settingsGroups[i]=CreateHudImage(popup,"PixelSettingsGroup"+i);
+            settingsGroups[i].transform.SetAsFirstSibling();
+            settingsHeadings[i]=CreateFpsText(popup,"PixelSettingsGroupTitle"+i,23,TextAlignmentOptions.Center);
+        }
+        masterLabel=CreateFpsText(popup,"PixelMasterVolumeLabel",23,TextAlignmentOptions.Center);
+        masterValue=CreateFpsText(popup,"PixelMasterVolumeValue",22,TextAlignmentOptions.Center);
+        var root=new GameObject("PixelMasterSlider",typeof(RectTransform)).GetComponent<RectTransform>();
+        root.SetParent(popup,false);
+        var background=CreateHudImage(root,"Background");
+        Stretch(background.rectTransform,Vector2.zero,Vector2.one);
+        background.raycastTarget=true;
+        background.rectTransform.offsetMin=new Vector2(11,10);
+        background.rectTransform.offsetMax=new Vector2(-11,-10);
+
+        var fillArea=new GameObject("Fill Area",typeof(RectTransform)).GetComponent<RectTransform>();
+        fillArea.SetParent(root,false);
+        Stretch(fillArea,Vector2.zero,Vector2.one);
+        fillArea.offsetMin=new Vector2(11,10);
+        fillArea.offsetMax=new Vector2(-11,-10);
+        var fill=CreateHudImage(fillArea,"Fill");
+        Stretch(fill.rectTransform,Vector2.zero,Vector2.one);
+
+        var handleArea=new GameObject("Handle Slide Area",typeof(RectTransform)).GetComponent<RectTransform>();
+        handleArea.SetParent(root,false);
+        Stretch(handleArea,Vector2.zero,Vector2.one);
+        handleArea.offsetMin=new Vector2(11,0);
+        handleArea.offsetMax=new Vector2(-11,0);
+        var handle=CreateHudImage(handleArea,"Handle");
+        Place(handle.rectTransform,0,0,22,32);
+        handle.raycastTarget=true;
+        masterSlider=root.gameObject.AddComponent<Slider>();
+        masterSlider.fillRect=fill.rectTransform;
+        masterSlider.handleRect=handle.rectTransform;
+        masterSlider.targetGraphic=handle;
+        masterSlider.minValue=0f;
+        masterSlider.maxValue=1f;
+        masterSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
+        masterSlider.onValueChanged.AddListener(value=>{
+            GameSettings.SetMasterVolume(value);
+            masterValue.text=Mathf.RoundToInt(GameSettings.MasterVolume*100f).ToString();
+        });
+
+        muteToggle=CreateExtraToggle(popup,"PixelMuteToggle",out muteLabel);
+        muteToggle.onValueChanged.AddListener(GameSettings.SetMuted);
+        tooltipsToggle=CreateExtraToggle(popup,"PixelTooltipsToggle",out tooltipsLabel);
+        tooltipsToggle.onValueChanged.AddListener(value=>{
+            GameSettings.SetTooltipsEnabled(value);
+            if(pixelTooltips) pixelTooltips.ApplyPreference();
+        });
+        settingsVersion=CreateFpsText(popup,"PixelSettingsVersion",18,TextAlignmentOptions.Center);
+        settingsResetNote=CreateFpsText(popup,"PixelSettingsResetNote",18,TextAlignmentOptions.Center);
+        var resetImage=CreateHudImage(popup,"PixelSettingsReset");
+        resetImage.raycastTarget=true;
+        settingsResetButton=resetImage.gameObject.AddComponent<Button>();
+        settingsResetButton.targetGraphic=resetImage;
+        settingsResetLabel=CreateFpsText(resetImage.transform,"Label",26,TextAlignmentOptions.Center);
+        settingsResetButton.onClick.AddListener(OnSettingsResetClicked);
+        RefreshExtraSettings();
+    }
+
+    private static Toggle CreateExtraToggle(RectTransform parent,string name,out TMP_Text label)
+    {
+        var root=CreateHudImage(parent,name);
+        root.color=Color.clear;
+        root.raycastTarget=true;
+        var toggle=root.gameObject.AddComponent<Toggle>();
+        var bg=CreateHudImage(root.transform,"Background");
+        bg.raycastTarget=true;
+        var check=CreateHudImage(bg.transform,"Checkmark");
+        check.sprite=PixelUiSkin.Checkmark;
+        check.preserveAspect=true;
+        toggle.targetGraphic=bg;
+        toggle.graphic=check;
+        label=CreateFpsText(root.transform,"Label",21,TextAlignmentOptions.MidlineLeft);
+        return toggle;
+    }
+
+    private void OnSettingsResetClicked()
+    {
+        if(resetConfirmUntil<=0f || Time.unscaledTime>=resetConfirmUntil)
+        {
+            resetConfirmUntil=Time.unscaledTime+6f;
+            RefreshExtraSettings();
+            return;
+        }
+        resetConfirmUntil=0f;
+        var manager=FindFirstObjectByType<MenuManager>();
+        if(manager) manager.ResetSettingsToDefaults();
+        RefreshFpsOptions();
+        RefreshFpsCounterSettings();
+        RefreshExtraSettings();
+    }
+
+    private void RefreshExtraSettings()
+    {
+        if(!masterSlider) return;
+        for(int i=0;i<4;i++)
+            if(settingsHeadings[i]) settingsHeadings[i].text=TooltipManager.Translate(SettingsGroupKeys[i]);
+        masterLabel.text=TooltipManager.Translate("settings.master_volume");
+        masterSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
+        masterValue.text=Mathf.RoundToInt(GameSettings.MasterVolume*100f).ToString();
+        muteLabel.text=TooltipManager.Translate("settings.mute");
+        muteToggle.SetIsOnWithoutNotify(GameSettings.IsMuted);
+        tooltipsLabel.text=TooltipManager.Translate("settings.tooltips");
+        tooltipsToggle.SetIsOnWithoutNotify(GameSettings.TooltipsEnabled);
+        settingsVersion.text="v"+Application.version;
+        settingsResetNote.text=TooltipManager.Translate("settings.reset_note");
+        if(settingsResetLabel)
+            SetScoreLabel(settingsResetLabel,TooltipManager.Translate(resetConfirmUntil>0f ?
+                "settings.reset_confirm" : "settings.reset_defaults"),PixelUiSkin.Ink);
+    }
+
+    private void ApplyExtraSettingsSkin(bool dark)
+    {
+        if(!masterSlider) return;
+        Color heading=dark ? PixelUiSkin.Gold : (Color)new Color32(92,52,132,255);
+        for(int i=0;i<4;i++)
+        {
+            if(settingsGroups[i])
+                PixelUiSkin.Panel(settingsGroups[i],dark ? new Color32(51,37,87,255) : new Color32(239,226,252,255));
+            if(settingsHeadings[i])
+            {
+                settingsHeadings[i].color=heading;
+                PixelUiSkin.SetFont(settingsHeadings[i],PixelUiSkin.TextWeight.Bold);
+            }
+        }
+        if(settingsResetButton) PixelUiSkin.Button(settingsResetButton,PixelUiSkin.Lavender);
+        RefreshExtraSettings();
+    }
+
     private void CreateFpsSelector()
     {
         var popup=Get("SettingsPopupPanel");
@@ -2330,6 +2633,7 @@ public class PixelGameUI : MonoBehaviour
         ApplyTypography();
         ApplyFpsSkin(dark);
         ApplyFpsCounterSkin(dark);
+        ApplyExtraSettingsSkin(dark);
         if(pixelTooltips) pixelTooltips.RefreshRaycasts();
 
         SyncSettingsModal();
@@ -2349,6 +2653,10 @@ public class PixelGameUI : MonoBehaviour
         if(menu)
         {
             AddTooltip("ShowCardsAtStartToggle","settings.show_cards","tooltip.show_cards_start");
+            if(masterSlider) pixelTooltips.Register(masterSlider.gameObject,"settings.master_volume","tooltip.master_volume");
+            if(muteToggle) pixelTooltips.Register(muteToggle.gameObject,"settings.mute","tooltip.mute");
+            if(tooltipsToggle) pixelTooltips.Register(tooltipsToggle.gameObject,"settings.tooltips","tooltip.tooltips");
+            if(settingsResetButton) pixelTooltips.Register(settingsResetButton.gameObject,"settings.reset_defaults","tooltip.reset_defaults");
             if(fpsLabel) pixelTooltips.Register(fpsLabel.gameObject,"settings.fps_limit","tooltip.fps_limit");
             if(showFpsToggle) pixelTooltips.Register(showFpsToggle.gameObject,"settings.show_fps","tooltip.show_fps");
             if(fpsCornerLabel) pixelTooltips.Register(fpsCornerLabel.gameObject,"settings.fps_corner","tooltip.fps_corner");
