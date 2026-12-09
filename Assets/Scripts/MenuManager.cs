@@ -333,18 +333,15 @@ public class MenuManager : MonoBehaviour
             : T("common.locked");
 
         string nameKey = AchievementManager.GetAchievementNameKey(achievementKey);
-        string descKey = AchievementManager.GetAchievementDescriptionKey(achievementKey);
 
         string achievementName = string.IsNullOrEmpty(nameKey)
             ? AchievementManager.GetAchievementName(achievementKey)
             : T(nameKey);
 
-        string achievementDescription = string.IsNullOrEmpty(descKey)
-            ? AchievementManager.GetAchievementDescription(achievementKey)
-            : T(descKey);
+        string achievementDescription = AchievementManager.GetVisibleDescription(achievementKey);
 
         return "[" + statusText + "] " + achievementName + "\n" +
-               achievementDescription;
+               achievementDescription + (unlocked ? "\n" + AchievementManager.GetUnlockDateLabel(achievementKey) : "");
     }
 
     public void OpenScoresPanel()
@@ -403,7 +400,8 @@ public class MenuManager : MonoBehaviour
         int easyScore = PlayerPrefs.GetInt("BestScore_Kolay - 3x4", 0);
         int mediumScore = PlayerPrefs.GetInt("BestScore_Orta - 4x5", 0);
         int hardScore = PlayerPrefs.GetInt("BestScore_Zor - 4x6", 0);
-        int veryHardScore = PlayerPrefs.GetInt("BestScore_Çok Zor - 4x7", PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0));
+        int veryHardScore = Mathf.Max(0, PlayerPrefs.GetInt("BestScore_Çok Zor - 4x7", 0),
+            PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0));
 
         bool customTable = PixelGameUI.RefreshScoreTable(easyScore, mediumScore, hardScore, veryHardScore);
         if (customTable)
@@ -863,27 +861,40 @@ public class MenuManager : MonoBehaviour
 
     public void StartEasyGame()
     {
-        StartGameScene(3, 4, "Kolay - 3x4", 45f, 18);
+        StartGameScene(3, 4, "Kolay - 3x4", 45f, 18, 0);
     }
 
     public void StartMediumGame()
     {
-        StartGameScene(4, 5, "Orta - 4x5", 70f, 30);
+        StartGameScene(4, 5, "Orta - 4x5", 70f, 30, 1);
     }
 
     public void StartHardGame()
     {
-        StartGameScene(4, 6, "Zor - 4x6", 85f, 36);
+        StartGameScene(4, 6, "Zor - 4x6", 85f, 36, 2);
     }
 
     public void StartVeryHardGame()
     {
-        StartGameScene(4, 7, "Çok Zor - 4x7", 105f, 44);
+        StartGameScene(4, 7, "Çok Zor - 4x7", 105f, 44, 3);
+    }
+
+    public void StartQuickGame()
+    {
+        if (sceneLoading || !mainButtonsPanel || !mainButtonsPanel.activeInHierarchy) return;
+        GameSettings.SelectedGameMode = GameSettings.LastPlayedMode;
+        switch (GameSettings.LastPlayedDifficultyIndex)
+        {
+            case 0: StartEasyGame(); break;
+            case 2: StartHardGame(); break;
+            case 3: StartVeryHardGame(); break;
+            default: StartMediumGame(); break;
+        }
     }
 
     // Accept only the first difficulty selection during a scene transition.
     private void StartGameScene(int rows, int columns, string difficultyName,
-        float timeLimit, int moveLimit)
+        float timeLimit, int moveLimit, int difficultyIndex)
     {
         if (sceneLoading) return;
 
@@ -907,13 +918,16 @@ public class MenuManager : MonoBehaviour
             {
                 sceneLoading = false;
                 Debug.LogError("Main sahnesi için yükleme başlatılamadı.");
+                return;
             }
         }
         catch (System.Exception exception)
         {
             sceneLoading = false;
             Debug.LogException(exception);
+            return;
         }
+        GameSettings.RememberPlayedGame(GameSettings.SelectedGameMode, difficultyIndex);
     }
 
     public void ExitGame()

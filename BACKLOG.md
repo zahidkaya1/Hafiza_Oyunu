@@ -9,7 +9,7 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 - [x] Git değişikliklerinin son kontrolü.
 - [x] GitHub v1.1.1 Release oluşturulması.
 
-## v1.1.2 — Aktif Geliştirme Görevleri
+## v1.1.2 — Tamamlanan Geliştirmeler ve Yayın Görevleri
 
 ### A0 — Unity Editor Güncellemesi
 
@@ -32,55 +32,60 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 
 ### A2 — Ana Menü
 
-- [ ] Nasıl oynanır ekranı.
-- [ ] Oyun modlarının açıklamaları.
-- [ ] Zorluk seviyelerinin açıklamaları.
-- [ ] Son seçilen oyun modu ve zorluğun hatırlanması.
-- [ ] Hızlı oyun başlatma seçeneği.
+- [x] Nasıl oynanır ekranı.
+- [x] Oyun modlarının açıklamaları.
+- [x] Zorluk seviyelerinin açıklamaları.
+- [x] Son başlatılan oyun modu ve zorluğun hatırlanması.
+- [x] Hızlı oyun başlatma seçeneği.
 
 ### A3 — Oyun Akışı
 
-- [ ] Tekrar oynama sisteminin iyileştirilmesi.
-- [ ] Yeniden başlatma onayı.
-- [ ] Ana menüye dönüş onayı.
-- [ ] Oyun modu ve zorluğun oyun ekranında gösterilmesi.
-- [ ] Uygulama arka plana alındığında otomatik duraklatma.
+- [x] Tekrar oynama sisteminin iyileştirilmesi.
+- [x] Yeniden başlatma onayı.
+- [x] Ana menüye dönüş onayı.
+- [x] Oyun modu ve zorluğun oyun ekranında gösterilmesi.
+- [x] Uygulama arka plana alındığında otomatik duraklatma.
 
 ### A4 — Eğitim ve Erişilebilirlik
 
-- [ ] İlk oyun için öğretici sistem.
-- [ ] Klavye kısayolları (ESC, H, R, F11, F3, M).
-- [ ] Renk dışında görsel ayırt etme ve erişilebilirlik iyileştirmeleri.
+- [x] İlk oyun için öğretici sistem.
+- [x] Klavye kısayolları (ESC, H, R, F11, F3, M).
+- [x] Renk dışında görsel ayırt etme ve erişilebilirlik iyileştirmeleri.
 
 ### A5 — Skor ve Rekor Sistemi
 
-- [ ] Yeni rekor bildirimi.
-- [ ] Önceki rekorla karşılaştırma.
+- [x] Yeni rekor bildirimi.
+- [x] Önceki rekorla karşılaştırma.
 
 ### A6 — Başarım Sistemi
 
-- [ ] Kilitli başarım açıklamalarını gizleme seçeneği.
-- [ ] Başarım kazanma tarihlerinin kaydedilmesi.
+- [x] Kilitli başarım açıklamalarını gizleme seçeneği.
+- [x] Başarım kazanma tarihlerinin kaydedilmesi.
 - Eski başarımlara doğrulanamayan tarihler atanmayacaktır.
 
 ### A7 — MemoryMZ Markalaşması
 
-- [ ] MemoryMZ marka kimliğinin oyun içine uygulanması.
+- [x] MemoryMZ marka kimliğinin oyun içine uygulanması.
 - [x] Oyun adının belirlenmesi.
 - [x] itch.io için görsel marka tasarımı.
-- [ ] Oyun içi başlık ve açılış ekranlarının güncellenmesi.
-- [ ] Uygulama ikonlarının değerlendirilmesi.
-- [ ] Product Name ve veri kalıcılığı uyumluluğunun kontrolü.
-- [ ] README, dağıtım dosyaları ve depo adının değerlendirilmesi.
+- [x] Oyun içi başlık ve açılış ekranlarının güncellenmesi.
+- [x] Uygulama ikonlarının değerlendirilmesi.
+- [x] Product Name ve veri kalıcılığı uyumluluğunun kontrolü.
+- [x] Türkçe README ve dağıtım dosyalarının MemoryMZ adına uyarlanması.
+- [ ] İngilizce README güncellemesi.
+- [ ] GitHub depo adının değiştirilmesinin değerlendirilmesi (mevcut adres korunuyor).
 - [ ] Resmî marka tescili ve isim uygunluğu araştırması.
-- [ ] Mevcut Android paket kimliği ve imzalama anahtarının korunması.
+- [x] Mevcut Android paket kimliği ve imzalama anahtarının korunması.
+- [x] Windows (26/26) ve Android (26/26) son sürüm testleri, deneysel Web build ve testleri.
+- [x] Windows ZIP, Android APK ve Web ZIP paketleri.
+- [ ] Git güvenlik kontrolü, commit/push, GitHub v1.1.2 Release ve itch.io güncellemesi.
 
-## Animasyon ve Oyun Hissiyatı
+## v1.1.3 — Animasyon ve Oyun Hissiyatı (taslak)
 
 - [ ] Başlangıç geri sayımı.
 - [ ] Kart açılma ve kapanma animasyonları.
 - [ ] Başarılı eşleşme efektleri.
-- [ ] Kazanma efektleri.
+- [ ] Kazanma ve kaybetme efektleri.
 - [ ] Mobil titreşim.
 - [ ] Efektleri kapatma seçeneği.
 
@@ -155,7 +160,8 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 - [ ] Açılış ve sahne geçiş sürelerinin ölçülmesi.
 - [ ] Bellek kullanımının karşılaştırılması.
 - [ ] Otomatik test altyapısının değerlendirilmesi.
-- [ ] Eski oyuncu verileri için regresyon testleri.
+- [x] v1.1.2 Windows ve Android eski oyuncu verileri için regresyon testleri.
+- [ ] Sonraki sürümlerde kayıt uyumluluğu regresyon testlerinin tekrarlanması.
 - [ ] Kod mimarisinin aşamalı iyileştirilmesi.
 - [ ] Güncel ekran görüntülerinin hazırlanması.
 - [ ] Build ve paketleme işlemlerinin otomatikleştirilmesi.

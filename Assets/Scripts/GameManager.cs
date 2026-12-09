@@ -82,6 +82,16 @@ public class GameManager : MonoBehaviour
     [SerializeField] private Text pauseButtonLegacyText;
 
     private bool isPaused;
+    // A3: keep the in-progress board and its scaled coroutines intact.
+    private bool a3BoardReady, appSuspended, focusLost, autoPaused;
+    private bool pausedBeforeConfirmation;
+    private int confirmationKind; // 0 none, 1 restart, 2 main menu
+    public int HudConfirmationKind => confirmationKind;
+    public bool HudAutoPaused => autoPaused;
+    public bool AcceptGameplayShortcuts => a3BoardReady && !sceneLoading && !initializingBoard &&
+        !appSuspended && !focusLost;
+    public Sprite TutorialSampleSprite => activeSprites != null && activeSprites.Count > 0
+        ? activeSprites[0] : null;
     private bool sceneLoading;
     private bool initializingBoard;
     private PixelGameUI pixelUI;
@@ -101,6 +111,7 @@ public class GameManager : MonoBehaviour
     private int score;
 
     private int bestScore;
+    private int previousBestScore;
     private bool isNewBestScore;
 
     private float timeLimit;
@@ -126,6 +137,14 @@ public class GameManager : MonoBehaviour
     public int HudResultScore => score;
     public int HudBestScore => GetBestScore();
     public bool HudNewBestScore => isNewBestScore;
+    public int HudPreviousBestScore => previousBestScore;
+    public bool HudHadPreviousRecord => previousBestScore > 0;
+    public int HudScoreDifference => score - previousBestScore;
+    // Use the pre-save snapshot, not the record already updated in PlayerPrefs.
+    public string HudRecordStatusKey => isNewBestScore
+        ? (HudHadPreviousRecord ? "game.new_record" : "result.first_record")
+        : !HudHadPreviousRecord ? "result.no_record"
+        : HudScoreDifference == 0 ? "result.record_equal" : "result.record_below";
     public float HudElapsedTime => elapsedTime;
     public int HudMoveCount => moveCount;
     public int HudMoveLimit => moveLimit;
@@ -223,9 +242,20 @@ public class GameManager : MonoBehaviour
         yield return null;
         if (sceneLoading) yield break;
 
+        // Tutorial uses a separate demo, before any real card or preview is created.
+        if (pixelUI && PlayerPrefs.GetInt("A4TutorialCompleted", 0) != 1 &&
+            pixelUI.OpenFirstGameTutorial())
+        {
+            while (pixelUI && pixelUI.FirstGameTutorialOpen && !sceneLoading)
+                yield return null;
+            if (sceneLoading) yield break;
+        }
+
         ApplyGridLayout();
         initializingBoard = false;
         CreateBoard(false);
+        a3BoardReady = true;
+        ApplyBackgroundPause();
         UpdateHintUI();
     }
 
@@ -371,12 +401,19 @@ public class GameManager : MonoBehaviour
 
     private int GetBestScore()
     {
-        return PlayerPrefs.GetInt(GetBestScoreKey(), 0);
+        int saved = Mathf.Max(0, PlayerPrefs.GetInt(GetBestScoreKey(), 0));
+        // The original 7x4 board used a different key. Never replace its record
+        // with a lower 4x7 score; both keys remain readable.
+        if (IsVeryHardDifficulty())
+            saved = Mathf.Max(saved, PlayerPrefs.GetInt("BestScore_Çok Zor - 7x4", 0),
+                PlayerPrefs.GetInt("BestScore_Çok Zor - 4x7", 0));
+        return saved;
     }
 
     private bool SaveBestScoreIfNeeded(int currentScore)
     {
         int savedBestScore = GetBestScore();
+        previousBestScore = savedBestScore;
 
         if (currentScore > savedBestScore)
         {
@@ -402,7 +439,7 @@ public class GameManager : MonoBehaviour
         if (force || tenths != lastDisplayedTimeTenths)
         {
             lastDisplayedTimeTenths = tenths;
-            cachedTimerText = T("game.time") + "\n" +
+            cachedTimerText = (remainingTime <= 10f ? "! " : "") + T("game.time") + "\n" +
                 (tenths / 10f).ToString("F1") + " " +
                 T("game.second_short");
         }
@@ -494,7 +531,7 @@ public class GameManager : MonoBehaviour
         {
             if (timeText != null)
             {
-                timeText.text = T("game.you") + "\n" + player1Score;
+                timeText.text = (currentPlayer == 1 ? "> " : "") + T("game.you") + "\n" + player1Score;
             }
 
             if (moveText != null)
@@ -506,7 +543,7 @@ public class GameManager : MonoBehaviour
 
             if (scoreText != null)
             {
-                scoreText.text = T("game.bot") + "\n" + player2Score;
+                scoreText.text = (currentPlayer == 2 ? "> " : "") + T("game.bot") + "\n" + player2Score;
             }
 
             return;
@@ -514,7 +551,7 @@ public class GameManager : MonoBehaviour
 
         if (timeText != null)
         {
-            timeText.text = T("game.player1") + "\n" + player1Score;
+            timeText.text = (currentPlayer == 1 ? "> " : "") + T("game.player1") + "\n" + player1Score;
         }
 
         if (moveText != null)
@@ -528,7 +565,7 @@ public class GameManager : MonoBehaviour
 
         if (scoreText != null)
         {
-            scoreText.text = T("game.player2") + "\n" + player2Score;
+            scoreText.text = (currentPlayer == 2 ? "> " : "") + T("game.player2") + "\n" + player2Score;
         }
     }
 
@@ -1025,6 +1062,8 @@ public class GameManager : MonoBehaviour
         }
 
         yield return new WaitForSeconds(0.25f);
+
+        while (isPaused && !gameEnded && !sceneLoading) yield return null;
         if (gameEnded) yield break;
 
         if (first.id == second.id)
@@ -1056,6 +1095,8 @@ public class GameManager : MonoBehaviour
             if (matchedPairs >= totalPairs)
             {
                 yield return new WaitForSeconds(0.4f);
+                while (isPaused && !gameEnded && !sceneLoading) yield return null;
+                if (gameEnded || sceneLoading) yield break;
                 EndGame();
                 yield break;
             }
@@ -1065,8 +1106,12 @@ public class GameManager : MonoBehaviour
             wrongMatchCount++;
 
             PlaySound(mismatchSound);
+            first.SetMismatchIndicator();
+            second.SetMismatchIndicator();
 
             yield return WaitWithMismatchShake();
+
+            while (isPaused && !gameEnded && !sceneLoading) yield return null;
             if (gameEnded) yield break;
 
             if (first != null)
@@ -1120,6 +1165,8 @@ public class GameManager : MonoBehaviour
         inputLocked = true;
 
         yield return new WaitForSeconds(GetBotThinkDelay());
+
+        while (isPaused && !gameEnded && !sceneLoading) yield return null;
 
         if (gameEnded || !gameStarted || isPaused || currentPlayer != 2)
         {
@@ -1196,6 +1243,8 @@ public class GameManager : MonoBehaviour
         RememberCard(first);
 
         yield return new WaitForSeconds(GetBotSecondCardDelay());
+
+        while (isPaused && !gameEnded && !sceneLoading) yield return null;
 
         if (gameEnded || !gameStarted || isPaused || currentPlayer != 2)
         {
@@ -1611,9 +1660,14 @@ public class GameManager : MonoBehaviour
                 {
                     int usedHints = Mathf.Max(0, initialHintCount - hintCount);
 
-                    string recordText = isNewBestScore
-                        ? "\n" + T("game.new_record")
-                        : "\n" + T("game.best_score") + ": " + bestScore;
+                    var culture = System.Globalization.CultureInfo.GetCultureInfo(
+                        GameSettings.SelectedLanguage == Language.English ? "en-US" : "tr-TR");
+                    string recordText = "\n" + T(HudRecordStatusKey) +
+                        "\n" + T("result.previous_record") + ": " +
+                        (HudHadPreviousRecord ? previousBestScore.ToString("N0", culture) : "-") +
+                        "  |  " + T("result.score_difference") + ": " +
+                        (HudHadPreviousRecord ? HudScoreDifference.ToString("+#,0;-#,0;0", culture) : "-") +
+                        "\n" + T("game.best_score") + ": " + bestScore.ToString("N0", culture);
 
                     gameOverInfoText.text =
                         T("game.difficulty") + ": " + GetLocalizedDifficultyName() + "\n" +
@@ -1742,6 +1796,8 @@ public class GameManager : MonoBehaviour
 
         yield return new WaitForSeconds(previewDuration);
 
+        while (isPaused && !gameEnded && !sceneLoading) yield return null;
+
         foreach (Card card in allCards)
         {
             if (card != null && !card.IsMatched)
@@ -1786,6 +1842,7 @@ public class GameManager : MonoBehaviour
         moveCount = 0;
         score = 0;
         bestScore = GetBestScore();
+        previousBestScore = bestScore;
         isNewBestScore = false;
 
         initialHintCount = GetHintCountByDifficulty();
@@ -1980,6 +2037,8 @@ public class GameManager : MonoBehaviour
 
         yield return new WaitForSeconds(hintShowDuration);
 
+        while (isPaused && !gameEnded && !sceneLoading) yield return null;
+
         if (matchingClosedCard != null && !matchingClosedCard.IsMatched)
         {
             matchingClosedCard.ShowBack();
@@ -2046,6 +2105,8 @@ public class GameManager : MonoBehaviour
 
         yield return new WaitForSeconds(hintShowDuration);
 
+        while (isPaused && !gameEnded && !sceneLoading) yield return null;
+
         if (firstHintCard != null && !firstHintCard.IsMatched)
         {
             firstHintCard.ShowBack();
@@ -2080,7 +2141,9 @@ public class GameManager : MonoBehaviour
 
         for (int i = boardParent.childCount - 1; i >= 0; i--)
         {
-            Destroy(boardParent.GetChild(i).gameObject);
+            var oldCard = boardParent.GetChild(i).gameObject;
+            oldCard.SetActive(false);
+            Destroy(oldCard);
         }
     }
 
@@ -2097,10 +2160,76 @@ public class GameManager : MonoBehaviour
     {
         StopAllCoroutines();
         ResetMismatchShake();
+        a3BoardReady = false;
+        if (isPaused) Time.timeScale = 1f;
     }
+
+    private void OnApplicationPause(bool paused)
+    {
+        appSuspended = paused;
+        ApplyBackgroundPause();
+    }
+
+    private void OnApplicationFocus(bool focused)
+    {
+        focusLost = !focused;
+        ApplyBackgroundPause();
+    }
+
+    private void ApplyBackgroundPause()
+    {
+        if (!a3BoardReady || sceneLoading || initializingBoard || gameEnded ||
+            (!appSuspended && !focusLost)) return;
+        // Never resume automatically when the application regains focus.
+        if (confirmationKind != 0)
+        {
+            autoPaused = true;
+            return;
+        }
+        if (!isPaused)
+        {
+            autoPaused = true;
+            PauseGame();
+        }
+    }
+
+    private void RequestConfirmation(int kind)
+    {
+        if (sceneLoading || initializingBoard || confirmationKind != 0) return;
+        if (!pixelUI || !pixelUI.PrepareGameConfirmation())
+        {
+            Debug.LogWarning("Game confirmation UI unavailable. Current game preserved.");
+            return;
+        }
+        pausedBeforeConfirmation = isPaused;
+        confirmationKind = kind;
+        if (!isPaused) PauseGame();
+        pixelUI.RefreshGameFlowModal();
+    }
+
+    public void CancelGameConfirmation()
+    {
+        if (confirmationKind == 0 || sceneLoading) return;
+        confirmationKind = 0;
+        if (!pausedBeforeConfirmation && !autoPaused && !appSuspended && !focusLost)
+            ResumeGame();
+        if (pixelUI) pixelUI.RefreshGameFlowModal();
+    }
+
+    public void ConfirmGameAction()
+    {
+        if (confirmationKind == 0 || sceneLoading || initializingBoard) return;
+        if (appSuspended || focusLost) return;
+        int action = confirmationKind;
+        confirmationKind = 0;
+        if (action == 1) RestartGameInternal();
+        else if (action == 2) GoToMainMenuInternal();
+        if (pixelUI) pixelUI.RefreshGameFlowModal();
+    }
+
     public void TogglePause()
     {
-        if (sceneLoading || initializingBoard) return;
+        if (sceneLoading || initializingBoard || confirmationKind != 0) return;
 
         if (gameEnded)
         {
@@ -2134,6 +2263,8 @@ public class GameManager : MonoBehaviour
 
     private void ResumeGame()
     {
+        if (appSuspended || focusLost || confirmationKind != 0) return;
+        autoPaused = false;
         isPaused = false;
         Time.timeScale = 1f;
 
@@ -2162,6 +2293,13 @@ public class GameManager : MonoBehaviour
     }
 
     public void GoToMainMenu()
+    {
+        if (sceneLoading || initializingBoard || confirmationKind != 0) return;
+        if (gameEnded) GoToMainMenuInternal();
+        else RequestConfirmation(2);
+    }
+
+    private void GoToMainMenuInternal()
     {
         if (sceneLoading) return;
 
@@ -2199,11 +2337,23 @@ public class GameManager : MonoBehaviour
 
     public void RestartGame()
     {
+        if (sceneLoading || initializingBoard || confirmationKind != 0) return;
+        if (gameEnded) RestartGameInternal();
+        else RequestConfirmation(1);
+    }
+
+    private void RestartGameInternal()
+    {
         if (sceneLoading || initializingBoard) return;
+        initializingBoard = true;
 
         StopAllCoroutines();
+        botTurnCoroutine = null;
+        deferredLayoutCoroutine = null;
         ResetMismatchShake();
 
+        autoPaused = false;
+        confirmationKind = 0;
         isPaused = false;
         Time.timeScale = 1f;
 
@@ -2232,5 +2382,8 @@ public class GameManager : MonoBehaviour
         SetupGameModeUI();
         ApplyGridLayout();
         CreateBoard();
+        initializingBoard = false;
+        ApplyBackgroundPause();
+        UpdateHintUI();
     }
 }

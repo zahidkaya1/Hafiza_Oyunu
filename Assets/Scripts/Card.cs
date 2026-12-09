@@ -23,6 +23,65 @@ public class Card : MonoBehaviour
     private Button btn;
     private GameManager gm;
     private Coroutine flipCoroutine;
+    private RectTransform stateBadge;
+    private Image stateBadgeBackground;
+    private RectTransform stateStrokeA, stateStrokeB;
+
+    // Geometric marks do not depend on font glyphs or the card theme.
+    private static RectTransform CreateStateGraphic(Transform parent, string name, Color color)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var image = go.GetComponent<Image>();
+        image.color = color;
+        image.raycastTarget = false;
+        return image.rectTransform;
+    }
+
+    private static void SetStroke(RectTransform r, float x, float y, float width, float angle)
+    {
+        r.anchorMin = new Vector2(x - width * .5f, y - .065f);
+        r.anchorMax = new Vector2(x + width * .5f, y + .065f);
+        r.offsetMin = r.offsetMax = Vector2.zero;
+        r.localRotation = Quaternion.Euler(0f, 0f, angle);
+    }
+
+    private void ShowStateIndicator(bool matched)
+    {
+        if (!stateBadge)
+        {
+            stateBadge = CreateStateGraphic(transform, "A4CardState", Color.white);
+            stateBadge.anchorMin = new Vector2(.69f, .69f);
+            stateBadge.anchorMax = new Vector2(.97f, .97f);
+            stateBadge.offsetMin = stateBadge.offsetMax = Vector2.zero;
+            stateBadgeBackground = stateBadge.GetComponent<Image>();
+            stateStrokeA = CreateStateGraphic(stateBadge, "StrokeA", Color.white);
+            stateStrokeB = CreateStateGraphic(stateBadge, "StrokeB", Color.white);
+        }
+        stateBadgeBackground.color = matched ? new Color32(24, 94, 58, 255) : new Color32(133, 31, 57, 255);
+        if (matched)
+        {
+            SetStroke(stateStrokeA, .31f, .42f, .36f, -45f);
+            SetStroke(stateStrokeB, .59f, .53f, .63f, 48f);
+        }
+        else
+        {
+            SetStroke(stateStrokeA, .5f, .5f, .72f, 45f);
+            SetStroke(stateStrokeB, .5f, .5f, .72f, -45f);
+        }
+        stateBadge.SetAsLastSibling();
+        stateBadge.gameObject.SetActive(true);
+    }
+
+    private void ClearStateIndicator()
+    {
+        if (stateBadge) stateBadge.gameObject.SetActive(false);
+    }
+
+    public void SetMismatchIndicator()
+    {
+        if (!IsMatched) ShowStateIndicator(false);
+    }
 
     private void Awake()
     {
@@ -41,7 +100,7 @@ public class Card : MonoBehaviour
 
         if (gm == null)
         {
-            Debug.LogError("GameManager bulunamadý! Sahneye GameManager objesi ve GameManager scripti ekli mi?");
+            Debug.LogError("GameManager bulunamadï¿½! Sahneye GameManager objesi ve GameManager scripti ekli mi?");
             return;
         }
 
@@ -75,6 +134,7 @@ public class Card : MonoBehaviour
     public void ShowBack()
     {
         if (IsMatched) return;
+        ClearStateIndicator();
 
         IsFlipped = false;
 
@@ -171,6 +231,7 @@ public class Card : MonoBehaviour
 
     private void ShowBackInstant()
     {
+        ClearStateIndicator();
         IsFlipped = false;
 
         if (flipCoroutine != null)
@@ -211,6 +272,7 @@ public class Card : MonoBehaviour
     {
         IsMatched = true;
         ShowFrontInstant();
+        ShowStateIndicator(true);
 
         if (btn != null)
             btn.interactable = false;

@@ -26,6 +26,42 @@ public static class AchievementManager
     public const string FifthWin = "Achievement_FifthWin";
 
     private const string TotalWins = "Progress_TotalWins";
+    private const string UnlockDateSuffix = "_UnlockDate";
+
+    private static string A6Text(string key, string tr, string en)
+    {
+        var language = LanguageManager.Instance;
+        if (language != null)
+        {
+            string value = language.GetText(key);
+            if (!string.IsNullOrEmpty(value) && value != key) return value;
+        }
+        return GameSettings.SelectedLanguage == Language.English ? en : tr;
+    }
+
+    // The local calendar date is captured once, with a culture-independent storage format.
+    public static string GetUnlockDateLabel(string key)
+    {
+        if (!HasAchievement(key)) return "";
+        string raw = PlayerPrefs.GetString(key + UnlockDateSuffix, "");
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        if (!System.DateTime.TryParseExact(raw, "yyyy-MM-dd", invariant,
+            System.Globalization.DateTimeStyles.None, out var date))
+            return A6Text("achievements.date_unknown", "Tarih bilinmiyor", "Date unknown");
+
+        string formatted = GameSettings.SelectedLanguage == Language.English
+            ? date.ToString("MMM d, yyyy", System.Globalization.CultureInfo.GetCultureInfo("en-US"))
+            : date.ToString("dd.MM.yyyy", invariant);
+        return A6Text("achievements.date_unlocked", "Kazanıldı", "Unlocked") + ": " + formatted;
+    }
+
+    // All player-facing descriptions, including tooltips, must respect this preference.
+    public static string GetVisibleDescription(string key)
+    {
+        if (!HasAchievement(key) && GameSettings.HideLockedAchievementDescriptions)
+            return A6Text("achievements.hidden_description", "Gizli başarım açıklaması", "Hidden achievement description");
+        return GetAchievementDescription(key);
+    }
 
     private const string WonEasy = "Progress_WonEasy";
     private const string WonMedium = "Progress_WonMedium";
@@ -80,6 +116,8 @@ public static class AchievementManager
         }
 
         PlayerPrefs.SetInt(key, 1);
+        PlayerPrefs.SetString(key + UnlockDateSuffix, System.DateTime.Now.ToString(
+            "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture));
         PlayerPrefs.Save();
 
         Debug.Log("Başarım açıldı: " + GetAchievementName(key));
@@ -198,6 +236,7 @@ public static class AchievementManager
         foreach (string achievementKey in AllAchievements)
         {
             PlayerPrefs.DeleteKey(achievementKey);
+            PlayerPrefs.DeleteKey(achievementKey + UnlockDateSuffix);
         }
 
         PlayerPrefs.DeleteKey(TotalWins);

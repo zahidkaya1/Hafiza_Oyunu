@@ -2,6 +2,56 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
+## [1.1.2] - 2026-12-09 (yayın adayı)
+
+Kullanıcı deneyimi, veri uyumluluğu ve MemoryMZ markalaşması güncellemesi.
+
+### Eklendi
+
+- Ana ses seviyesi, genel sessize alma ve tooltip açma/kapama seçenekleri.
+- Skor ve başarımları koruyan ayar sıfırlama, otomatik sürüm bilgisi ve dört kategorili tek ayarlar paneli.
+- Nasıl oynanır ekranı, oyun modu ve zorluk açıklamaları, son başlatılan oyun tercihlerinin saklanması ve hızlı oyun.
+- Tekrar oynama, yeniden başlatma ve ana menüye dönüş onayları; oyun modu ve zorluk göstergesi.
+- Arka plana geçildiğinde otomatik duraklatma ve manuel devam.
+- İlk oyun eğitimi ve masaüstü kısayolları (ESC, H, R, F11, F3, M).
+- Renge ek olarak eşleşme işaretleri, kritik süre ve aktif oyuncu göstergeleri.
+- Yeni rekor bildirimi ve önceki rekorla karşılaştırma.
+- Kilitli başarım açıklamalarını gizleme seçeneği ve kazanılma tarihi bilgisi.
+- MemoryMZ marka logosu, açılış ekranı, uygulama ve Android adaptif ikonları.
+- Windows için tek seferlik otomatik PlayerPrefs kayıt aktarımı.
+
+### Değiştirildi ve İyileştirildi
+
+- Unity 6000.0.17f1 sürümünden Unity 6.3 LTS (6000.3.30f1) sürümüne geçildi.
+- Yeni oyuncular için varsayılan görünüm karanlık tema oldu; mevcut tercihler korundu.
+- Başarımlarda tarih bilgisi yoksa "Tarih bilinmiyor" gösterilir; sıfırlama başarımları, tarihleri ve ilerlemeyi temizler.
+- Eski 7 × 4 çok zor skor anahtarı da okunur; 4 × 4 orta skor kaydı 4 × 5 skoruna karıştırılmaz.
+- Windows kayıt aktarımı eski Registry alanını silmez, yeni değerlerin üzerine yazmaz; 4 ve 8 baytlık ses verileri desteklenir.
+- Android paket kimliği ve imzalama anahtarı korundu; Version Code 3 olarak hedeflendi ve güncelleme testi başarılı oldu.
+- Windows, Android ve deneysel Web profilleri MemoryMZ v1.1.2 için güncellendi.
+
+### Test ve Dağıtım
+
+- 25/25 ana geliştirme tamamlandı (A0–A7; varsayılan karanlık tema ek iyileştirmedir).
+- A1–A7 ve Windows/Android sürüm testleri: 226/226 başarılı; geliştiricinin manuel onayına dayanır.
+- A0 Unity geçişi: Editor 14/14, Windows 12/12, Android 15/15; yukarıdaki toplama dahil değildir.
+- Editor aktarımı 23, Windows aktarımı 19 kayıtla doğrulandı; Android mevcut APK üzerine güncellendi.
+- Deneysel Web build ve genel testler tamamlandı; sayısal test adedi raporlanmadı.
+- Windows ve Web ZIP yapısı kontrol edildi; üç dağıtım paketi hazır.
+- GitHub Release ve itch.io v1.1.2 yüklemeleri yayın adayı aşamasında beklemektedir.
+
+| Platform | Dosya | Boyut |
+| --- | --- | ---: |
+| Windows x64 | MemoryMZ-v1.1.2-Windows-x64.zip | 40,50 MiB |
+| Android ARM64 | MemoryMZ-v1.1.2-Android.apk | 34,83 MiB |
+| WebGL (deneysel) | MemoryMZ-v1.1.2-Web.zip | 14,13 MiB |
+
+### Bilinen Sınırlamalar ve Sonraki Sürüm
+
+- Web desteği deneysel; çıkış butonu davranışı, özel HTML şablonu, mobil tarayıcı desteği ve tarayıcı uyarıları v1.2.0 kapsamında değerlendirilecek.
+- Marka tescili doğrulanmadı; ekran görüntülerinin ve İngilizce README'nin güncellenmesi yayın kontrolünde ele alınacak.
+- v1.1.3: başlangıç geri sayımı, kart animasyonları, eşleşme ve sonuç efektleri, mobil titreşim, efekt ayarları. Kapsam taslaktır.
+
 ## [1.1.1] - 2026-12-08
 
 Bu sürüm performans, optimizasyon, platform uyumluluğu ve

@@ -31,6 +31,36 @@ public static class GameSettings
 {
     public static GameMode SelectedGameMode = GameMode.SinglePlayer;
 
+    // Last launched match, not the currently browsed menu selection.
+    private const string LastModeKey = "LastPlayedGameMode";
+    private const string LastDifficultyKey = "LastPlayedDifficultyIndex";
+    public static GameMode LastPlayedMode
+    {
+        get
+        {
+            int raw = PlayerPrefs.GetInt(LastModeKey, (int)GameMode.SinglePlayer);
+            return System.Enum.IsDefined(typeof(GameMode), raw)
+                ? (GameMode)raw : GameMode.SinglePlayer;
+        }
+    }
+    public static int LastPlayedDifficultyIndex
+    {
+        get
+        {
+            int raw = PlayerPrefs.GetInt(LastDifficultyKey, 1);
+            return raw >= 0 && raw < 4 ? raw : 1;
+        }
+    }
+    public static bool HasLastPlayedGame => PlayerPrefs.HasKey(LastModeKey) && PlayerPrefs.HasKey(LastDifficultyKey);
+
+    public static void RememberPlayedGame(GameMode mode, int difficultyIndex)
+    {
+        if (!System.Enum.IsDefined(typeof(GameMode), mode) || difficultyIndex < 0 || difficultyIndex > 3) return;
+        PlayerPrefs.SetInt(LastModeKey, (int)mode);
+        PlayerPrefs.SetInt(LastDifficultyKey, difficultyIndex);
+        PlayerPrefs.Save();
+    }
+
     public static int Rows = 4;
     public static int Columns = 5;
     public static string DifficultyName = "Orta - 4x5";
@@ -46,6 +76,7 @@ public static class GameSettings
     public static float MasterVolume = 1f;
     public static bool IsMuted = false;
     public static bool TooltipsEnabled = true;
+    public static bool HideLockedAchievementDescriptions = false;
     public static float MusicVolume = 0.8f;
     public static float SfxVolume = 0.8f;
     public static bool IsFullscreen = false;
@@ -63,6 +94,7 @@ public static class GameSettings
         wasCorrupted |= LoadFloatSetting("MasterVolume", 1f, out MasterVolume);
         wasCorrupted |= LoadBoolSetting("IsMuted", false, out IsMuted);
         wasCorrupted |= LoadBoolSetting("TooltipsEnabled", true, out TooltipsEnabled);
+        wasCorrupted |= LoadBoolSetting("HideLockedAchievementDescriptions", false, out HideLockedAchievementDescriptions);
         wasCorrupted |= LoadFloatSetting("MusicVolume", 0.8f, out MusicVolume);
         wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
 
@@ -180,13 +212,20 @@ public static class GameSettings
         PlayerPrefs.Save();
     }
 
+    public static void SetHideLockedAchievementDescriptions(bool hidden)
+    {
+        HideLockedAchievementDescriptions = hidden;
+        PlayerPrefs.SetInt("HideLockedAchievementDescriptions", hidden ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
     // Explicit preference allowlist: never delete scores or achievement data.
     public static void ResetPreferences()
     {
         string[] keys = {
             "CardTheme", "VisualTheme", "MusicVolume", "SfxVolume",
             "MasterVolume", "IsMuted", "TooltipsEnabled", "Fullscreen",
-            "ShowCardsAtStart", "UseTopRightSettingsButton", "Language"
+            "ShowCardsAtStart", "UseTopRightSettingsButton", "Language", "HideLockedAchievementDescriptions"
         };
         foreach (string key in keys) PlayerPrefs.DeleteKey(key);
         PerformanceManager.ResetPreferences();

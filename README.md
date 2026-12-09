@@ -1,28 +1,28 @@
 <div align="center">
-  <img src="Assets/Icons/AppIcon.png" width="128" alt="Hafıza Oyunu uygulama ikonu" />
-  <h1>Hafıza Oyunu</h1>
+  <img src="Assets/Icons/AppIcon.png" width="128" alt="MemoryMZ uygulama ikonu" />
+  <h1>MemoryMZ</h1>
   <p><strong>Kartları keşfet. Çiftleri eşleştir. Hafızanı zorla.</strong></p>
-  <p>Unity ve C# ile geliştirilen, pixel art tasarımlı, Windows ve Android destekli hafıza oyunu.</p>
+  <p>Unity ve C# ile geliştirilen, pixel art tasarımlı, Windows ve Android destekli, deneysel Web sürümü bulunan hafıza oyunu.</p>
   <p>
-    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.1-7950B4?style=for-the-badge" alt="Sürüm 1.1.1" />
-    <img src="https://img.shields.io/badge/Unity-6-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6" />
+    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.2-7950B4?style=for-the-badge" alt="Sürüm 1.1.2" />
+    <img src="https://img.shields.io/badge/Unity-6.3%20LTS-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6.3 LTS" />
     <img src="https://img.shields.io/badge/C%23-.NET-7950B4?style=for-the-badge" alt="C#" />
-    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android-EFBB32?style=for-the-badge" alt="Windows ve Android" />
+    <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20%7C%20Web%20(Experimental)-EFBB32?style=for-the-badge" alt="Windows, Android ve deneysel Web" />
   </p>
   <p><strong>Türkçe</strong> · <a href="README.en.md">English</a></p>
   <p>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
   </p>
   <p><a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases">Tüm sürümler</a> · <a href="CHANGELOG.md">Değişiklik günlüğü</a></p>
-  <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Hafıza Oyunu karanlık tema ana menüsü" />
+  <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Önceki sürümün karanlık tema ana menüsü" />
 </div>
 
 ## Oyun hakkında
 
-Hafıza Oyunu, kapalı kartların konumlarını hatırlayarak eşleşen çiftleri bulmaya dayanan bir 2D hafıza oyunudur. Tek başına zaman ve hamle sınırlarına karşı yarışabilir, aynı cihazda bir arkadaşınla oynayabilir veya botla rekabet edebilirsin.
+MemoryMZ (önceki adı Hafıza Oyunu), kapalı kartların konumlarını hatırlayarak eşleşen çiftleri bulmaya dayanan bir 2D hafıza oyunudur. Tek başına zaman ve hamle sınırlarına karşı yarışabilir, aynı cihazda bir arkadaşınla oynayabilir veya botla rekabet edebilirsin.
 
-**v1.1.1**, performans ve optimizasyon odaklı bir güncellemedir. FPS kontrolü, mobil arayüz iyileştirmeleri, yeniden dengelenen orta zorluk seviyesi ve sadeleştirilen ayarlar ekranı sunar.
+**v1.1.2**, kullanıcı deneyimi ve markalaşma odaklıdır. Unity 6.3 LTS geçişi, MemoryMZ kimliği, hızlı oyun, ilk oyun eğitimi, klavye kısayolları, rekor karşılaştırması, başarım tarihleri ve gelişmiş ayarlar sunar. Windows ve Android yükseltme testlerinde eski oyuncu kayıtları korunmuştur. Deneysel Web build de hazırlanmış ve test edilmiştir.
 
 | Oyun modları | Zorluk seviyeleri | Kart temaları | Başarımlar | Diller |
 | :---: | :---: | :---: | :---: | :---: |
@@ -30,7 +30,7 @@ Hafıza Oyunu, kapalı kartların konumlarını hatırlayarak eşleşen çiftler
 
 ## Ekran görüntüleri
 
-> Bazı ekran görüntüleri önceki sürümden alınmıştır. Güncel sürümde orta zorluk ve ayarlar ekranı farklılık gösterebilir.
+> Ekran görüntüleri önceki sürümlerden alınmış olabilir. MemoryMZ markası, ana menü, ayarlar, skor ve başarım ekranları güncel sürümde farklılık gösterebilir.
 
 ### Windows
 
@@ -89,33 +89,54 @@ Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk
 - **Özelleştirme:** Şekiller, hayvanlar, meyveler ve emojiler; aydınlık ve karanlık görünüm; Türkçe ve İngilizce.
 - **Oynanış:** Başlangıç kart ön izlemesi, ipucu geri sayımı, yanlış eşleşmede kart titremesi ve yumuşak renk geçişli süre çubuğu.
 - **İlerleme:** 21 başarım, başarım filtreleri, en iyi skorlar ve kalıcı oyuncu tercihleri.
-- **Ses:** Bağımsız müzik ve efekt ses seviyesi kontrolleri.
+- **Ses:** Ana ses seviyesi, bağımsız müzik ve efekt kontrolleri, seviyeleri koruyan genel sessize alma.
 - **Platform uyumluluğu:** Windows'ta fare, tam ekran ve pencere modu; Android'de dokunmatik giriş, yatay ekran ve uzun basma ile tooltip.
 
 - **Performans:** FPS sınırı, isteğe bağlı FPS göstergesi, FPS göstergesi konumu ve performans odaklı optimizasyonlar.
-- **Ayarlar:** Ana menünün sağ üstünde sabit ayarlar butonu ve merkezde açılan ayarlar penceresi.
+- **Ayarlar:** Tek panelde dört kategori, tooltip açma/kapama, sürüm bilgisi ve skorları/başarımları koruyan varsayılan ayarlara dönüş; yeni oyuncular için karanlık tema.
+- **Ana menü:** Nasıl oynanır ekranı, mod ve zorluk açıklamaları, son başlatılan oyun bilgisi ve hızlı oyun.
+- **Oyun akışı:** Tekrar oynama, yeniden başlatma ve ana menüye dönme onayları, mod/zorluk göstergesi, arka plana geçildiğinde otomatik duraklatma.
+- **Eğitim ve erişilebilirlik:** İlk oyun eğitimi, renk dışında eşleşme işaretleri ve masaüstü kısayolları.
+- **Skor ve başarımlar:** Önceki rekorla karşılaştırma, yeni rekor bildirimi, kilitli başarım açıklamalarını gizleme ve kazanılma tarihleri. Eski başarım tarihleri bilinmiyorsa tarih uydurulmaz.
+- **Marka ve kayıt uyumluluğu:** MemoryMZ logo ve ikonları, Windows'ta tek seferlik otomatik PlayerPrefs aktarımı; Android paket kimliği ve imza korunur.
+
+## Masaüstü kısayolları
+
+| Tuş | İşlev |
+| --- | --- |
+| ESC | Duraklat / devam et veya açık onayı iptal et |
+| H | İpucu |
+| R | Yeniden başlatma onayı |
+| F11 | Tam ekran (Windows) |
+| F3 | FPS göstergesi |
+| M | Genel sessize alma |
 
 ## İndirme ve kurulum
 
+> v1.1.2 paketleri hazırdır. Aşağıdaki sürüme özel bağlantılar GitHub Release yayımlandığında etkin olacaktır.
+
 | Platform | Paket | Boyut (yaklaşık) |
 | --- | --- | ---: |
-| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Windows-x64.zip) | 37,32 MB |
-| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.1/HafizaOyunu-v1.1.1-Android.apk) | 33,2 MB |
+| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Windows-x64.zip) | 40,50 MiB |
+| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Android.apk) | 34,83 MiB |
+| WebGL (deneysel) | [Web ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Web.zip) | 14,13 MiB |
 
-**Windows:** ZIP dosyasını bir klasöre tamamen çıkar ve `Hafıza Oyunu.exe` dosyasını çalıştır. EXE'yi arşiv içinden çalıştırma; diğer build dosyalarını aynı klasörde tut. Windows 10/11 64 bit hedeflenmiştir.
+**Windows:** ZIP dosyasını bir klasöre tamamen çıkar ve `MemoryMZ.exe` dosyasını çalıştır. EXE'yi arşiv içinden çalıştırma; diğer build dosyalarını aynı klasörde tut. Windows 10/11 64 bit hedeflenmiştir.
 
-**Android:** APK dosyasını Android 8.0 (API 26) veya üzeri, ARM64 destekli cihazına aktar ve yükle. Gerekirse kullandığın dosya yöneticisine bilinmeyen uygulama yükleme izni ver; kurulumdan sonra izni kapatabilirsin. Bu paket GitHub üzerinden doğrudan dağıtım içindir.
+**Android:** APK dosyasını Android 8.0 (API 26) veya üzeri, ARM64 destekli cihazına aktar ve yükle. Gerekirse kullandığın dosya yöneticisine bilinmeyen uygulama yükleme izni ver; kurulumdan sonra izni kapatabilirsin. Bu paket GitHub üzerinden doğrudan dağıtım içindir. Eski sürümden geçerken uygulamayı kaldırmadan güncelle; Windows kayıtları ilk açılışta otomatik aktarılır.
+
+**WebGL (deneysel):** [itch.io test sayfası](https://zahidkaya1.itch.io/memorymz) şu anda kısıtlı erişimlidir. ZIP içeriğini uyumlu bir web sunucusunda çalıştırmak gerekir; mobil tarayıcı desteği ve özel Web şablonu v1.2.0 hedefidir.
 
 ## Teknik yapı
 
 | Teknoloji | Kullanım |
 | --- | --- |
-| Unity 6000.0.17f1 | Oyun motoru ve platform build'leri |
+| Unity 6000.3.30f1 LTS | Oyun motoru ve platform build'leri |
 | C# | Oyun mantığı, bot, skor ve başarım sistemleri |
 | Unity UI (UGUI) / TextMeshPro | Arayüz, pixel art yazı tipi ve dinamik yerleşim |
 | Unity Input System | Fare ve dokunmatik giriş, tooltip etkileşimi |
 | PlayerPrefs | Yerel ayar, skor ve başarım kayıtları |
-| Mono / IL2CPP | Windows / Android derleme altyapıları |
+| Mono / IL2CPP / WebAssembly | Windows / Android / deneysel Web derleme altyapıları |
 | Git / GitHub | Sürüm kontrolü ve dağıtım |
 
 ## Kaynaktan çalıştırma
@@ -125,7 +146,7 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 ```
 
 1. Unity Hub üzerinden klonlanan proje klasörünü ekle.
-2. Unity `6000.0.17f1` sürümüyle aç.
+2. Unity `6000.3.30f1` (LTS) sürümüyle aç.
 3. `Assets/Scenes/MainMenu.unity` sahnesini aç ve Play'e bas.
 4. Android build almak için Android Build Support, SDK, NDK ve OpenJDK modülleri kurulu olmalıdır. Kendi imzalama anahtarını kullan.
 
@@ -134,7 +155,9 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 - [x] **v1.0.0** — İlk Windows sürümü.
 - [x] **v1.1.0** — Pixel art arayüz, Android desteği ve oynanış iyileştirmeleri.
 - [x] **v1.1.1** — Performans, FPS sistemi, mobil arayüz ve oynanış dengesi.
-- [ ] **v1.1.2** — Kullanıcı deneyimi iyileştirmeleri.
+- [x] **v1.1.2** — Kullanıcı deneyimi, Unity 6.3 LTS ve MemoryMZ markalaşması (geliştirme ve testler tamamlandı).
+- [ ] **v1.1.3** — Oyun hissiyatı, animasyon ve efektler.
+- [ ] **v1.2.0** — Resmî Web desteği ve çoklu platform hedefleri.
 - [ ] **Gelecek sürümler** — Yeni oyun mekanikleri, özelleştirme, istatistikler ve çevrim içi oyun.
 
 ### Proje belgeleri

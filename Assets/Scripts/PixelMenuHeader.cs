@@ -6,6 +6,7 @@ using UnityEngine.UI;
 public class PixelMenuHeader : MonoBehaviour
 {
     private Image title;
+    private static Sprite brandLogo;
     private readonly List<Image> cardFrames = new List<Image>();
     private Language language;
     private static readonly Dictionary<Language, Sprite> TitleSprites = new Dictionary<Language, Sprite>(2);
@@ -31,18 +32,18 @@ public class PixelMenuHeader : MonoBehaviour
     {
         var header=parent.gameObject.AddComponent<PixelMenuHeader>();
         header.title=MakeImage(parent,"PixelTitle");
-        SetRect(header.title.rectTransform,0,44,610,76);
+        SetRect(header.title.rectTransform,0,39,610,106);
         string[] names={"Cat","Strawberry","Smile"};
         for(int i=0;i<3;i++)
         {
             var card=MakeImage(parent,"HeaderCard"+names[i]);
-            SetRect(card.rectTransform,(i-1)*114,-46,88,88);
+            SetRect(card.rectTransform,(i-1)*100,-52,76,76);
             header.cardFrames.Add(card);
 
             var image=MakeImage(card.transform,"Header"+names[i]);
             if(!MenuArt[i]) MenuArt[i]=Resources.Load<Sprite>("MenuArt/"+names[i]);
             image.sprite=MenuArt[i];
-            SetRect(image.rectTransform,0,0,66,66);
+            SetRect(image.rectTransform,0,0,58,58);
         }
         header.RefreshTitle();
         header.RefreshTheme();
@@ -75,7 +76,32 @@ public class PixelMenuHeader : MonoBehaviour
     private void RefreshTitle()
     {
         language=GameSettings.SelectedLanguage;
-        string text=language==Language.English ? "MEMORY GAME" : "HAFIZA OYUNU";
+        if (!brandLogo)
+        {
+            var texture = Resources.Load<Texture2D>("Branding/MemoryMZLogo");
+
+            if (texture)
+            {
+                brandLogo = Sprite.Create(
+                    texture,
+                    new Rect(0, 0, texture.width, texture.height),
+                    Vector2.one * 0.5f,
+                    100f,
+                    0,
+                    SpriteMeshType.FullRect
+                );
+
+                brandLogo.name = "MemoryMZ Logo";
+            }
+        }
+
+        if (brandLogo)
+        {
+            title.sprite = brandLogo;
+            return;
+        }
+
+        string text = "MEMORYMZ";
         // Reuse the same bitmap on scene return and language changes.
         Language cacheKey=language==Language.English ? Language.English : Language.Turkish;
         if(TitleSprites.TryGetValue(cacheKey,out var cached) && cached)

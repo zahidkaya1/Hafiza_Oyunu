@@ -1,0 +1,2145 @@
+fileFormatVersion: 2
+guid: 89309b25e7b69be4da128a976bd598b0
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: 8248562946493878494
+    second: MemoryMZLogo_0
+  - first:
+      213: -8907570911694582163
+    second: MemoryMZLogo_1
+  - first:
+      213: 6455501212755474033
+    second: MemoryMZLogo_2
+  - first:
+      213: 8006277117975982422
+    second: MemoryMZLogo_3
+  - first:
+      213: -2619640363797999274
+    second: MemoryMZLogo_4
+  - first:
+      213: 4452856332066417201
+    second: MemoryMZLogo_5
+  - first:
+      213: -535517941890334516
+    second: MemoryMZLogo_6
+  - first:
+      213: -9149626450352338793
+    second: MemoryMZLogo_7
+  - first:
+      213: -815597934179095653
+    second: MemoryMZLogo_8
+  - first:
+      213: -7157943902560158543
+    second: MemoryMZLogo_9
+  - first:
+      213: -7712847615679212846
+    second: MemoryMZLogo_10
+  - first:
+      213: 4769667906062878678
+    second: MemoryMZLogo_11
+  - first:
+      213: -539159493124749181
+    second: MemoryMZLogo_12
+  - first:
+      213: 8490057963861092577
+    second: MemoryMZLogo_13
+  - first:
+      213: -9149141439386380542
+    second: MemoryMZLogo_14
+  - first:
+      213: 4010310136513806608
+    second: MemoryMZLogo_15
+  - first:
+      213: -5190332460811447214
+    second: MemoryMZLogo_16
+  - first:
+      213: -1197838354568563778
+    second: MemoryMZLogo_17
+  - first:
+      213: 4525760645350473893
+    second: MemoryMZLogo_18
+  - first:
+      213: 4211872698682387230
+    second: MemoryMZLogo_19
+  - first:
+      213: 8355591195910433092
+    second: MemoryMZLogo_20
+  - first:
+      213: 1074633855407527783
+    second: MemoryMZLogo_21
+  - first:
+      213: 5894928407343614415
+    second: MemoryMZLogo_22
+  - first:
+      213: 3855679431145742548
+    second: MemoryMZLogo_23
+  - first:
+      213: -324074148450316617
+    second: MemoryMZLogo_24
+  - first:
+      213: 4163095614471670112
+    second: MemoryMZLogo_25
+  - first:
+      213: 1701784577929183256
+    second: MemoryMZLogo_26
+  - first:
+      213: -1508503997463855387
+    second: MemoryMZLogo_27
+  - first:
+      213: -6582551389106288456
+    second: MemoryMZLogo_28
+  - first:
+      213: -1914363450538750728
+    second: MemoryMZLogo_29
+  - first:
+      213: 8026185132667082260
+    second: MemoryMZLogo_30
+  - first:
+      213: -803066820721633453
+    second: MemoryMZLogo_31
+  - first:
+      213: 9015322613446252781
+    second: MemoryMZLogo_32
+  - first:
+      213: -6217505574391237253
+    second: MemoryMZLogo_33
+  - first:
+      213: -69714356427170556
+    second: MemoryMZLogo_34
+  - first:
+      213: 4086090749056141393
+    second: MemoryMZLogo_35
+  - first:
+      213: -5501807119153104271
+    second: MemoryMZLogo_36
+  - first:
+      213: -5416705337189747171
+    second: MemoryMZLogo_37
+  - first:
+      213: 521029239164363284
+    second: MemoryMZLogo_38
+  - first:
+      213: -8302393130252715078
+    second: MemoryMZLogo_39
+  - first:
+      213: -6640768593377338564
+    second: MemoryMZLogo_40
+  - first:
+      213: -7828998769102872297
+    second: MemoryMZLogo_41
+  - first:
+      213: -7112257807885844915
+    second: MemoryMZLogo_42
+  - first:
+      213: 2006537605399091404
+    second: MemoryMZLogo_43
+  - first:
+      213: -3487996152713435929
+    second: MemoryMZLogo_44
+  - first:
+      213: -4735016862130314507
+    second: MemoryMZLogo_45
+  - first:
+      213: 6031714417562551897
+    second: MemoryMZLogo_46
+  - first:
+      213: 573342434605150403
+    second: MemoryMZLogo_47
+  - first:
+      213: -6912902284481406533
+    second: MemoryMZLogo_48
+  - first:
+      213: -1606282603364287839
+    second: MemoryMZLogo_49
+  - first:
+      213: -9026963344857087135
+    second: MemoryMZLogo_50
+  - first:
+      213: -1896452447900069447
+    second: MemoryMZLogo_51
+  - first:
+      213: 2517749890693406201
+    second: MemoryMZLogo_52
+  - first:
+      213: 2385014235895228225
+    second: MemoryMZLogo_53
+  - first:
+      213: -7357043110472694883
+    second: MemoryMZLogo_54
+  - first:
+      213: 983920601020485705
+    second: MemoryMZLogo_55
+  - first:
+      213: 3287401813263010196
+    second: MemoryMZLogo_56
+  - first:
+      213: 914428283106775282
+    second: MemoryMZLogo_57
+  - first:
+      213: -2536298208538633559
+    second: MemoryMZLogo_58
+  - first:
+      213: -2791289949869578675
+    second: MemoryMZLogo_59
+  - first:
+      213: -7219154991995200086
+    second: MemoryMZLogo_60
+  - first:
+      213: 7557872251668550231
+    second: MemoryMZLogo_61
+  - first:
+      213: -961150532126030805
+    second: MemoryMZLogo_62
+  - first:
+      213: -5294280246272257723
+    second: MemoryMZLogo_63
+  - first:
+      213: 3622955744922557257
+    second: MemoryMZLogo_64
+  - first:
+      213: -3864364613988741559
+    second: MemoryMZLogo_65
+  - first:
+      213: 3660101190633872331
+    second: MemoryMZLogo_66
+  - first:
+      213: 2757772244877529926
+    second: MemoryMZLogo_67
+  - first:
+      213: -6093685418998384793
+    second: MemoryMZLogo_68
+  - first:
+      213: -6784870999305000815
+    second: MemoryMZLogo_69
+  - first:
+      213: 6064913389673552280
+    second: MemoryMZLogo_70
+  - first:
+      213: 2492045793349120083
+    second: MemoryMZLogo_71
+  - first:
+      213: 6685799702300143497
+    second: MemoryMZLogo_72
+  - first:
+      213: -3328255895957226398
+    second: MemoryMZLogo_73
+  - first:
+      213: -6531380272335051065
+    second: MemoryMZLogo_74
+  - first:
+      213: -550403654567239107
+    second: MemoryMZLogo_75
+  - first:
+      213: 2208895359017276111
+    second: MemoryMZLogo_76
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: MemoryMZLogo_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 2159
+        height: 704
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ed0973d0c48c87270800000000000000
+      internalID: 8248562946493878494
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_1
+      rect:
+        serializedVersion: 2
+        x: 153
+        y: 691
+        width: 13
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d6e87dc3373f16480800000000000000
+      internalID: -8907570911694582163
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_2
+      rect:
+        serializedVersion: 2
+        x: 189
+        y: 675
+        width: 35
+        height: 41
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 176b469762c869950800000000000000
+      internalID: 6455501212755474033
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_3
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 689
+        width: 30
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 651fb46ae920c1f60800000000000000
+      internalID: 8006277117975982422
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_4
+      rect:
+        serializedVersion: 2
+        x: 829
+        y: 683
+        width: 17
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6519b84f7fa25abd0800000000000000
+      internalID: -2619640363797999274
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_5
+      rect:
+        serializedVersion: 2
+        x: 845
+        y: 684
+        width: 7
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 13aeaa4ed39bbcd30800000000000000
+      internalID: 4452856332066417201
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_6
+      rect:
+        serializedVersion: 2
+        x: 860
+        y: 673
+        width: 24
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc047c6e4457198f0800000000000000
+      internalID: -535517941890334516
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_7
+      rect:
+        serializedVersion: 2
+        x: 1641
+        y: 677
+        width: 64
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7980b3f583ff50180800000000000000
+      internalID: -9149626450352338793
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_8
+      rect:
+        serializedVersion: 2
+        x: 1752
+        y: 657
+        width: 51
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b9b66b5000a6ea4f0800000000000000
+      internalID: -815597934179095653
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_9
+      rect:
+        serializedVersion: 2
+        x: 1832
+        y: 689
+        width: 21
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1bc7abde1ffd9ac90800000000000000
+      internalID: -7157943902560158543
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_10
+      rect:
+        serializedVersion: 2
+        x: 1888
+        y: 691
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2d2d8bc35f576f490800000000000000
+      internalID: -7712847615679212846
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_11
+      rect:
+        serializedVersion: 2
+        x: 1957
+        y: 683
+        width: 13
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6d7857590b3413240800000000000000
+      internalID: 4769667906062878678
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_12
+      rect:
+        serializedVersion: 2
+        x: 1969
+        y: 687
+        width: 29
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 388050f2c458488f0800000000000000
+      internalID: -539159493124749181
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_13
+      rect:
+        serializedVersion: 2
+        x: 1997
+        y: 675
+        width: 29
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e8aa626cbeb2d570800000000000000
+      internalID: 8490057963861092577
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_14
+      rect:
+        serializedVersion: 2
+        x: 810
+        y: 661
+        width: 26
+        height: 26
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2079199c558b70180800000000000000
+      internalID: -9149141439386380542
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_15
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 677
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 011cd0652db77a730800000000000000
+      internalID: 4010310136513806608
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_16
+      rect:
+        serializedVersion: 2
+        x: 903
+        y: 669
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 254972f502c38f7b0800000000000000
+      internalID: -5190332460811447214
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_17
+      rect:
+        serializedVersion: 2
+        x: 1701
+        y: 681
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: eb33a99ec5c606fe0800000000000000
+      internalID: -1197838354568563778
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_18
+      rect:
+        serializedVersion: 2
+        x: 1800
+        y: 673
+        width: 7
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a0ce84145bbece30800000000000000
+      internalID: 4525760645350473893
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_19
+      rect:
+        serializedVersion: 2
+        x: 1884
+        y: 678
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e1b212c67e3937a30800000000000000
+      internalID: 4211872698682387230
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_20
+      rect:
+        serializedVersion: 2
+        x: 1890
+        y: 677
+        width: 9
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4496f904ce505f370800000000000000
+      internalID: 8355591195910433092
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_21
+      rect:
+        serializedVersion: 2
+        x: 1898
+        y: 673
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7679c2f3ccdd9ee00800000000000000
+      internalID: 1074633855407527783
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_22
+      rect:
+        serializedVersion: 2
+        x: 2049
+        y: 675
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc94310672efec150800000000000000
+      internalID: 5894928407343614415
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_23
+      rect:
+        serializedVersion: 2
+        x: 836
+        y: 659
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4d0e83da300228530800000000000000
+      internalID: 3855679431145742548
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_24
+      rect:
+        serializedVersion: 2
+        x: 909
+        y: 657
+        width: 15
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7be4bbc6748a08bf0800000000000000
+      internalID: -324074148450316617
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_25
+      rect:
+        serializedVersion: 2
+        x: 979
+        y: 661
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0690292876946c930800000000000000
+      internalID: 4163095614471670112
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_26
+      rect:
+        serializedVersion: 2
+        x: 1713
+        y: 626
+        width: 40
+        height: 44
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81005b3ae04fd9710800000000000000
+      internalID: 1701784577929183256
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_27
+      rect:
+        serializedVersion: 2
+        x: 1858
+        y: 659
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5eef8e05b97b01be0800000000000000
+      internalID: -1508503997463855387
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_28
+      rect:
+        serializedVersion: 2
+        x: 1874
+        y: 642
+        width: 46
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8b8c090336416a4a0800000000000000
+      internalID: -6582551389106288456
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_29
+      rect:
+        serializedVersion: 2
+        x: 1967
+        y: 653
+        width: 27
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8fc85af9590de65e0800000000000000
+      internalID: -1914363450538750728
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_30
+      rect:
+        serializedVersion: 2
+        x: 2025
+        y: 664
+        width: 14
+        height: 14
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 41694268adcb26f60800000000000000
+      internalID: 8026185132667082260
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_31
+      rect:
+        serializedVersion: 2
+        x: 2033
+        y: 650
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3571cfb3bfeead4f0800000000000000
+      internalID: -803066820721633453
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_32
+      rect:
+        serializedVersion: 2
+        x: 802
+        y: 650
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: de89206d62cdc1d70800000000000000
+      internalID: 9015322613446252781
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_33
+      rect:
+        serializedVersion: 2
+        x: 1512
+        y: 653
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b7536613f9bf6b9a0800000000000000
+      internalID: -6217505574391237253
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_34
+      rect:
+        serializedVersion: 2
+        x: 1777
+        y: 653
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 40dd9658923580ff0800000000000000
+      internalID: -69714356427170556
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_35
+      rect:
+        serializedVersion: 2
+        x: 2041
+        y: 642
+        width: 13
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 158408123e5b4b830800000000000000
+      internalID: 4086090749056141393
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_36
+      rect:
+        serializedVersion: 2
+        x: 2073
+        y: 624
+        width: 52
+        height: 30
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17af9203397a5a3b0800000000000000
+      internalID: -5501807119153104271
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_37
+      rect:
+        serializedVersion: 2
+        x: 2073
+        y: 592
+        width: 18
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d16b7dbd13ff3d4b0800000000000000
+      internalID: -5416705337189747171
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_38
+      rect:
+        serializedVersion: 2
+        x: 2112
+        y: 576
+        width: 37
+        height: 29
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 412ebfd15511b3700800000000000000
+      internalID: 521029239164363284
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_39
+      rect:
+        serializedVersion: 2
+        x: 2049
+        y: 550
+        width: 17
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: abbb4ad9f69f7cc80800000000000000
+      internalID: -8302393130252715078
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_40
+      rect:
+        serializedVersion: 2
+        x: 2063
+        y: 557
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b5c2c062047d3a0800000000000000
+      internalID: -6640768593377338564
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_41
+      rect:
+        serializedVersion: 2
+        x: 2065
+        y: 552
+        width: 6
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 71127ac691fc95390800000000000000
+      internalID: -7828998769102872297
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_42
+      rect:
+        serializedVersion: 2
+        x: 2069
+        y: 553
+        width: 10
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d4e37f1c43f2c4d90800000000000000
+      internalID: -7112257807885844915
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_43
+      rect:
+        serializedVersion: 2
+        x: 2071
+        y: 550
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: cc8964e2257a8db10800000000000000
+      internalID: 2006537605399091404
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_44
+      rect:
+        serializedVersion: 2
+        x: 2081
+        y: 558
+        width: 14
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7e42693baf5289fc0800000000000000
+      internalID: -3487996152713435929
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_45
+      rect:
+        serializedVersion: 2
+        x: 2081
+        y: 552
+        width: 14
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5f2ec374047d94eb0800000000000000
+      internalID: -4735016862130314507
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_46
+      rect:
+        serializedVersion: 2
+        x: 2085
+        y: 518
+        width: 40
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9560b6d2e44f4b350800000000000000
+      internalID: 6031714417562551897
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_47
+      rect:
+        serializedVersion: 2
+        x: 2118
+        y: 361
+        width: 41
+        height: 175
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3c03c4518ebe4f700800000000000000
+      internalID: 573342434605150403
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_48
+      rect:
+        serializedVersion: 2
+        x: 7
+        y: 247
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bb9df769fff6010a0800000000000000
+      internalID: -6912902284481406533
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_49
+      rect:
+        serializedVersion: 2
+        x: 46
+        y: 226
+        width: 11
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1aaf4919b7655b9e0800000000000000
+      internalID: -1606282603364287839
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_50
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 232
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 163425d2aa8c9b280800000000000000
+      internalID: -9026963344857087135
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_51
+      rect:
+        serializedVersion: 2
+        x: 66
+        y: 198
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9b11f75eb827ea5e0800000000000000
+      internalID: -1896452447900069447
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_52
+      rect:
+        serializedVersion: 2
+        x: 72
+        y: 200
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9fd1f0c9f28d0f220800000000000000
+      internalID: 2517749890693406201
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_53
+      rect:
+        serializedVersion: 2
+        x: 929
+        y: 37
+        width: 19
+        height: 27
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 147e8caafc5491120800000000000000
+      internalID: 2385014235895228225
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_54
+      rect:
+        serializedVersion: 2
+        x: 963
+        y: 35
+        width: 70
+        height: 64
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d934a03354886e990800000000000000
+      internalID: -7357043110472694883
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_55
+      rect:
+        serializedVersion: 2
+        x: 1223
+        y: 17
+        width: 53
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 940d307d29697ad00800000000000000
+      internalID: 983920601020485705
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_56
+      rect:
+        serializedVersion: 2
+        x: 2073
+        y: 57
+        width: 16
+        height: 25
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 499448128823f9d20800000000000000
+      internalID: 3287401813263010196
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_57
+      rect:
+        serializedVersion: 2
+        x: 796
+        y: 33
+        width: 14
+        height: 12
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2f0562bbda3b0bc00800000000000000
+      internalID: 914428283106775282
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_58
+      rect:
+        serializedVersion: 2
+        x: 859
+        y: 31
+        width: 9
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aa589b97324dccd0800000000000000
+      internalID: -2536298208538633559
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_59
+      rect:
+        serializedVersion: 2
+        x: 1092
+        y: 31
+        width: 25
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d46e7e854985349d0800000000000000
+      internalID: -2791289949869578675
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_60
+      rect:
+        serializedVersion: 2
+        x: 1116
+        y: 25
+        width: 37
+        height: 24
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: aad53a398c860db90800000000000000
+      internalID: -7219154991995200086
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_61
+      rect:
+        serializedVersion: 2
+        x: 1151
+        y: 35
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7525c7205c4f2e860800000000000000
+      internalID: 7557872251668550231
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_62
+      rect:
+        serializedVersion: 2
+        x: 1156
+        y: 37
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2443f4feae49a2f0800000000000000
+      internalID: -961150532126030805
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_63
+      rect:
+        serializedVersion: 2
+        x: 1177
+        y: 43
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 54113939a20f686b0800000000000000
+      internalID: -5294280246272257723
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_64
+      rect:
+        serializedVersion: 2
+        x: 2009
+        y: 29
+        width: 13
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94bd1150e03574230800000000000000
+      internalID: 3622955744922557257
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_65
+      rect:
+        serializedVersion: 2
+        x: 835
+        y: 17
+        width: 15
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 94e8c9c9bd40f5ac0800000000000000
+      internalID: -3864364613988741559
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_66
+      rect:
+        serializedVersion: 2
+        x: 947
+        y: 23
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bcb57bd04aa4bc230800000000000000
+      internalID: 3660101190633872331
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_67
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 27
+        width: 10
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6435b53de33954620800000000000000
+      internalID: 2757772244877529926
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_68
+      rect:
+        serializedVersion: 2
+        x: 995
+        y: 18
+        width: 25
+        height: 18
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 767bf9ba561ee6ba0800000000000000
+      internalID: -6093685418998384793
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_69
+      rect:
+        serializedVersion: 2
+        x: 1158
+        y: 26
+        width: 8
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 198639f16cb47d1a0800000000000000
+      internalID: -6784870999305000815
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_70
+      rect:
+        serializedVersion: 2
+        x: 1160
+        y: 29
+        width: 14
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89990093896ea2450800000000000000
+      internalID: 6064913389673552280
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_71
+      rect:
+        serializedVersion: 2
+        x: 1955
+        y: 15
+        width: 21
+        height: 21
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 350b4941276859220800000000000000
+      internalID: 2492045793349120083
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_72
+      rect:
+        serializedVersion: 2
+        x: 1993
+        y: 23
+        width: 19
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 98f2307086bb8cc50800000000000000
+      internalID: 6685799702300143497
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_73
+      rect:
+        serializedVersion: 2
+        x: 2091
+        y: 31
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 26cbedf75e8afc1d0800000000000000
+      internalID: -3328255895957226398
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_74
+      rect:
+        serializedVersion: 2
+        x: 1906
+        y: 22
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7c6a97e3f30eb55a0800000000000000
+      internalID: -6531380272335051065
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_75
+      rect:
+        serializedVersion: 2
+        x: 2065
+        y: 17
+        width: 16
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d326176dac29c58f0800000000000000
+      internalID: -550403654567239107
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: MemoryMZLogo_76
+      rect:
+        serializedVersion: 2
+        x: 856
+        y: 0
+        width: 56
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData:
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fc2db3430a297ae10800000000000000
+      internalID: 2208895359017276111
+      vertices: []
+      indices:
+      edges: []
+      weights: []
+    outline: []
+    customData:
+    physicsShape: []
+    bones: []
+    spriteID:
+    internalID: 0
+    vertices: []
+    indices:
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      MemoryMZLogo_0: 8248562946493878494
+      MemoryMZLogo_1: -8907570911694582163
+      MemoryMZLogo_10: -7712847615679212846
+      MemoryMZLogo_11: 4769667906062878678
+      MemoryMZLogo_12: -539159493124749181
+      MemoryMZLogo_13: 8490057963861092577
+      MemoryMZLogo_14: -9149141439386380542
+      MemoryMZLogo_15: 4010310136513806608
+      MemoryMZLogo_16: -5190332460811447214
+      MemoryMZLogo_17: -1197838354568563778
+      MemoryMZLogo_18: 4525760645350473893
+      MemoryMZLogo_19: 4211872698682387230
+      MemoryMZLogo_2: 6455501212755474033
+      MemoryMZLogo_20: 8355591195910433092
+      MemoryMZLogo_21: 1074633855407527783
+      MemoryMZLogo_22: 5894928407343614415
+      MemoryMZLogo_23: 3855679431145742548
+      MemoryMZLogo_24: -324074148450316617
+      MemoryMZLogo_25: 4163095614471670112
+      MemoryMZLogo_26: 1701784577929183256
+      MemoryMZLogo_27: -1508503997463855387
+      MemoryMZLogo_28: -6582551389106288456
+      MemoryMZLogo_29: -1914363450538750728
+      MemoryMZLogo_3: 8006277117975982422
+      MemoryMZLogo_30: 8026185132667082260
+      MemoryMZLogo_31: -803066820721633453
+      MemoryMZLogo_32: 9015322613446252781
+      MemoryMZLogo_33: -6217505574391237253
+      MemoryMZLogo_34: -69714356427170556
+      MemoryMZLogo_35: 4086090749056141393
+      MemoryMZLogo_36: -5501807119153104271
+      MemoryMZLogo_37: -5416705337189747171
+      MemoryMZLogo_38: 521029239164363284
+      MemoryMZLogo_39: -8302393130252715078
+      MemoryMZLogo_4: -2619640363797999274
+      MemoryMZLogo_40: -6640768593377338564
+      MemoryMZLogo_41: -7828998769102872297
+      MemoryMZLogo_42: -7112257807885844915
+      MemoryMZLogo_43: 2006537605399091404
+      MemoryMZLogo_44: -3487996152713435929
+      MemoryMZLogo_45: -4735016862130314507
+      MemoryMZLogo_46: 6031714417562551897
+      MemoryMZLogo_47: 573342434605150403
+      MemoryMZLogo_48: -6912902284481406533
+      MemoryMZLogo_49: -1606282603364287839
+      MemoryMZLogo_5: 4452856332066417201
+      MemoryMZLogo_50: -9026963344857087135
+      MemoryMZLogo_51: -1896452447900069447
+      MemoryMZLogo_52: 2517749890693406201
+      MemoryMZLogo_53: 2385014235895228225
+      MemoryMZLogo_54: -7357043110472694883
+      MemoryMZLogo_55: 983920601020485705
+      MemoryMZLogo_56: 3287401813263010196
+      MemoryMZLogo_57: 914428283106775282
+      MemoryMZLogo_58: -2536298208538633559
+      MemoryMZLogo_59: -2791289949869578675
+      MemoryMZLogo_6: -535517941890334516
+      MemoryMZLogo_60: -7219154991995200086
+      MemoryMZLogo_61: 7557872251668550231
+      MemoryMZLogo_62: -961150532126030805
+      MemoryMZLogo_63: -5294280246272257723
+      MemoryMZLogo_64: 3622955744922557257
+      MemoryMZLogo_65: -3864364613988741559
+      MemoryMZLogo_66: 3660101190633872331
+      MemoryMZLogo_67: 2757772244877529926
+      MemoryMZLogo_68: -6093685418998384793
+      MemoryMZLogo_69: -6784870999305000815
+      MemoryMZLogo_7: -9149626450352338793
+      MemoryMZLogo_70: 6064913389673552280
+      MemoryMZLogo_71: 2492045793349120083
+      MemoryMZLogo_72: 6685799702300143497
+      MemoryMZLogo_73: -3328255895957226398
+      MemoryMZLogo_74: -6531380272335051065
+      MemoryMZLogo_75: -550403654567239107
+      MemoryMZLogo_76: 2208895359017276111
+      MemoryMZLogo_8: -815597934179095653
+      MemoryMZLogo_9: -7157943902560158543
+  mipmapLimitGroupName:
+  pSDRemoveMatte: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

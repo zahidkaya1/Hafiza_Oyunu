@@ -120,7 +120,7 @@ public class LanguageManager : MonoBehaviour
         en.Clear();
 
         // Main Menu
-        Add("title.game", "HAFIZA OYUNU", "MEMORY GAME");
+        Add("title.game", "MemoryMZ", "MemoryMZ");
         Add("main.single_player", "Tek Kişilik", "Single Player");
         Add("main.two_player", "İki Kişilik", "Two Player");
         Add("main.bot", "Botla Oyna", "Play With Bot");
@@ -128,6 +128,41 @@ public class LanguageManager : MonoBehaviour
         Add("main.achievements", "Başarımlar", "Achievements");
         Add("main.settings", "Ayarlar", "Settings");
         Add("main.exit", "Oyundan Çık", "Exit Game");
+
+        Add("main.quick_play", "Hızlı Oyun", "Quick Play");
+        Add("main.how_to_play", "Nasıl Oynanır?", "How to Play?");
+        Add("main.last_game", "Son oyun", "Last game");
+        Add("main.default_game", "Varsayılan", "Default");
+        Add("main.mode_solo_desc", "Süre ve hamleye karşı", "Beat time and move limits");
+        Add("main.mode_two_desc", "Aynı cihazda iki oyuncu", "Two players on one device");
+        Add("main.mode_bot_desc", "Bota karşı yarış", "Compete against the bot");
+        Add("difficulty.selected_mode", "Oyun modu", "Game mode");
+        Add("difficulty.last_played", "Son", "Last");
+        Add("difficulty.hints", "İpucu", "Hints");
+        Add("help.basic_title", "Kartları Eşleştir", "Match the Cards");
+        Add("help.basic_body", "İki kart aç ve aynı simgeyi bul.\nDoğru çiftler açık kalır.\nFarklı kartlar yeniden kapanır.\nTüm çiftleri eşleştir.", "Flip two cards and find a match.\nMatching cards stay revealed.\nDifferent cards flip back.\nFind every pair.");
+        Add("help.solo_body", "Süre ve hamle hakkın bitmeden\nbütün kart çiftlerini bul.\nGerekirse ipucu hakkını kullan.", "Find all matching pairs before\ntime or moves run out.\nUse hints when needed.");
+        Add("help.two_body", "Aynı cihazda sırayla oyna.\nDoğru çift: 1 puan, sıra sende.\nYanlış eşleşmede sıra değişir.", "Take turns on one device.\nMatch: 1 point, keep your turn.\nMismatch: pass your turn.");
+        Add("help.bot_body", "Botla aynı kurallarla yarış.\nEn fazla çifti bulan kazanır.\nEşit puan beraberliktir.", "Play against the bot.\nFind more pairs to win.\nEqual scores mean a draw.");
+        Add("help.levels", "Zorluk arttıkça kart sayısı artar.\nSüre, hamle ve ipucu limitleri tek kişilik mod içindir.", "Higher difficulties have more cards.\nTime, move and hint limits apply to single-player only.");
+        Add("tooltip.quick_play", "Son başlattığın mod ve zorlukla yeni oyun açar.", "Starts a new game using your last launched mode and difficulty.");
+        Add("tooltip.how_to_play", "Oyun kurallarını ve modları gösterir.", "Shows the rules and game modes.");
+
+        Add("help.shortcuts", "PC kısayolları: ESC Duraklat/İptal · H İpucu · R Yeniden Başlat\nF11 Tam Ekran · F3 FPS · M Sessize Al", "PC shortcuts: ESC Pause/Cancel · H Hint · R Restart\nF11 Fullscreen · F3 FPS · M Mute");
+        Add("tutorial.title", "İLK OYUNUNA HOŞ GELDİN!", "WELCOME TO YOUR FIRST GAME!");
+        Add("tutorial.match", "Kartları eşleştir", "Match the cards");
+        Add("tutorial.demo", "İki örnek karta dokun veya tıkla.\nAynı simgeleri bulmaya çalış.", "Tap or click both sample cards.\nLook for matching symbols.");
+        Add("tutorial.demo_match", "Doğru eşleşme! Gerçek oyunda çift açık kalır.\nFarklı kartlar yeniden kapanır.", "A match! In a real game the pair stays revealed.\nDifferent cards flip back.");
+        Add("tutorial.rules", "Oyun modunun kuralları", "Your game mode rules");
+        Add("tutorial.controls", "Oyun içi kontroller", "Game controls");
+        Add("tutorial.touch_controls", "Duraklat, devam et veya yeniden başlat.\nTek kişilik modda İpucu butonunu kullan.\nYeniden başlatma ve ana menü onay ister.", "Pause, resume or restart using the buttons.\nUse the Hint button in single player.\nRestart and main menu require confirmation.");
+        Add("tutorial.desktop_controls", "ESC: duraklat / devam et · H: ipucu\nR: yeniden başlat · F11: tam ekran\nF3: FPS · M: sesi aç/kapat", "ESC: pause / resume · H: hint\nR: restart · F11: fullscreen\nF3: FPS · M: toggle sound");
+        Add("tutorial.ready", "Hazır mısın?", "Ready to play?");
+        Add("tutorial.ready_preview", "Kartlar kısa süreliğine açık gösterilecek.\nİlk hamlenle oyun süresi başlayacak.\nBol şans!", "Cards will briefly be revealed.\nThe timer starts with your first move.\nGood luck!");
+        Add("tutorial.ready_body", "Gerçek oyun birazdan başlayacak.\nİlk kartı açmak için karta tıkla veya dokun.\nBol şans!", "The real game is about to begin.\nTap or click a card to flip it.\nGood luck!");
+        Add("tutorial.skip", "Atla", "Skip");
+        Add("tutorial.next", "İleri", "Next");
+        Add("tutorial.start", "Oyuna Başla", "Start Game");
 
         // Difficulty
         Add("difficulty.title", "Zorluk Seç", "Select Difficulty");
@@ -196,9 +231,14 @@ public class LanguageManager : MonoBehaviour
         Add("achievements.filter_all", "Tümü", "All");
         Add("achievements.filter_unlocked", "Açılanlar", "Unlocked");
         Add("achievements.filter_locked", "Kilitliler", "Locked");
+        Add("achievements.details_visible", "Kilitli açıklamalar: Görünür", "Locked details: Visible");
+        Add("achievements.details_hidden", "Kilitli açıklamalar: Gizli", "Locked details: Hidden");
+        Add("achievements.hidden_description", "Gizli başarım açıklaması", "Hidden achievement description");
+        Add("achievements.date_unknown", "Tarih bilinmiyor", "Date unknown");
+        Add("achievements.date_unlocked", "Kazanıldı", "Unlocked");
         Add("achievements.empty", "Bu filtrede başarım bulunmuyor.", "No achievements in this filter.");
         Add("achievements.reset_title", "Başarımlar sıfırlansın mı?", "Reset achievements?");
-        Add("achievements.reset_message", "Tüm başarımlar ve başarım ilerlemesi silinecek. Bu işlem geri alınamaz.", "All achievements and achievement progress will be deleted. This cannot be undone.");
+        Add("achievements.reset_message", "Tüm başarımlar, kazanılma tarihleri ve başarım ilerlemesi silinecek. Bu işlem geri alınamaz.", "All achievements, unlock dates and achievement progress will be deleted. This cannot be undone.");
         Add("achievements.cancel", "İptal", "Cancel");
         Add("achievements.confirm", "Sıfırla", "Reset");
         Add("common.opened", "AÇILDI", "UNLOCKED");
@@ -276,6 +316,12 @@ public class LanguageManager : MonoBehaviour
         Add("game.pause", "Duraklat", "Pause");
         Add("game.resume", "Devam Et", "Resume");
         Add("game.restart", "Yeniden Başlat", "Restart");
+        Add("game.confirm_restart_title", "Yeniden başlatılsın mı?", "Restart this game?");
+        Add("game.confirm_menu_title", "Ana menüye dönülsün mü?", "Return to main menu?");
+        Add("game.confirm_restart_message", "Mevcut oyun ilerlemesi kaybolacak.\\nAynı mod ve zorlukla yeni oyun başlar.", "Current progress will be lost.\\nA new game starts with the same mode and difficulty.");
+        Add("game.confirm_menu_message", "Mevcut oyun ilerlemesi kaybolacak.\\nKayıtlı skorlar ve başarımlar korunur.", "Current progress will be lost.\\nSaved scores and achievements are kept.");
+        Add("game.confirm_cancel", "İptal", "Cancel");
+        Add("game.auto_pause_message", "Oyun otomatik duraklatıldı.\\nHazır olduğunda devam et.", "Game paused automatically.\\nResume when ready.");
         Add("game.main_menu", "Ana Menü", "Main Menu");
         Add("game.you", "Sen", "You");
         Add("game.bot", "Bot", "Bot");
@@ -302,6 +348,13 @@ public class LanguageManager : MonoBehaviour
 
         Add("result.play_again", "Yeniden Oyna", "Play Again");
         Add("result.total_score", "TOPLAM SKOR", "TOTAL SCORE");
+        Add("result.first_record", "İlk Rekorun!", "Your First Record!");
+        Add("result.record_equal", "Rekorunu Eşitledin!", "Record Matched!");
+        Add("result.record_below", "Rekoruna Ulaşamadın", "Below Your Record");
+        Add("result.no_record", "Henüz Rekor Yok", "No Record Yet");
+        Add("result.previous_record", "Önceki Rekor", "Previous Record");
+        Add("result.current_score", "Mevcut Skor", "Current Score");
+        Add("result.score_difference", "Puan Farkı", "Score Difference");
         Add("result.pause_message", "Hazır olduğunda oyuna devam edebilirsin.", "Continue whenever you are ready.");
 
         // Pause
