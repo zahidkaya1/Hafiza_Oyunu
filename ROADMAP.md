@@ -1,4 +1,4 @@
-# Hafıza Oyunu — Geliştirme Yol Haritası
+# MemoryMZ — Geliştirme Yol Haritası
 
 Bu belge projenin gelecek sürümlerine yönelik geliştirme
 taslağını içerir. Sürüm kapsamları değiştirilebilir.
@@ -43,17 +43,72 @@ Durum: 8 Aralık 2026 tarihinde yayımlandı.
 - [x] Dağıtım paketleri
 - [x] GitHub Release
 
-## v1.1.2 — Kullanıcı Deneyimi
+## v1.1.2 — Kullanıcı Deneyimi ve Markalaşma
 
-Durum: Taslak.
+Durum: Geliştiriliyor.
 
-- [ ] Nasıl oynanır ekranı
-- [ ] Oyun modlarının açıklamaları
-- [ ] Zorluk seviyelerinin açıklamaları
-- [ ] Son seçilen oyun modunun hatırlanması
-- [ ] Son seçilen zorluğun hatırlanması
-- [ ] Klavye kısayolları
-- [ ] Arayüz kullanım kolaylığı iyileştirmeleri
+### A0 — Unity Editor Güncellemesi
+
+- [x] Unity 6.3 LTS (6000.3.30f1) sürümüne geçiş.
+- [x] Unity Editor uyumluluk testleri (14/14).
+- [x] Windows build testleri (12/12).
+- [x] Android build testleri (15/15).
+- [x] Deneysel Web build ve itch.io erişim testi.
+- [x] Git commit ve push (c1c185d).
+
+### A1 — Ayarlar ve Arayüz
+
+- [ ] Ayarları varsayılana döndürme; skor ve başarımları koruma.
+- [ ] Ana ses seviyesi kontrolü.
+- [ ] Ses seviyelerini koruyan genel sessize alma seçeneği.
+- [ ] Tooltip açma ve kapatma seçeneği.
+- [ ] Sürüm bilgisinin Application.version üzerinden gösterilmesi.
+- [ ] Tüm ayarların tek panelde, düzenli ve erişilebilir gösterilmesi.
+
+### A2 — Ana Menü
+
+- [ ] Nasıl oynanır ekranı.
+- [ ] Oyun modlarının açıklamaları.
+- [ ] Zorluk seviyelerinin açıklamaları.
+- [ ] Son seçilen oyun modu ve zorluğun hatırlanması.
+- [ ] Hızlı oyun başlatma seçeneği.
+
+### A3 — Oyun Akışı
+
+- [ ] Tekrar oynama sisteminin iyileştirilmesi.
+- [ ] Yeniden başlatma onayı.
+- [ ] Ana menüye dönüş onayı.
+- [ ] Oyun modu ve zorluğun oyun ekranında gösterilmesi.
+- [ ] Uygulama arka plana alındığında otomatik duraklatma.
+
+### A4 — Eğitim ve Erişilebilirlik
+
+- [ ] İlk oyun için öğretici sistem.
+- [ ] Klavye kısayolları (ESC, H, R, F11, F3, M).
+- [ ] Renk dışında görsel ayırt etme ve erişilebilirlik iyileştirmeleri.
+
+### A5 — Skor ve Rekor Sistemi
+
+- [ ] Yeni rekor bildirimi.
+- [ ] Önceki rekorla karşılaştırma.
+
+### A6 — Başarım Sistemi
+
+- [ ] Kilitli başarım açıklamalarını gizleme seçeneği.
+- [ ] Başarım kazanma tarihlerinin kaydedilmesi.
+- Eski başarımlara doğrulanamayan tarihler atanmayacaktır.
+
+### A7 — MemoryMZ Markalaşması
+
+- [ ] MemoryMZ marka kimliğinin oyun içine uygulanması.
+- [x] Oyun adının belirlenmesi.
+- [x] itch.io için görsel marka tasarımı.
+- [ ] Oyun içi başlık ve açılış ekranlarının güncellenmesi.
+- [ ] Uygulama ikonlarının değerlendirilmesi.
+- [ ] Product Name ve veri kalıcılığı uyumluluğunun kontrolü.
+- [ ] README, dağıtım dosyaları ve depo adının değerlendirilmesi.
+- [ ] Resmî marka tescili ve isim uygunluğu araştırması.
+- [ ] Mevcut Android paket kimliği ve imzalama anahtarının korunması.
 
 ## v1.1.3 — Oyun Hissiyatı
 
@@ -66,7 +121,46 @@ Durum: Taslak.
 - [ ] Mobil titreşim desteği
 - [ ] Animasyon ve efekt ayarları
 
-## v1.2.0 — Özelleştirme
+## v1.2.0 — Çoklu Platform Desteği
+
+Durum: Planlandı.
+
+### Web
+
+- [x] Unity Web Build Support kurulumu.
+- [x] Web Release profilinin oluşturulması.
+- [x] İlk deneysel Web build.
+- [x] itch.io özel test yayını.
+- [ ] Web için Oyundan Çık butonunun gizlenmesi.
+- [ ] Özel MemoryMZ HTML şablonu.
+- [ ] Özel yükleme ekranı ve favicon.
+- [ ] Standart Unity Web logosunun kaldırılması.
+- [ ] Dinamik ekran boyutlandırma.
+- [ ] Mobil tarayıcı desteği.
+- [ ] Tarayıcı uyarılarının incelenmesi.
+- [ ] Web performans ve dosya boyutu optimizasyonu.
+- [ ] Kişisel portföy sitesine entegrasyon.
+- [ ] Herkese açık itch.io yayını.
+
+### Linux
+
+- [ ] Linux x64 Build Support kurulumu.
+- [ ] Linux build ve uyumluluk testleri.
+- [ ] Linux dağıtım paketi.
+
+### Apple Platformları
+
+- [ ] macOS build desteği.
+- [ ] macOS uyumluluk ve dağıtım testleri.
+- [ ] iOS build desteği.
+- [ ] Xcode ve Mac erişimi.
+- [ ] iPhone ve iPad uyumluluk testleri.
+- [ ] Apple imzalama ve dağıtım gereksinimleri.
+
+Apple platformları için sürüm hedefi,
+gerekli donanım ve dağıtım koşullarına göre ertelenebilir.
+
+## v1.3.0 — Özelleştirme
 
 Durum: Taslak.
 
@@ -76,7 +170,7 @@ Durum: Taslak.
 - [ ] Ek renk paletleri
 - [ ] Genişletilmiş görsel özelleştirme
 
-## v1.3.0 — İstatistik ve Ödüller
+## v1.4.0 — İstatistik ve Ödüller
 
 Durum: Taslak.
 
@@ -89,7 +183,7 @@ Durum: Taslak.
 - [ ] Yıldız ve ödül sistemi
 - [ ] Açılabilir kozmetik içerikler
 
-## v1.4.0 — Rekabet
+## v1.5.0 — Rekabet
 
 Durum: Taslak.
 
@@ -100,7 +194,7 @@ Durum: Taslak.
 - [ ] Yerel oyuncu profilleri
 - [ ] Rekabet istatistikleri
 
-## v1.5.0 — Yeni Oyun Modları
+## v1.6.0 — Yeni Oyun Modları
 
 Durum: Taslak.
 

@@ -1,24 +1,25 @@
-# Hafıza Oyunu — Proje Durumu
+# MemoryMZ — Proje Durumu
 
-Son güncelleme: 8 Aralık 2026
+Son güncelleme: 9 Aralık 2026
 
 ## Proje Kimliği
 
 | Bilgi | Değer |
 | --- | --- |
-| Proje | Hafıza Oyunu |
-| İngilizce adı | Memory Game |
+| Proje | MemoryMZ |
+| Önceki adı | Hafıza Oyunu / Memory Game |
 | Geliştirici | Mehmet Zahid Kaya |
 | Geliştirme modeli | Bireysel |
-| Unity | 6000.0.17f1 |
+| Unity | 6000.3.30f1 LTS |
 | Programlama dili | C# |
 | Oyun türü | 2D kart eşleştirme |
-| Platformlar | Windows x64, Android ARM64 |
+| Platformlar | Windows x64, Android ARM64, deneysel Web |
 | Son yayımlanan sürüm | v1.1.1 |
 | Sonraki planlanan sürüm | v1.1.2 |
 | Android Version Code | 2 |
 | Git dalı | main |
 | Repo | https://github.com/zahidkaya1/Hafiza_Oyunu |
+| itch.io | https://zahidkaya1.itch.io/memorymz |
 
 ## Geliştirme Ortamı
 
@@ -28,6 +29,7 @@ Son güncelleme: 8 Aralık 2026
 - Git ve GitHub
 - Unity Profiler ve Profile Analyzer
 - Yerel proje: E:\Projeler\Hafiza
+- Unity Editor: E:\Unity\Editors\6000.3.30f1
 
 Geliştirme Unity Editor ve C# üzerinden yürütülmektedir.
 Toplu değişiklikler gerektiğinde PowerShell kullanılmaktadır.
@@ -40,6 +42,7 @@ Git commit mesajları Türkçe yazılmaktadır.
 - PlayerPrefs ile yerel veri kalıcılığı
 - Windows için Mono
 - Android için IL2CPP
+- Deneysel Web için WebAssembly ve WebGL 2
 
 ### Temel Scriptler
 
@@ -127,20 +130,83 @@ Yerel ana klasör: E:\Projeler\Hafiza\Builds
 
 - Windows\v1.1.1
 - Android\v1.1.1
+- Windows\UnityUpgradeTest
+- Android\UnityUpgradeTest
+- Web\UnityUpgradeTest
 
 ### Dağıtım Dosyaları
 
 - Windows\HafizaOyunu-v1.1.1-Windows-x64.zip
-- Android\v1.1.1\HafizaOyunu-v1.1.1-Android.apk
+- Android\v1.1.1
+- Windows\UnityUpgradeTest
+- Android\UnityUpgradeTest
+- Web\UnityUpgradeTest\HafizaOyunu-v1.1.1-Android.apk
 
 Build dosyaları Git deposuna eklenmez.
-Dağıtım paketleri GitHub Releases üzerinden yayımlanır.
+Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulur. Web sürümü şimdilik özel deneysel test yayınıdır.
+
+## Unity 6.3 LTS Geçişi
+
+9 Aralık 2026 tarihinde Unity 6000.0.17f1 sürümünden
+6000.3.30f1 LTS sürümüne geçildi.
+
+- Yükseltme commit'i: c1c185d
+- Geri dönüş noktası: 1cca0a9
+- Yedek dal: backup/v1.1.1-before-unity-upgrade
+- Unity Editor testleri: 14/14 başarılı.
+- Windows testleri: 12/12 başarılı.
+- Android testleri: 15/15 başarılı.
+- Mevcut Android uygulamasının üzerine kurulum doğrulandı.
+- Skor, ayar ve başarım kalıcılığı korundu.
+- Global Scene List: MainMenu (0), Main (1).
+- Windows, Android ve Web Release profilleri mevcut.
+
+## MemoryMZ Marka Kimliği
+
+- Marka adı: MemoryMZ
+- İsim kökeni: Memory + Mehmet Zahid
+- Slogan: Flip. Match. Remember.
+- Ana renkler: koyu mor ve altın.
+- Oyun içi eski Hafıza Oyunu adı henüz değiştirilmedi.
+- Marka tescili kesin olarak doğrulanmadı.
+
+## itch.io Dağıtımı
+
+- Geliştirici: https://zahidkaya1.itch.io
+- Oyun: https://zahidkaya1.itch.io/memorymz
+- Yayın erişimi: Restricted.
+- Windows: v1.1.1 ZIP.
+- Android: v1.1.1 APK.
+- Web: deneysel test build.
+- Arkadaş erişimi ve indirme testleri başarılı.
+- Banner, kapak, arka plan ve oyun ekran görüntüleri eklendi.
+- Yapay zekâ kullanım bildirimi eklendi.
+
+### Web Paketleme
+
+Web ZIP paketleri tar.exe ile hazırlanmalıdır.
+Compress-Archive ile oluşturulan ilk pakette 404 hataları
+gözlenmiş, tar.exe ile yeniden paketleme sorunu çözmüştür.
+
+```powershell
+tar.exe -a -c -f ".\Builds\Web\MemoryMZ-Web-Test.zip" -C ".\Builds\Web\UnityUpgradeTest" .
+```
+
+### Bilinen Web Sorunları
+
+- Oyundan Çık butonu oyun alanının boş kalmasına neden oluyor.
+- Standart Unity Web yükleme şablonu özelleştirilecek.
+- Tarayıcı WebGL uyarıları incelenecek.
+- Mobil tarayıcı uyumluluğu henüz doğrulanmadı.
+- Resmî Web desteği v1.2.0 için planlanmaktadır.
 
 ## Sonraki Adım
 
-v1.1.1 yayın işlemleri tamamlandı.
+A0 Unity Editor geçişi ve deneysel Web dağıtımı tamamlandı.
 
-Sonraki aşama: v1.1.2 kapsamının belirlenmesi ve geliştirme planının hazırlanması.
+Sıradaki aşama: v1.1.2 A1 — Ayarlar ve arayüz.
+
+Ayrıntılı görevler ROADMAP.md ve BACKLOG.md belgelerindedir.
 
 ## İlgili Belgeler
 

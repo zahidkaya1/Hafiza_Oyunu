@@ -1,4 +1,4 @@
-# Hafıza Oyunu — Geliştirme Backlog
+# MemoryMZ — Geliştirme Backlog
 
 Bu belge gelecekte değerlendirilecek geliştirme fikirlerini
 ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
@@ -9,14 +9,70 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 - [x] Git değişikliklerinin son kontrolü.
 - [x] GitHub v1.1.1 Release oluşturulması.
 
-## Kullanıcı Deneyimi
+## v1.1.2 — Aktif Geliştirme Görevleri
+
+### A0 — Unity Editor Güncellemesi
+
+- [x] Unity 6.3 LTS (6000.3.30f1) sürümüne geçiş.
+- [x] Unity Editor uyumluluk testleri (14/14).
+- [x] Windows build testleri (12/12).
+- [x] Android build testleri (15/15).
+- [x] Deneysel Web build ve itch.io erişim testi.
+- [x] Git commit ve push (c1c185d).
+
+### A1 — Ayarlar ve Arayüz
+
+- [ ] Ayarları varsayılana döndürme; skor ve başarımları koruma.
+- [ ] Ana ses seviyesi kontrolü.
+- [ ] Ses seviyelerini koruyan genel sessize alma seçeneği.
+- [ ] Tooltip açma ve kapatma seçeneği.
+- [ ] Sürüm bilgisinin Application.version üzerinden gösterilmesi.
+- [ ] Tüm ayarların tek panelde, düzenli ve erişilebilir gösterilmesi.
+
+### A2 — Ana Menü
 
 - [ ] Nasıl oynanır ekranı.
-- [ ] Oyun modu açıklamaları.
-- [ ] Zorluk seviyesi açıklamaları.
-- [ ] Son oyun modu ve zorluğun hatırlanması.
-- [ ] Klavye kısayolları.
-- [ ] Ayarlar ekranı kullanım kolaylığı.
+- [ ] Oyun modlarının açıklamaları.
+- [ ] Zorluk seviyelerinin açıklamaları.
+- [ ] Son seçilen oyun modu ve zorluğun hatırlanması.
+- [ ] Hızlı oyun başlatma seçeneği.
+
+### A3 — Oyun Akışı
+
+- [ ] Tekrar oynama sisteminin iyileştirilmesi.
+- [ ] Yeniden başlatma onayı.
+- [ ] Ana menüye dönüş onayı.
+- [ ] Oyun modu ve zorluğun oyun ekranında gösterilmesi.
+- [ ] Uygulama arka plana alındığında otomatik duraklatma.
+
+### A4 — Eğitim ve Erişilebilirlik
+
+- [ ] İlk oyun için öğretici sistem.
+- [ ] Klavye kısayolları (ESC, H, R, F11, F3, M).
+- [ ] Renk dışında görsel ayırt etme ve erişilebilirlik iyileştirmeleri.
+
+### A5 — Skor ve Rekor Sistemi
+
+- [ ] Yeni rekor bildirimi.
+- [ ] Önceki rekorla karşılaştırma.
+
+### A6 — Başarım Sistemi
+
+- [ ] Kilitli başarım açıklamalarını gizleme seçeneği.
+- [ ] Başarım kazanma tarihlerinin kaydedilmesi.
+- Eski başarımlara doğrulanamayan tarihler atanmayacaktır.
+
+### A7 — MemoryMZ Markalaşması
+
+- [ ] MemoryMZ marka kimliğinin oyun içine uygulanması.
+- [x] Oyun adının belirlenmesi.
+- [x] itch.io için görsel marka tasarımı.
+- [ ] Oyun içi başlık ve açılış ekranlarının güncellenmesi.
+- [ ] Uygulama ikonlarının değerlendirilmesi.
+- [ ] Product Name ve veri kalıcılığı uyumluluğunun kontrolü.
+- [ ] README, dağıtım dosyaları ve depo adının değerlendirilmesi.
+- [ ] Resmî marka tescili ve isim uygunluğu araştırması.
+- [ ] Mevcut Android paket kimliği ve imzalama anahtarının korunması.
 
 ## Animasyon ve Oyun Hissiyatı
 
@@ -72,6 +128,25 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 - [ ] Küresel liderlik tablosu.
 - [ ] Bulut kayıtları.
 - [ ] Platformlar arası oyun.
+
+## Çoklu Platform ve Dağıtım
+
+- [x] Deneysel WebGL build.
+- [x] itch.io geliştirici hesabı ve oyun sayfası.
+- [x] Web ZIP paketleme sorununun giderilmesi.
+- [x] itch.io oynanabilirlik ve erişim testleri.
+- [ ] Web çıkış butonunun gizlenmesi.
+- [ ] Özel Web şablonu ve yükleme ekranı.
+- [ ] Web arayüzünün dinamik ölçeklendirilmesi.
+- [ ] Mobil tarayıcı testleri.
+- [ ] WebGL uyarılarının incelenmesi.
+- [ ] Web performans optimizasyonu.
+- [ ] Kişisel web sitesine oyun entegrasyonu.
+- [ ] Linux x64 desteği.
+- [ ] macOS desteği.
+- [ ] iOS desteği.
+- [ ] itch.io herkese açık yayın hazırlıkları.
+- [ ] Markalaşma sonrası ekran görüntülerinin yenilenmesi.
 
 ## Teknik İyileştirmeler
 
