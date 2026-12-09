@@ -113,7 +113,7 @@ Time, move and hint limits apply to Single Player mode. The timer starts when th
 
 ## Download and installation
 
-> The v1.1.2 packages are ready. The version-specific download links below will become available when the GitHub release is published.
+> The v1.1.2 packages have been released and are available below.
 
 | Platform | Package | Approximate size |
 | --- | --- | ---: |

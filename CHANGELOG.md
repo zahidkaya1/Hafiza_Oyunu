@@ -2,7 +2,7 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
-## [1.1.2] - 2026-12-09 (yayın adayı)
+## [1.1.2] - 2026-12-09
 
 Kullanıcı deneyimi, veri uyumluluğu ve MemoryMZ markalaşması güncellemesi.
 
@@ -38,7 +38,7 @@ Kullanıcı deneyimi, veri uyumluluğu ve MemoryMZ markalaşması güncellemesi.
 - Editor aktarımı 23, Windows aktarımı 19 kayıtla doğrulandı; Android mevcut APK üzerine güncellendi.
 - Deneysel Web build ve genel testler tamamlandı; sayısal test adedi raporlanmadı.
 - Windows ve Web ZIP yapısı kontrol edildi; üç dağıtım paketi hazır.
-- GitHub Release ve itch.io v1.1.2 yüklemeleri yayın adayı aşamasında beklemektedir.
+- GitHub Release ve itch.io v1.1.2 yüklemeleri tamamlandı.
 
 | Platform | Dosya | Boyut |
 | --- | --- | ---: |
@@ -49,7 +49,7 @@ Kullanıcı deneyimi, veri uyumluluğu ve MemoryMZ markalaşması güncellemesi.
 ### Bilinen Sınırlamalar ve Sonraki Sürüm
 
 - Web desteği deneysel; çıkış butonu davranışı, özel HTML şablonu, mobil tarayıcı desteği ve tarayıcı uyarıları v1.2.0 kapsamında değerlendirilecek.
-- Marka tescili doğrulanmadı; ekran görüntülerinin ve İngilizce README'nin güncellenmesi yayın kontrolünde ele alınacak.
+- Marka tescili henüz doğrulanmadı. İngilizce README ve itch.io ekran görüntüleri güncellendi.
 - v1.1.3: başlangıç geri sayımı, kart animasyonları, eşleşme ve sonuç efektleri, mobil titreşim, efekt ayarları. Kapsam taslaktır.
 
 ## [1.1.1] - 2026-12-08

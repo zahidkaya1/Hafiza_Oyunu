@@ -45,7 +45,7 @@ Durum: 8 Aralık 2026 tarihinde yayımlandı.
 
 ## v1.1.2 — Kullanıcı Deneyimi ve Markalaşma
 
-Durum: 25/25 ana geliştirme ve testler tamamlandı; yayın hazırlığı sürüyor.
+Durum: 25/25 ana geliştirme ve testler tamamlandı; 9 Aralık 2026 tarihinde yayımlandı.
 
 ### A0 — Unity Editor Güncellemesi
 
@@ -108,13 +108,13 @@ Durum: 25/25 ana geliştirme ve testler tamamlandı; yayın hazırlığı sürü
 - [x] Uygulama ikonlarının değerlendirilmesi.
 - [x] Product Name ve veri kalıcılığı uyumluluğunun kontrolü.
 - [x] Türkçe README ve dağıtım dosyalarının MemoryMZ adına uyarlanması.
-- [ ] İngilizce README güncellemesi.
+- [x] İngilizce README güncellemesi.
 - [ ] GitHub depo adının değiştirilmesinin değerlendirilmesi (mevcut adres korunuyor).
 - [ ] Resmî marka tescili ve isim uygunluğu araştırması.
 - [x] Mevcut Android paket kimliği ve imzalama anahtarının korunması.
 - [x] Windows (26/26) ve Android (26/26) son sürüm testleri, deneysel Web build ve testleri.
 - [x] Windows ZIP, Android APK ve Web ZIP paketleri.
-- [ ] Git güvenlik kontrolü, commit/push, GitHub v1.1.2 Release ve itch.io güncellemesi.
+- [x] Git güvenlik kontrolü, commit/push, GitHub v1.1.2 Release ve itch.io güncellemesi.
 
 ## v1.1.3 — Oyun Hissiyatı
 

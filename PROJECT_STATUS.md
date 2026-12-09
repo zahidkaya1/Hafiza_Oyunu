@@ -14,8 +14,8 @@ Son güncelleme: 9 Aralık 2026
 | Programlama dili | C# |
 | Oyun türü | 2D kart eşleştirme |
 | Platformlar | Windows x64, Android ARM64, deneysel Web |
-| Son yayımlanan sürüm | v1.1.1 |
-| Yayın adayı | v1.1.2 (geliştirme/testler tamamlandı) |
+| Son yayımlanan sürüm | v1.1.2 |
+| Yayın durumu | Yayımlandı |
 | Sonraki planlanan sürüm | v1.1.3 |
 | Android Version Code | v1.1.2 hedefi: 3 |
 | Git dalı | main |
@@ -158,7 +158,7 @@ Yerel ana klasör: E:\Projeler\Hafiza\Builds
 
 Build dosyaları Git deposuna eklenmez. Üç paket için git check-ignore doğrulandı.
 Windows ve Web ZIP içerik yapısı kontrol edildi.
-Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulacak. Web sürümü şimdilik özel deneysel test yayınıdır.
+Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulmaktadır. Web sürümü şimdilik özel deneysel test yayınıdır.
 
 ## Unity 6.3 LTS Geçişi
 
@@ -191,10 +191,10 @@ Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulacak. Web sürü
 - Geliştirici: https://zahidkaya1.itch.io
 - Oyun: https://zahidkaya1.itch.io/memorymz
 - Yayın erişimi: Restricted.
-- Windows: v1.1.1 ZIP.
-- Android: v1.1.1 APK.
-- Web: deneysel test build.
-- v1.1.2 için üç yeni paket hazır; itch.io yüklemesi henüz yapılmadı.
+- Windows: v1.1.2 ZIP.
+- Android: v1.1.2 APK.
+- Web: v1.1.2 deneysel build.
+- v1.1.2 paketleri itch.io üzerinde güncellendi.
 - Arkadaş erişimi ve indirme testleri başarılı.
 - Banner, kapak, arka plan ve oyun ekran görüntüleri eklendi.
 - Yapay zekâ kullanım bildirimi eklendi.
@@ -249,7 +249,7 @@ Test sonuçları geliştiricinin manuel test onayına dayanmaktadır.
 
 ## v1.1.2 — Genel Geliştirme ve Test Durumu
 
-25/25 ana geliştirme tamamlandı; yayın hazırlığı sürüyor.
+25/25 ana geliştirme tamamlandı; 9 Aralık 2026 tarihinde yayımlandı.
 
 | Aşama | Ana görev | Manuel test |
 | --- | ---: | ---: |
@@ -277,16 +277,16 @@ Test sonuçları geliştiricinin manuel onayına dayanmaktadır. A0 testleri 14 
 - [x] Windows ve Web ZIP yapısı kontrolü
 - [x] Build paketlerinin Git tarafından yok sayılması
 - [x] Türkçe README, CHANGELOG, ROADMAP, BACKLOG, PROJECT_STATUS güncelleme paketi hazır
-- [ ] İngilizce README güncellemesi
-- [ ] Build Profile ve proje ayarlarında gizli bilgi kontrolü
-- [ ] Git commit ve push
-- [ ] GitHub v1.1.2 Release ve üç paket yüklemesi
-- [ ] itch.io v1.1.2 yüklemeleri ve erişim testi
+- [x] İngilizce README güncellemesi
+- [x] Build Profile ve proje ayarlarında gizli bilgi ön kontrolü
+- [x] Git commit ve push
+- [x] GitHub v1.1.2 Release ve üç paket yüklemesi
+- [x] itch.io v1.1.2 yüklemeleri ve erişim testi
 - [ ] Markalaşma sonrası ekran görüntülerinin yenilenmesi
 
 ## Sonraki Adım
 
-Önce v1.1.2 yayın işlemlerini bitir. Sonrasında v1.1.3 — Oyun Hissiyatı geliştirmeleri için kapsamı kesinleştir.
+v1.1.2 yayın işlemleri tamamlandı. Sıradaki sürüm v1.1.3 — Oyun Hissiyatı geliştirmeleri için kapsamı kesinleştir.
 
 Planlanan başlıklar: başlangıç geri sayımı, kart animasyonları, eşleşme ve sonuç efektleri, mobil titreşim ve efekt ayarları. Ayrıntılı görevler ROADMAP.md ve BACKLOG.md belgelerindedir.
 

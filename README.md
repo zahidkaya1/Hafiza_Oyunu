@@ -113,7 +113,7 @@ Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk
 
 ## İndirme ve kurulum
 
-> v1.1.2 paketleri hazırdır. Aşağıdaki sürüme özel bağlantılar GitHub Release yayımlandığında etkin olacaktır.
+> v1.1.2 paketleri yayımlandı. Aşağıdaki bağlantılardan indirilebilir.
 
 | Platform | Paket | Boyut (yaklaşık) |
 | --- | --- | ---: |
