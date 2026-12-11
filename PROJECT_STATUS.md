@@ -1,6 +1,6 @@
 # MemoryMZ — Proje Durumu
 
-Son güncelleme: 9 Aralık 2026
+Son güncelleme: 11 Aralık 2026
 
 ## Proje Kimliği
 
@@ -16,7 +16,7 @@ Son güncelleme: 9 Aralık 2026
 | Platformlar | Windows x64, Android ARM64, deneysel Web |
 | Son yayımlanan sürüm | v1.1.2 |
 | Yayın durumu | Yayımlandı |
-| Sonraki planlanan sürüm | v1.1.3 |
+| Aktif geliştirme sürümü | v1.1.3 |
 | Android Version Code | v1.1.2 hedefi: 3 |
 | Git dalı | main |
 | Repo | https://github.com/zahidkaya1/Hafiza_Oyunu |
@@ -284,11 +284,46 @@ Test sonuçları geliştiricinin manuel onayına dayanmaktadır. A0 testleri 14 
 - [x] itch.io v1.1.2 yüklemeleri ve erişim testi
 - [ ] Markalaşma sonrası ekran görüntülerinin yenilenmesi
 
+## v1.1.3 — Aktif Geliştirme
+
+Başlangıç: 11 Aralık 2026. Son yayımlanan sürüm v1.1.2 olarak korunur.
+Başlangıç noktası: main / d83c96f; Unity 6000.3.30f1; çalışma dizini temiz.
+
+| Aşama | Ana görev | Durum |
+| --- | ---: | --- |
+| B0 — Teknik hazırlık | — | Belgeler ve ilk kod analizi; yerel uygulama/commit bekleniyor |
+| B1 — Oyun başlangıcı | 0/4 | Bekliyor |
+| B2 — Kart animasyonları | 0/6 | Bekliyor |
+| B3 — Oyun içi efektler | 0/5 | Bekliyor |
+| B4 — Oyun sonu efektleri | 0/5 | Bekliyor |
+| B5 — Arayüz animasyonları | 0/4 | Bekliyor |
+| B6 — Ses ve titreşim | 0/4 | Bekliyor |
+| B7 — Ayarlar ve erişilebilirlik | 0/4 | Bekliyor |
+| B8 — Regresyon ve platform testleri | — | Bekliyor |
+| B9 — Dokümantasyon ve yayın | — | Bekliyor |
+| Toplam | 0/32 | %0 |
+
+### İlk kaynak kod analizi
+
+- 20 C# scripti incelenmek üzere dışa aktarıldı. Card.cs mevcut çevirme (iki aşama, varsayılan 0,12 sn/aşama) ve eşleşme büyüme efektlerini içeriyor; B2'de iyileştirilecek.
+- GameManager.cs ilk eğitimden sonra kartları oluşturuyor; mevcut kart ön izlemesi yalnız tek kişilik modda ve ayar açıksa çalışıyor. B1'de dağıtım, geri sayım ve giriş kilidi birlikte ele alınacak.
+- Mevcut oyun saati ilk kart seçildiğinde başlıyor. Başlangıç animasyonları puan veya hamle tüketmeyecek. Ön izleme süresi, giriş kilidi, duraklatma, odak kaybı ve yeniden başlatma birlikte test edilecek.
+- Mevcut yanlış eşleşme titremesi mismatchDelay içine sığıyor; yeni efektler oyun beklemelerini gereksiz uzatmayacak.
+- PixelGameUI ve PixelUiSkin mevcut arayüzün temelidir. Yeni sunum bileşenleri gelecekteki modern stil ve çocuk modu düşünülerek geliştirilecek.
+- Animasyonlar için tek kontrol noktası ve yaşam döngüsü temizliği; B7 ayarlarına hazırlık. Görsel RNG oyun tahtası/bot RNG'sini etkilememeli.
+- Son eşleşme ile sonuç ekranı arasındaki beklemede sürenin işlemeye devam etmesi ve rekabetçi sonuçların ayrı kazanma/kaybetme/beraberlik durumları B2–B4 regresyonunda incelenecek. Bu aşamada davranış değişikliği yapılmadı.
+
+### Git çalışma biçimi
+
+Her tamamlanıp test edilen aşamadan sonra Türkçe mesajla yerel commit yapılır. Push ve v1.1.3 etiketi yayın aşamasına bırakılır; v1.1.2 etiketi değiştirilmez. Başlangıç yerel tag listesinde v1.1.1 görünmedi; uzak tag durumu daha sonra kontrol edilecek.
+
+### Uzun vadeli plan
+
+v1.2.0 çoklu platform hedefi korunuyor. Çocuk modu ve modern görünüm önceliği artırıldı (v1.2.1 önerisi); v1.2.2 dil/ayar/erişilebilirlik; v1.3.0 kişiselleştirme ve fotoğraf temaları; v1.4.0 ilerleme/ödül; v1.5.0 rekabet; v1.6.0 yeni modlar; v1.7.0 RPG; v1.8.0 yaratıcı modlar; v2.0.0 çevrim içi oyun. Gelecek sürüm numaraları ve kapsamları taslaktır. Pixel art korunur; modern stil alternatif olur.
+
 ## Sonraki Adım
 
-v1.1.2 yayın işlemleri tamamlandı. Sıradaki sürüm v1.1.3 — Oyun Hissiyatı geliştirmeleri için kapsamı kesinleştir.
-
-Planlanan başlıklar: başlangıç geri sayımı, kart animasyonları, eşleşme ve sonuç efektleri, mobil titreşim ve efekt ayarları. Ayrıntılı görevler ROADMAP.md ve BACKLOG.md belgelerindedir.
+B0 plan değişikliklerini uygula, Git diff kontrolünü yap ve yerel commit oluştur. Ardından B1 oyun başlangıcı geliştirmesine geç. Ayrıntılı görevler ROADMAP.md ve BACKLOG.md belgelerindedir.
 
 ## İlgili Belgeler
 

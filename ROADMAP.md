@@ -116,16 +116,96 @@ Durum: 25/25 ana geliştirme ve testler tamamlandı; 9 Aralık 2026 tarihinde ya
 - [x] Windows ZIP, Android APK ve Web ZIP paketleri.
 - [x] Git güvenlik kontrolü, commit/push, GitHub v1.1.2 Release ve itch.io güncellemesi.
 
-## v1.1.3 — Oyun Hissiyatı
+## v1.1.3 — Oyun Hissiyatı (Game Feel & Polish)
 
-Durum: Sıradaki planlanan sürüm; kapsam taslak.
+Durum: Kapsam onaylandı; geliştirme 11 Aralık 2026 tarihinde başlatıldı.
 
-- [ ] Başlangıç geri sayımı
-- [ ] Kart animasyonları
-- [ ] Eşleşme efektleri
-- [ ] Kazanma ve kaybetme efektleri
-- [ ] Mobil titreşim desteği
-- [ ] Animasyon ve efekt ayarları
+Ana geliştirme: 0/32. B0, B8 ve B9 destek aşamalarıdır; 32 ana göreve dahil değildir.
+
+### B0 — Teknik hazırlık
+
+- [x] Başlangıç Git durumu ve Unity sürümü kontrolü (d83c96f, temiz main, 6000.3.30f1).
+- [x] Güncel proje belgeleri ve 20 C# scriptinin dışa aktarılması.
+- [x] Mevcut kart animasyonları, başlangıç ön izlemesi ve oyun akışının ilk kaynak kod incelemesi.
+- [ ] Plan belgelerinin yerelde uygulanması ve kontrolü.
+- [ ] B0 yerel commit.
+
+### B1 — Oyun başlangıcı (4 görev)
+
+- [ ] Kartların sırayla dağıtılma animasyonu.
+- [ ] 3, 2, 1, Başla geri sayımı.
+- [ ] Geri sayım sırasında oyuncu girişlerinin engellenmesi.
+- [ ] Kart ön izlemesinden oyuna akıcı geçiş.
+
+### B2 — Kart animasyonları (6 görev)
+
+- [ ] Kart açılma animasyonu.
+- [ ] Kart kapanma animasyonu.
+- [ ] Başarılı eşleşmede büyüme ve küçülme animasyonu.
+- [ ] Yanlış eşleşme titremesinin iyileştirilmesi.
+- [ ] Fareyle üzerine gelme efekti.
+- [ ] Kart basma ve dokunma efekti.
+
+### B3 — Oyun içi görsel efektler (5 görev)
+
+- [ ] Başarılı eşleşmede parçacık efekti.
+- [ ] Başarılı eşleşmede parıltı efekti.
+- [ ] Yanlış eşleşmede görsel geri bildirim.
+- [ ] İpucu gösterim efektinin iyileştirilmesi.
+- [ ] Süre azalırken uyarı animasyonu.
+
+### B4 — Oyun sonu efektleri (5 görev)
+
+- [ ] Kazanma animasyonu.
+- [ ] Konfeti efekti.
+- [ ] Kaybetme animasyonu.
+- [ ] Yeni rekor için özel görsel efekt.
+- [ ] Başarım kazanma bildirimi animasyonu.
+
+### B5 — Arayüz animasyonları (4 görev)
+
+- [ ] Buton üzerine gelme animasyonu.
+- [ ] Buton tıklama animasyonu.
+- [ ] Panel açılma ve kapanma animasyonu.
+- [ ] Menü ve sahne geçişlerinin yumuşatılması.
+
+### B6 — Ses ve dokunsal geri bildirim (4 görev)
+
+- [ ] Mevcut oyun seslerinin değerlendirilmesi.
+- [ ] Eksik oyun efekt seslerinin eklenmesi.
+- [ ] Android titreşim desteği.
+- [ ] Oyun aksiyonlarına göre farklı titreşim geri bildirimleri.
+
+### B7 — Ayarlar ve erişilebilirlik (4 görev)
+
+- [ ] Animasyonları açma ve kapatma.
+- [ ] Görsel efektleri açma ve kapatma.
+- [ ] Titreşimi açma ve kapatma.
+- [ ] Hareket azaltma seçeneği.
+
+### B8 — Performans ve regresyon
+
+- [ ] Üç mod, dört zorluk, dört kart teması, iki dil ve iki görünüm regresyonu.
+- [ ] Eğitim, ön izleme, ipucu, bot, duraklatma, odak kaybı, yeniden başlatma ve sahne geçişi testleri.
+- [ ] Animasyon açık/kapalı ve hareket azaltma seçenekleriyle skor, süre ve hamle kurallarının korunması.
+- [ ] Windows, Android ve deneysel Web build/testleri; kayıt uyumluluğu.
+- [ ] FPS ve efekt maliyetinin ölçülmesi; gereksiz tahsis ve nesne birikiminin kontrolü.
+
+### B9 — Dokümantasyon ve yayın
+
+- [ ] Sürüm bilgileri ve dağıtım paketleri.
+- [ ] README (TR/EN), CHANGELOG, ROADMAP, BACKLOG ve PROJECT_STATUS güncellemeleri.
+- [ ] Git güvenlik ve boşluk kontrolleri; yerel commit'lerin main dalına push edilmesi.
+- [ ] v1.1.3 etiketi, GitHub Release ve Restricted itch.io güncellemesi.
+
+### Teknik ilkeler
+
+- Oyun mantığı, skor formülü, zorluk değerleri, kayıt anahtarları ve mevcut başarımlar korunur.
+- Görsel efektler oyun durumundan ayrılır; bekleme süreleri ve giriş kilitleri bilinçli yönetilir.
+- Animasyonlar duraklatma/odak kaybı, tekrar oynama ve sahne kapanışında güvenli temizlenir.
+- Animasyon, efekt ve titreşim tercihleri geliştirme boyunca test edilebilir tasarlanır; B7'de kullanıcı ayarlarına bağlanır.
+- Harici bağımlılık eklemeden önce mevcut Unity imkânları değerlendirilir; gelecekteki modern stil ve çocuk modu gözetilir.
+- Test edilen her aşama Türkçe mesajla yerel commit edilir; push ve sürüm etiketi yayın aşamasında yapılır. Gerçek commit tarihleri korunur.
 
 ## v1.2.0 — Çoklu Platform Desteği
 
@@ -167,6 +247,26 @@ Durum: Planlandı.
 Apple platformları için sürüm hedefi,
 gerekli donanım ve dağıtım koşullarına göre ertelenebilir.
 
+## v1.2.1 — Çocuk Modu ve Modern Görünüm
+
+Durum: Önceliği öne alınan gelecek sürüm önerisi; ayrıntılı kapsam daha sonra kesinleştirilecek.
+
+- [ ] Çocuk modu: büyük kartlar, ikon ağırlıklı kontroller, 4–12 kartlık düzenler, süre/hamle baskısı olmadan oyun.
+- [ ] Hayvan, şekil, renk, sayı ve harf temaları; seslendirme ve ilişkisel eşleştirme (ör. sayı–nesne miktarı).
+- [ ] 3–6 yaşa uygun tasarım; daha küçük çocuklarda bağımsız ekran kullanımını teşvik etmeyen ebeveyn rehberliği. Reklam, satın alma baskısı ve kişisel veri toplama olmaması hedefi.
+- [ ] Klasik moddan bağımsız rahatlama modu, olumlu geri bildirim ve ebeveyn tercihleri.
+- [ ] Pixel art görünümü koruyarak Modern / Standart stil seçeneği: net çizimler, okunaklı fontlar, daha sade kontroller.
+- [ ] Ortak stil altyapısı: arayüz stili, açık/koyu görünüm ve kart teması bağımsız tutulur.
+
+## v1.2.2 — Dil, Ayarlar ve Erişilebilirlik
+
+Durum: Taslak.
+
+- [ ] Ölçeklenebilir çeviri altyapısı; yeni dil adayları (Almanca, Fransızca, İspanyolca, Portekizce, Rusça, Arapça, Japonca, Çince, İtalyanca, Korece).
+- [ ] Font kapsamı, uzun metin yerleşimi ve sağdan sola yazım desteğinin değerlendirilmesi.
+- [ ] Kategorilere ayrılabilen genel, ses, görüntü, oynanış, özelleştirme, erişilebilirlik, veri ve ebeveyn ayarları.
+- [ ] Yazı boyutu, yüksek kontrast, renk dışında işaretler ve sesli geri bildirim; hareket azaltma tercihleriyle uyumluluk.
+
 ## v1.3.0 — Özelleştirme
 
 Durum: Taslak.
@@ -176,6 +276,12 @@ Durum: Taslak.
 - [ ] Arka plan seçenekleri
 - [ ] Ek renk paletleri
 - [ ] Genişletilmiş görsel özelleştirme
+- [ ] Pixel art, standart illüstrasyon ve gerçek fotoğraf kart görsel seçenekleri; arayüz stili ve renk görünümünden bağımsız seçim.
+- [ ] Çocuk ve yüksek kontrast stillerinin değerlendirilmesi; yazı boyutu ve canlı ön izleme.
+- [ ] Kişisel fotoğraflarla özel tema oluşturma: seçme, kırpma, ön izleme, isimlendirme, düzenleme, silme ve yerel saklama.
+- [ ] 14 farklı görselle mevcut tüm zorlukları destekleme; daha az görselle uygun düzenleri sınırlama.
+- [ ] Tema içe/dışa aktarma, paylaşım, platform izinleri ve fotoğraf gizliliğinin değerlendirilmesi.
+- [ ] Mevsimsel temalar ve müzik seçimi.
 
 ## v1.4.0 — İstatistik ve Ödüller
 
@@ -189,6 +295,11 @@ Durum: Taslak.
 - [ ] Kombo sistemi
 - [ ] Yıldız ve ödül sistemi
 - [ ] Açılabilir kozmetik içerikler
+- [ ] XP, seviye, oyuncu unvanları ve koleksiyon ekranı.
+- [ ] Başarımlara doğrudan ödül bağlama; kart arkası, tema, ikon, arka plan, müzik ve animasyon açma.
+- [ ] Temel oyun modları ve erişilebilirlik seçenekleri ödülle kilitlenmez.
+- [ ] Önceden kazanılmış başarımların yeni ilerleme sistemine güvenli uyarlanması; sıfırlama kurallarının belirlenmesi.
+- [ ] Kişisel gelişim takibi, haftalık görevler ve ödüller.
 
 ## v1.5.0 — Rekabet
 
@@ -200,6 +311,7 @@ Durum: Taslak.
 - [ ] Birden fazla turdan oluşan maçlar
 - [ ] Yerel oyuncu profilleri
 - [ ] Rekabet istatistikleri
+- [ ] Turnuva modu, çok turlu karşılaşmalar ve aynı tahta paylaşım kodu.
 
 ## v1.6.0 — Yeni Oyun Modları
 
@@ -210,6 +322,29 @@ Durum: Taslak.
 - [ ] Bölüm tabanlı oyun modu
 - [ ] Günlük görevler
 - [ ] Özel oyun ayarları
+- [ ] Özel oyun oluşturucu; kart düzeni, süre, hamle, ipucu ve ön izleme tercihleri.
+- [ ] Üçlü, sıralı ve ilişkisel eşleştirme; iş birliği modu.
+- [ ] Hazine avı ve isteğe bağlı dinamik zorluk; standart rekorlardan ayrı skorlar.
+- [ ] Yarım kalan oyunu kaydetme ve devam etme; günlük bulmaca.
+
+## v1.7.0 — Macera ve RPG
+
+Durum: Taslak.
+
+- [ ] Memory Battle: saldırı, kalkan, iyileşme ve özel güç kartlarıyla canavar savaşları.
+- [ ] Bölümler, boss savaşları, karakter gelişimi, ekipman ve yetenekler.
+- [ ] Ortak eşleştirme altyapısı ve ayrı oyun kuralları/ilerleme kayıtları.
+
+## v1.8.0 — Yaratıcı Oyun Modları
+
+Durum: Taslak; prototiplerle değerlendirilecek.
+
+- [ ] Memory Farm — çiftlik, tohum, su ve hasat.
+- [ ] Memory Treasure — harita parçaları, anahtar ve hazine.
+- [ ] Memory Space — yakıt, gezegen ve uzay keşfi.
+- [ ] Memory Builder — kaynak eşleştirme ve inşa etme.
+- [ ] Memory Detective — ipuçları ve gizem çözme.
+- [ ] Oyun içi ansiklopedi ve keşif içerikleri.
 
 ## v2.0.0 — Çevrim İçi Oyun
 
@@ -224,7 +359,7 @@ Durum: Uzun vadeli hedef.
 
 ## Sürüm Politikası
 
-- Patch sürümleri: Küçük iyileştirmeler ve hata düzeltmeleri.
+- Patch sürümleri: Küçük iyileştirmeler ve hata düzeltmeleri; v1.1.3 ve v1.2.x hedefleri mevcut proje planlamasına göre korunur. Gelecekte yeni özellik sürümlerinin numaralandırması yeniden değerlendirilebilir.
 - Minor sürümler: Yeni özellikler ve oyun mekanikleri.
 - Major sürümler: Büyük mimari veya kapsam değişiklikleri.
 
