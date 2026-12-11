@@ -144,6 +144,14 @@ public class PixelGameUI : MonoBehaviour
     private int gameModalKind; // 0 closed, 1 pause, 2 win, 3 loss, 4 match, 5 restart confirm, 6 menu confirm
     private Language gameModalLanguage;
 
+    // B4: presentation only. Reuse a bounded set of non-interactive graphics.
+    private const int B4ConfettiCount = 24;
+    private readonly Image[] b4Confetti = new Image[B4ConfettiCount];
+    private readonly Image[] b4RecordEdges = new Image[4];
+    private float b4ResultElapsed;
+    private bool b4ResultPlaying, b4Celebrate, b4Defeat, b4Record, b4Achievement;
+
+
     // Display values mirror the existing Start*Game methods in MenuManager.
     // This presentation layer does not change any gameplay settings.
     private static readonly string[] DifficultyButtons =
@@ -505,6 +513,7 @@ public class PixelGameUI : MonoBehaviour
             RefreshGameHud();
             SyncGameModal();
             RefreshStartCountdown();
+            UpdateB4ResultEffects();
         }
     }
 
@@ -2496,6 +2505,7 @@ public class PixelGameUI : MonoBehaviour
                 RefreshGameModalContent();
             return;
         }
+        ResetB4ResultEffects();
         var events=UnityEngine.EventSystems.EventSystem.current;
         if(kind==0)
         {
@@ -2524,8 +2534,141 @@ public class PixelGameUI : MonoBehaviour
         gameModalBackdrop.transform.SetAsLastSibling();
         gameModalBackdrop.gameObject.SetActive(true);
         RefreshGameModalContent();
+        if(kind>=2 && kind<=4) BeginB4ResultEffects();
         if(events) events.SetSelectedGameObject(kind==1 || kind==5 || kind==6
             ? gameModalResume.gameObject : gameModalRestart.gameObject);
+    }
+
+    private void BeginB4ResultEffects()
+    {
+        var gm=hudGameManager;
+        if(!gm || !gm.HudGameEnded) return;
+        bool competitive=gameModalKind==4;
+        bool draw=competitive && gm.HudPlayer1Score==gm.HudPlayer2Score;
+        b4Defeat=gameModalKind==3 || (competitive && GameSettings.SelectedGameMode==GameMode.Bot &&
+            gm.HudPlayer2Score>gm.HudPlayer1Score);
+        b4Celebrate=!draw && !b4Defeat;
+        b4Record=gameModalKind==2 && gm.HudNewBestScore;
+        b4Achievement=gameModalHasAchievements && !b4Defeat && !draw;
+        b4ResultElapsed=0f;
+        b4ResultPlaying=true;
+        if(b4Celebrate)
+        {
+            for(int i=0;i<B4ConfettiCount;i++)
+            {
+                if(!b4Confetti[i]) b4Confetti[i]=CreateHudImage(gameModalBox.transform,"B4Confetti"+i,true);
+                var r=b4Confetti[i].rectTransform;
+                r.anchorMin=r.anchorMax=new Vector2(.5f,.5f);
+                r.pivot=new Vector2(.5f,.5f);
+                r.sizeDelta=new Vector2(5f+i%3*2f,5f+i%2*3f);
+                r.localRotation=Quaternion.identity;
+            }
+        }
+        if(b4Record)
+        {
+            for(int i=0;i<4;i++)
+            {
+                if(!b4RecordEdges[i]) b4RecordEdges[i]=CreateHudImage(gameModalNotice.transform,"B4RecordGlow"+i,true);
+                var r=b4RecordEdges[i].rectTransform;
+                if(i<2)
+                {
+                    r.anchorMin=new Vector2(0,i);
+                    r.anchorMax=new Vector2(1,i);
+                    r.pivot=new Vector2(.5f,i);
+                    r.sizeDelta=new Vector2(-6,3);
+                }
+                else
+                {
+                    r.anchorMin=new Vector2(i-2,0);
+                    r.anchorMax=new Vector2(i-2,1);
+                    r.pivot=new Vector2(i-2,.5f);
+                    r.sizeDelta=new Vector2(3,-6);
+                }
+                r.anchoredPosition=Vector2.zero;
+            }
+        }
+        RenderB4ResultEffects();
+    }
+
+    private static float B4Pulse(float time,float start,float duration)
+    {
+        if(time<=start || time>=start+duration) return 0f;
+        return Mathf.Sin(Mathf.PI*(time-start)/duration);
+    }
+
+    private void UpdateB4ResultEffects()
+    {
+        if(!b4ResultPlaying) return;
+        if(!gameModalBackdrop || !gameModalBackdrop.gameObject.activeInHierarchy ||
+           gameModalKind<2 || gameModalKind>4 || !hudGameManager || !hudGameManager.HudGameEnded)
+        {
+            ResetB4ResultEffects();
+            return;
+        }
+        // Results are UI, not gameplay; never modify Time.timeScale or score timing.
+        if(!Application.isFocused) return;
+        b4ResultElapsed+=Time.unscaledDeltaTime;
+        if(b4ResultElapsed>=1.65f) { ResetB4ResultEffects(); return; }
+        RenderB4ResultEffects();
+    }
+
+    private void RenderB4ResultEffects()
+    {
+        float t=b4ResultElapsed;
+        float intro=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(t/.3f));
+        float pulse=B4Pulse(t,0f,.55f);
+        float iconScale=b4Celebrate ? 1f+.23f*pulse : Mathf.Lerp(b4Defeat ? .82f : .92f,1f,intro);
+        gameModalIcon.rectTransform.localScale=Vector3.one*iconScale;
+        gameModalTitle.rectTransform.localScale=Vector3.one*(b4Celebrate ? 1f+.035f*pulse : Mathf.Lerp(.98f,1f,intro));
+        if(b4Achievement && gameModalAchievementText)
+            gameModalAchievementText.rectTransform.localScale=Vector3.one*(1f+.025f*B4Pulse(t,.45f,.65f));
+        if(b4Record && gameModalNoticeText)
+            gameModalNoticeText.rectTransform.localScale=Vector3.one*(1f+.035f*B4Pulse(t,.15f,.8f));
+
+        // Small pixel confetti in the modal's empty side margins. No gameplay Random calls.
+        Rect bounds=gameModalBox.rectTransform.rect;
+        for(int i=0;i<B4ConfettiCount;i++)
+        {
+            var particle=b4Confetti[i];
+            if(!particle) continue;
+            float progress=(t-(i/2)*.035f)/1.1f;
+            bool visible=b4Celebrate && progress>=0f && progress<1f;
+            if(particle.gameObject.activeSelf!=visible) particle.gameObject.SetActive(visible);
+            if(!visible) continue;
+            float side=i%2==0?-1f:1f;
+            float x=side*(bounds.width*.5f-24f+7f*Mathf.Sin(progress*5f+i));
+            float y=bounds.height*(.43f-.76f*progress)-12f*(i%4);
+            particle.rectTransform.anchoredPosition=new Vector2(x,y);
+            particle.rectTransform.localRotation=Quaternion.Euler(0,0,(i%2==0?1f:-1f)*progress*180f+i*15f);
+            Color c=i%3==0?new Color32(244,196,48,255):i%3==1?new Color32(175,144,237,255):new Color32(139,235,164,255);
+            c.a=Mathf.Clamp01((1f-progress)*4f);
+            particle.color=c;
+        }
+        float glow=B4Pulse(t,.12f,.95f);
+        foreach(var edge in b4RecordEdges)
+        {
+            if(!edge) continue;
+            bool visible=b4Record && glow>0f;
+            if(edge.gameObject.activeSelf!=visible) edge.gameObject.SetActive(visible);
+            if(visible) edge.color=new Color(1f,.79f,.19f,glow);
+        }
+    }
+
+    private void ResetB4ResultEffects()
+    {
+        b4ResultPlaying=b4Celebrate=b4Defeat=b4Record=b4Achievement=false;
+        b4ResultElapsed=0f;
+        if(gameModalIcon) gameModalIcon.rectTransform.localScale=Vector3.one;
+        if(gameModalTitle) gameModalTitle.rectTransform.localScale=Vector3.one;
+        if(gameModalNoticeText) gameModalNoticeText.rectTransform.localScale=Vector3.one;
+        if(gameModalAchievementText) gameModalAchievementText.rectTransform.localScale=Vector3.one;
+        foreach(var particle in b4Confetti) if(particle) particle.gameObject.SetActive(false);
+        foreach(var edge in b4RecordEdges) if(edge) edge.gameObject.SetActive(false);
+    }
+
+    private void OnDisable()
+    {
+        ResetB4ResultEffects();
     }
 
     private void LayoutGameModal()
@@ -2640,17 +2783,20 @@ public class PixelGameUI : MonoBehaviour
         PixelUiSkin.Panel(gameModalBox,panel);
         gameModalBackdrop.color=new Color32(16,11,36,225);
         gameModalDivider.color=dark ? new Color32(143,122,191,160) : new Color32(111,86,163,135);
-        var resultMask=PixelUiSkin.ResultIcon(draw ? 5 : gameModalKind);
-        if(loss || draw)
+        // A competitive match ending is not necessarily a player victory.
+        bool botDefeat=competitive && GameSettings.SelectedGameMode==GameMode.Bot &&
+            gm.HudPlayer2Score>gm.HudPlayer1Score;
+        var resultMask=PixelUiSkin.ResultIcon(draw ? 5 : botDefeat ? 3 : gameModalKind);
+        if(loss || botDefeat || draw)
         {
             gameModalIcon.sprite=resultMask;
-            gameModalIcon.color=loss ? red : muted;
+            gameModalIcon.color=loss || botDefeat ? red : muted;
         }
         else PixelUiSkin.GoldIcon(gameModalIcon,resultMask,dark);
         string title=pause ? ModalText("pause.title","Oyun Duraklatıldı","Game Paused") :
             competitive ? ModalText("game.match_result","Maç Sonucu","Match Result") :
             win ? ModalText("game.won","Kazandın!","You Won!") : ModalText("game.lost","Kaybettin!","You Lost!");
-        SetScoreLabel(gameModalTitle,title.ToUpper(culture),win ? gold : loss ? red : text);
+        SetScoreLabel(gameModalTitle,title.ToUpper(culture),win ? gold : loss || botDefeat ? red : text);
         gameModalMessage.gameObject.SetActive(pause);
         gameModalHero.gameObject.SetActive(!pause);
         gameModalHeroLabel.gameObject.SetActive(!competitive);
@@ -2678,13 +2824,13 @@ public class PixelGameUI : MonoBehaviour
                 string p2=bot ? ModalText("game.bot","Bot","Bot") : ModalText("game.player2","Oyuncu 2","Player 2");
                 string winner=draw ? ModalText("game.draw","Sonuç: Berabere","Result: Draw") :
                     ModalText("game.winner","Kazanan","Winner")+": "+(gm.HudPlayer1Score>gm.HudPlayer2Score ? p1 : p2);
-                SetScoreLabel(gameModalHeroValue,winner,draw ? text : gold);
+                SetScoreLabel(gameModalHeroValue,winner,draw ? text : botDefeat ? red : gold);
                 for(int i=0;i<2;i++)
                 {
                     bool highlighted=!draw && (i==0 ? gm.HudPlayer1Score>gm.HudPlayer2Score : gm.HudPlayer2Score>gm.HudPlayer1Score);
-                    PixelUiSkin.Panel(gameModalPlayers[i],highlighted ? goldRow : row);
+                    PixelUiSkin.Panel(gameModalPlayers[i],highlighted ? (botDefeat ? redRow : goldRow) : row);
                     SetScoreLabel(gameModalPlayerLabels[i],i==0?p1:p2,text);
-                    SetScoreLabel(gameModalPlayerValues[i],(i==0?gm.HudPlayer1Score:gm.HudPlayer2Score).ToString(culture),highlighted?gold:text);
+                    SetScoreLabel(gameModalPlayerValues[i],(i==0?gm.HudPlayer1Score:gm.HudPlayer2Score).ToString(culture),highlighted?(botDefeat?red:gold):text);
                 }
                 SetGameModalStat(0,ModalText("game.difficulty","Zorluk","Difficulty"),difficulty,row,muted,text);
                 SetGameModalStat(1,ModalText("game.time","Süre","Time"),time,row,muted,text);
