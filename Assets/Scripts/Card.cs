@@ -1,8 +1,9 @@
 using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 
-public class Card : MonoBehaviour
+public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler
 {
     public Image iconBack;
     public Image iconFront;
@@ -22,7 +23,88 @@ public class Card : MonoBehaviour
 
     private Button btn;
     private GameManager gm;
-    private Coroutine flipCoroutine;
+    private Coroutine flipCoroutine, matchCoroutine;
+    // One writer owns the card scale at a time: deal, flip, match, or interaction.
+    private bool frontVisible, mouseOver, pointerPressed;
+    private int pressedPointerId;
+    private float interactionScale = 1f;
+    private const float HoverScale = 1.035f;
+    private const float PressScale = .96f;
+    private const float InteractionSpeed = 1.5f;
+
+    private bool CanInteractVisually => !startPreparing && !IsFlipped && !IsMatched &&
+        flipCoroutine == null && matchCoroutine == null && btn && btn.IsInteractable() &&
+        gm && gm.CanShowCardInteraction(this);
+
+    private static bool IsMousePointer(PointerEventData eventData)
+    {
+        if (Application.isMobilePlatform) return false;
+#if ENABLE_INPUT_SYSTEM
+        if (eventData is UnityEngine.InputSystem.UI.ExtendedPointerEventData extended)
+            return extended.device is UnityEngine.InputSystem.Mouse;
+#endif
+        return eventData.pointerId < 0;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (IsMousePointer(eventData)) mouseOver = true;
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        if (IsMousePointer(eventData)) mouseOver = false;
+        if (pointerPressed && eventData.pointerId == pressedPointerId) pointerPressed = false;
+    }
+
+    public void OnPointerDown(PointerEventData eventData)
+    {
+        if (eventData.button != PointerEventData.InputButton.Left || !CanInteractVisually) return;
+        pointerPressed = true;
+        pressedPointerId = eventData.pointerId;
+        interactionScale = PressScale;
+        transform.localScale = Vector3.one * interactionScale;
+    }
+
+    public void OnPointerUp(PointerEventData eventData)
+    {
+        if (pointerPressed && eventData.pointerId == pressedPointerId) pointerPressed = false;
+    }
+
+    private void LateUpdate()
+    {
+        if (startPreparing || flipCoroutine != null || matchCoroutine != null) return;
+        bool allowed = CanInteractVisually;
+        if (!allowed) pointerPressed = false;
+        float target = allowed ? (pointerPressed ? PressScale : mouseOver ? HoverScale : 1f) : 1f;
+        if (interactionScale == target) return;
+        interactionScale = allowed ? Mathf.MoveTowards(interactionScale, target, InteractionSpeed * Time.deltaTime) : 1f;
+        transform.localScale = Vector3.one * interactionScale;
+    }
+
+    private void ResetInteraction()
+    {
+        pointerPressed = false;
+        if (interactionScale != 1f) transform.localScale = Vector3.one;
+        interactionScale = 1f;
+    }
+
+    private void StopMatchAnimation()
+    {
+        if (matchCoroutine != null) StopCoroutine(matchCoroutine);
+        matchCoroutine = null;
+    }
+
+    private void OnDisable()
+    {
+        StopAllCoroutines();
+        flipCoroutine = matchCoroutine = null;
+        mouseOver = pointerPressed = false;
+        interactionScale = 1f;
+        EndStartPreparation();
+        SetFace(IsFlipped || IsMatched);
+        transform.localScale = Vector3.one;
+    }
     public bool IsFlipAnimating => flipCoroutine != null;
 
     // B1: fade and scale without changing the GridLayoutGroup's positions.
@@ -34,6 +116,7 @@ public class Card : MonoBehaviour
     public void BeginStartPreparation()
     {
         if (startPreparing) return;
+        ResetInteraction();
         startGroup = GetComponent<CanvasGroup>();
         if (!startGroup) startGroup = gameObject.AddComponent<CanvasGroup>();
         startAlpha = startGroup.alpha;
@@ -165,150 +248,119 @@ public class Card : MonoBehaviour
     public void ShowFront()
     {
         if (IsMatched) return;
-
         IsFlipped = true;
-
-        if (flipCoroutine != null)
-            StopCoroutine(flipCoroutine);
-
-        flipCoroutine = StartCoroutine(FlipToFront());
+        BeginFlip(true);
     }
 
     public void ShowBack()
     {
         if (IsMatched) return;
         ClearStateIndicator();
-
         IsFlipped = false;
-
-        if (flipCoroutine != null)
-            StopCoroutine(flipCoroutine);
-
-        flipCoroutine = StartCoroutine(FlipToBack());
+        BeginFlip(false);
     }
 
-    private IEnumerator FlipToFront()
+    private void BeginFlip(bool front)
     {
-        yield return ScaleX(1f, 0f, flipDuration);
-
-        if (iconBack != null)
-            iconBack.gameObject.SetActive(false);
-
-        if (iconFront != null)
-            iconFront.gameObject.SetActive(true);
-
-        yield return ScaleX(0f, 1f, flipDuration);
-
+        ResetInteraction();
+        if (flipCoroutine != null) StopCoroutine(flipCoroutine);
         flipCoroutine = null;
-    }
-
-    private IEnumerator FlipToBack()
-    {
-        yield return ScaleX(1f, 0f, flipDuration);
-
-        if (iconFront != null)
-            iconFront.gameObject.SetActive(false);
-
-        if (iconBack != null)
-            iconBack.gameObject.SetActive(true);
-
-        yield return ScaleX(0f, 1f, flipDuration);
-
-        flipCoroutine = null;
-    }
-
-    private IEnumerator ScaleX(float startValue, float endValue, float duration)
-    {
-        float timer = 0f;
-
-        Vector3 originalScale = transform.localScale;
-        transform.localScale = new Vector3(startValue, originalScale.y, originalScale.z);
-
-        while (timer < duration)
+        StopMatchAnimation();
+        float half = Mathf.Max(0f, flipDuration);
+        if (half <= 0f || !isActiveAndEnabled)
         {
-            timer += Time.deltaTime;
-
-            float t = timer / duration;
-            float newX = Mathf.Lerp(startValue, endValue, t);
-
-            transform.localScale = new Vector3(newX, originalScale.y, originalScale.z);
-
-            yield return null;
+            SetFace(front);
+            transform.localScale = Vector3.one;
+            return;
         }
+        // A rapid reversal uses the current width and visible face, not a forced reset.
+        float width = Mathf.Clamp(transform.localScale.x, .02f, 1f);
+        bool switchFace = frontVisible != front;
+        float shrink = switchFace ? half * (width - .02f) / .98f : 0f;
+        float expand = half * (1f - (switchFace ? .02f : width)) / .98f;
+        if (shrink + expand <= .0001f)
+        {
+            SetFace(front);
+            transform.localScale = Vector3.one;
+            return;
+        }
+        flipCoroutine = StartCoroutine(AnimateFlip(front, width, shrink, expand));
+    }
 
-        transform.localScale = new Vector3(endValue, originalScale.y, originalScale.z);
+    private IEnumerator AnimateFlip(bool front, float width, float shrink, float expand)
+    {
+        float duration = shrink + expand;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            if (elapsed < shrink)
+            {
+                float t = Mathf.Clamp01(elapsed / shrink);
+                transform.localScale = new Vector3(Mathf.Lerp(width, .02f, t * t), 1f, 1f);
+            }
+            else
+            {
+                if (frontVisible != front) SetFace(front);
+                float t = expand > 0f ? Mathf.Clamp01((elapsed - shrink) / expand) : 1f;
+                float eased = 1f - (1f - t) * (1f - t);
+                float from = shrink > 0f ? .02f : width;
+                // If the old face was exactly edge-on, width is already .02.
+                transform.localScale = new Vector3(Mathf.Lerp(from, 1f, eased), 1f, 1f);
+            }
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+        SetFace(front);
+        transform.localScale = Vector3.one;
+        flipCoroutine = null;
     }
 
     private IEnumerator MatchPopEffect()
     {
-        Vector3 normalScale = Vector3.one;
-        Vector3 targetScale = Vector3.one * matchPopScale;
-
-        float timer = 0f;
-
-        while (timer < matchPopDuration)
+        float half = Mathf.Max(0f, matchPopDuration);
+        float peak = Mathf.Clamp(matchPopScale, 1f, 1.10f);
+        float elapsed = 0f;
+        while (elapsed < half * 2f)
         {
-            timer += Time.deltaTime;
-            float t = timer / matchPopDuration;
-
-            transform.localScale = Vector3.Lerp(normalScale, targetScale, t);
-
+            float t = Mathf.Clamp01(elapsed / (half * 2f));
+            float pulse = Mathf.Sin(t * Mathf.PI);
+            transform.localScale = Vector3.one * Mathf.Lerp(1f, peak, pulse);
             yield return null;
+            elapsed += Time.deltaTime;
         }
-
-        timer = 0f;
-
-        while (timer < matchPopDuration)
-        {
-            timer += Time.deltaTime;
-            float t = timer / matchPopDuration;
-
-            transform.localScale = Vector3.Lerp(targetScale, normalScale, t);
-
-            yield return null;
-        }
-
-        transform.localScale = normalScale;
+        transform.localScale = Vector3.one;
+        matchCoroutine = null;
     }
 
+    private void SetFace(bool front)
+    {
+        frontVisible = front;
+        if (iconBack != null) iconBack.gameObject.SetActive(!front);
+        if (iconFront != null) iconFront.gameObject.SetActive(front);
+    }
+
+    private void StopVisualMotion()
+    {
+        ResetInteraction();
+        if (flipCoroutine != null) StopCoroutine(flipCoroutine);
+        flipCoroutine = null;
+        StopMatchAnimation();
+        transform.localScale = Vector3.one;
+    }
 
     private void ShowBackInstant()
     {
         ClearStateIndicator();
         IsFlipped = false;
-
-        if (flipCoroutine != null)
-        {
-            StopCoroutine(flipCoroutine);
-            flipCoroutine = null;
-        }
-
-        transform.localScale = Vector3.one;
-
-        if (iconBack != null)
-            iconBack.gameObject.SetActive(true);
-
-        if (iconFront != null)
-            iconFront.gameObject.SetActive(false);
+        StopVisualMotion();
+        SetFace(false);
     }
 
     private void ShowFrontInstant()
     {
         IsFlipped = true;
-
-        if (flipCoroutine != null)
-        {
-            StopCoroutine(flipCoroutine);
-            flipCoroutine = null;
-        }
-
-        transform.localScale = Vector3.one;
-
-        if (iconBack != null)
-            iconBack.gameObject.SetActive(false);
-
-        if (iconFront != null)
-            iconFront.gameObject.SetActive(true);
+        StopVisualMotion();
+        SetFace(true);
     }
 
     public void SetMatched()
@@ -320,6 +372,7 @@ public class Card : MonoBehaviour
         if (btn != null)
             btn.interactable = false;
 
-        StartCoroutine(MatchPopEffect());
+        if (matchPopDuration > 0f && matchPopScale > 1f && isActiveAndEnabled)
+            matchCoroutine = StartCoroutine(MatchPopEffect());
     }
 }

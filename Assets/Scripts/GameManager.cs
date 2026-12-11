@@ -998,6 +998,15 @@ public class GameManager : MonoBehaviour
         }
     }
 
+    // B2: presentation-only query; it does not start a turn or mutate game state.
+    public bool CanShowCardInteraction(Card card)
+    {
+        return card && !card.IsMatched && !card.IsFlipped &&
+            !sceneLoading && !initializingBoard && !b1Preparing && !appSuspended && !focusLost &&
+            !isPaused && !inputLocked && !hintActive && !gameEnded &&
+            !(IsBotMode() && currentPlayer == 2);
+    }
+
     public void OnCardClicked(Card card)
     {
         if (sceneLoading || initializingBoard || b1Preparing || appSuspended || focusLost) return;
@@ -1569,7 +1578,8 @@ public class GameManager : MonoBehaviour
             if (elapsed < duration)
             {
                 float progress = Mathf.Clamp01(elapsed / duration);
-                float offset = Mathf.Sin(progress * Mathf.PI * 6f) * angle * (1f - progress);
+                float envelope = (1f - progress) * (1f - progress);
+                float offset = Mathf.Sin(progress * Mathf.PI * 5f) * Mathf.Min(angle, 5f) * envelope;
                 if (shakingFirst != null)
                     shakingFirst.localRotation = shakingFirstRotation * Quaternion.Euler(0f, 0f, offset);
                 if (shakingSecond != null)
