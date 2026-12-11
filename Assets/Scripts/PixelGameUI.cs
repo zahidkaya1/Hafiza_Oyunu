@@ -26,6 +26,22 @@ public class PixelGameUI : MonoBehaviour
     public bool UsesPhoneLayout => PhoneLayout;
     private RectTransform safeRoot;
     private Image mobileControlPanel;
+    private Image startCountdownPanel;
+    private TMP_Text startCountdownText;
+    private int startCountdownStep = -1;
+    private Language startCountdownLanguage;
+    private float b1TurnHighlightUntil;
+    private bool lastB1TurnHighlight;
+
+    public void ShowStartTurnHighlight()
+    {
+        b1TurnHighlightUntil = Time.time + .7f;
+    }
+
+    public void ClearStartTurnHighlight()
+    {
+        b1TurnHighlightUntil = 0f;
+    }
     private readonly Dictionary<string,RectTransform> elements = new Dictionary<string,RectTransform>();
     private bool menu;
     private Vector2 lastSize;
@@ -488,6 +504,7 @@ public class PixelGameUI : MonoBehaviour
         {
             RefreshGameHud();
             SyncGameModal();
+            RefreshStartCountdown();
         }
     }
 
@@ -544,6 +561,7 @@ public class PixelGameUI : MonoBehaviour
             RefreshGameHud();
             LayoutGameModal();
             LayoutFirstGameTutorial();
+            LayoutStartCountdown();
         }
     }
 
@@ -1996,6 +2014,62 @@ public class PixelGameUI : MonoBehaviour
         return image;
     }
 
+    // B1: board-centered, input-transparent countdown, below pause/result modals.
+    public bool ShowStartCountdown(int step)
+    {
+        if (menu || !safeRoot || !Get("Board") || !hudGameManager || step < 0 || step > 3) return false;
+        if (!startCountdownPanel)
+        {
+            startCountdownPanel = CreateHudImage(safeRoot, "B1StartCountdown", true);
+            PixelUiSkin.Panel(startCountdownPanel, PixelUiSkin.Ink);
+            startCountdownText = CreateFpsText(startCountdownPanel.transform, "CountdownLabel", 82, TextAlignmentOptions.Center);
+            PixelUiSkin.SetFont(startCountdownText, PixelUiSkin.TextWeight.Bold);
+            startCountdownText.color = PixelUiSkin.Gold;
+            Stretch(startCountdownText.rectTransform, Vector2.zero, Vector2.one);
+            startCountdownText.rectTransform.offsetMin = new Vector2(10f, 6f);
+            startCountdownText.rectTransform.offsetMax = new Vector2(-10f, -6f);
+        }
+        startCountdownStep = step;
+        SetStartCountdownLabel();
+        LayoutStartCountdown();
+        startCountdownPanel.transform.SetAsLastSibling();
+        RefreshStartCountdown();
+        return true;
+    }
+
+    private void SetStartCountdownLabel()
+    {
+        startCountdownLanguage = GameSettings.SelectedLanguage;
+        startCountdownText.text = startCountdownStep == 0
+            ? ModalText("game.countdown_go", "BAŞLA!", "GO!")
+            : startCountdownStep.ToString();
+    }
+
+    private void LayoutStartCountdown()
+    {
+        if (!startCountdownPanel) return;
+        var board = Get("Board");
+        if (!board) return;
+        Place(startCountdownPanel.rectTransform, board.anchoredPosition.x, board.anchoredPosition.y,
+            Mathf.Clamp(board.rect.width - 16f, 1f, 270f),
+            Mathf.Clamp(board.rect.height - 16f, 1f, 124f));
+    }
+
+    private void RefreshStartCountdown()
+    {
+        if (!startCountdownPanel) return;
+        bool visible = startCountdownStep >= 0 && hudGameManager &&
+            !hudGameManager.HudIsPaused && !hudGameManager.HudGameEnded && hudGameManager.HudConfirmationKind == 0;
+        if (visible && startCountdownLanguage != GameSettings.SelectedLanguage) SetStartCountdownLabel();
+        if (startCountdownPanel.gameObject.activeSelf != visible) startCountdownPanel.gameObject.SetActive(visible);
+    }
+
+    public void HideStartCountdown()
+    {
+        startCountdownStep = -1;
+        if (startCountdownPanel) startCountdownPanel.gameObject.SetActive(false);
+    }
+
     // A4: independent tutorial; real gameplay starts only after closing it.
     public bool OpenFirstGameTutorial()
     {
@@ -2234,16 +2308,28 @@ public class PixelGameUI : MonoBehaviour
         bool competitive=CompetitiveHud;
         bool dark=GameSettings.SelectedVisualTheme==VisualTheme.Dark;
         int player=competitive ? hudGameManager.HudCurrentPlayer : 0;
-        if(lastHudPlayer!=player || lastHudCompetitive!=competitive)
+        bool startTurnHighlight = competitive && player == 1 &&
+            !hudGameManager.HudGameEnded &&
+            Time.time < b1TurnHighlightUntil;
+
+        if(lastHudPlayer!=player || lastHudCompetitive!=competitive ||
+            lastB1TurnHighlight!=startTurnHighlight)
         {
             lastHudPlayer=player;
             lastHudCompetitive=competitive;
+            lastB1TurnHighlight=startTurnHighlight;
             Color normal=dark ? new Color32(76,58,116,255) : new Color32(215,197,241,255);
             Color active=dark ? new Color32(110,79,43,255) : new Color32(255,220,139,255);
             for(int i=0;i<3;i++)
             {
                 bool highlighted=competitive && (i==1 || (player==1 && i==0) || (player==2 && i==2));
-                if(hudPanels[i]) PixelUiSkin.Panel(hudPanels[i],highlighted ? active : normal);
+                Color panelColor = highlighted ? active : normal;
+                if (i == 1 && startTurnHighlight)
+                    panelColor = dark
+                        ? new Color32(149,105,36,255)
+                        : new Color32(255,202,82,255);
+
+                if(hudPanels[i]) PixelUiSkin.Panel(hudPanels[i],panelColor);
                 if(hudIcons[i]) hudIcons[i].color=dark ? (highlighted || !competitive ? PixelUiSkin.Gold : PixelUiSkin.Lavender) : PixelUiSkin.Ink;
             }
         }

@@ -308,6 +308,7 @@ public class LanguageManager : MonoBehaviour
         Add("achievements.fifth_win.desc", "Toplam 5 oyun kazandın.", "Win 5 games in total.");
 
         // In-Game UI & Game Over
+        Add("game.countdown_go", "BAŞLA!", "GO!");
         Add("game.time", "Süre", "Time");
         Add("game.moves", "Hamle", "Moves");
         Add("game.move", "Hamle", "Moves");

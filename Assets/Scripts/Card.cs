@@ -23,6 +23,47 @@ public class Card : MonoBehaviour
     private Button btn;
     private GameManager gm;
     private Coroutine flipCoroutine;
+    public bool IsFlipAnimating => flipCoroutine != null;
+
+    // B1: fade and scale without changing the GridLayoutGroup's positions.
+    private CanvasGroup startGroup;
+    private bool startPreparing, startBlocksRaycasts;
+    private float startAlpha;
+    private Vector3 startScale;
+
+    public void BeginStartPreparation()
+    {
+        if (startPreparing) return;
+        startGroup = GetComponent<CanvasGroup>();
+        if (!startGroup) startGroup = gameObject.AddComponent<CanvasGroup>();
+        startAlpha = startGroup.alpha;
+        startBlocksRaycasts = startGroup.blocksRaycasts;
+        startScale = transform.localScale;
+        startPreparing = true;
+        startGroup.blocksRaycasts = false;
+        SetDealProgress(0f);
+    }
+
+    public void SetDealProgress(float progress)
+    {
+        if (!startPreparing || !startGroup) return;
+        float t = Mathf.Clamp01(progress);
+        float eased = 1f - (1f - t) * (1f - t);
+        startGroup.alpha = startAlpha * eased;
+        transform.localScale = startScale * Mathf.Lerp(.86f, 1f, eased);
+    }
+
+    public void EndStartPreparation()
+    {
+        if (!startPreparing) return;
+        startPreparing = false;
+        if (startGroup)
+        {
+            startGroup.alpha = startAlpha;
+            startGroup.blocksRaycasts = startBlocksRaycasts;
+        }
+        transform.localScale = startScale;
+    }
     private RectTransform stateBadge;
     private Image stateBadgeBackground;
     private RectTransform stateStrokeA, stateStrokeB;
@@ -96,11 +137,13 @@ public class Card : MonoBehaviour
 
     private void HandleClick()
     {
+        // Keyboard Submit can still target a selected button during the deal.
+        if (startPreparing) return;
         Debug.Log($"Card clicked: {name}");
 
         if (gm == null)
         {
-            Debug.LogError("GameManager bulunamad�! Sahneye GameManager objesi ve GameManager scripti ekli mi?");
+            Debug.LogError("GameManager bulunamadı! Sahneye GameManager objesi ve GameManager scripti ekli mi?");
             return;
         }
 

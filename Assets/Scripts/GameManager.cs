@@ -46,6 +46,13 @@ public class GameManager : MonoBehaviour
 
     private float previewDuration;
 
+    // B1: preparation is separate from the timed game and its score.
+    private const float DealCardDuration = .18f;
+    private const float DealCardInterval = .025f;
+    private const float CountdownNumberDuration = 1f;
+    private const float CountdownGoDuration = .35f;
+    private bool b1Preparing;
+
     [Header("UI")]
     public TMP_Text timeText;
     public TMP_Text moveText;
@@ -993,7 +1000,7 @@ public class GameManager : MonoBehaviour
 
     public void OnCardClicked(Card card)
     {
-        if (sceneLoading || initializingBoard) return;
+        if (sceneLoading || initializingBoard || b1Preparing || appSuspended || focusLost) return;
 
         if (isPaused) return;
         if (inputLocked) return;
@@ -1764,13 +1771,6 @@ public class GameManager : MonoBehaviour
 
         if (resetState) ResetValues();
 
-        if (showCardsAtStart &&
-            GameSettings.ShowCardsAtStart &&
-            GameSettings.SelectedGameMode == GameMode.SinglePlayer)
-        {
-            StartCoroutine(PreviewCardsAtStart());
-        }
-
         ThemeApplier themeApplier = FindFirstObjectByType<ThemeApplier>();
         if (themeApplier != null)
         {
@@ -1780,11 +1780,83 @@ public class GameManager : MonoBehaviour
         {
             foreach (Card card in allCards) PixelUiSkin.Card(card);
         }
+
+        if (pixelUI) pixelUI.ClearStartTurnHighlight();
+
+        b1Preparing = true;
+        inputLocked = true;
+        foreach (Card card in allCards)
+            if (card) card.BeginStartPreparation();
+        UpdateHintUI();
+        StartCoroutine(PrepareBoardAtStart());
+    }
+
+    private bool CanContinuePreparation => b1Preparing && !sceneLoading && !gameEnded;
+
+    private IEnumerator PrepareBoardAtStart()
+    {
+        // All cards already occupy their final layout slots. No gameplay RNG is consumed.
+        float dealDuration = DealCardDuration + Mathf.Max(0, allCards.Count - 1) * DealCardInterval;
+        float elapsed = 0f;
+        while (elapsed < dealDuration && CanContinuePreparation)
+        {
+            for (int i = 0; i < allCards.Count; i++)
+                if (allCards[i]) allCards[i].SetDealProgress((elapsed - i * DealCardInterval) / DealCardDuration);
+            yield return null;
+            if (!isPaused) elapsed += Time.deltaTime;
+        }
+        while (isPaused && CanContinuePreparation) yield return null;
+        if (!CanContinuePreparation) yield break;
+        foreach (Card card in allCards)
+            if (card) card.SetDealProgress(1f);
+
+        if (showCardsAtStart && GameSettings.ShowCardsAtStart &&
+            GameSettings.SelectedGameMode == GameMode.SinglePlayer)
+            yield return PreviewCardsAtStart();
+        if (!CanContinuePreparation) yield break;
+
+        // Skip the countdown if the presentation is unavailable, rather than
+        // forcing an invisible three-second input lock on the fallback UI.
+        if (pixelUI && !IsCompetitiveMode())
+        {
+            for (int step = 3; step >= 0; step--)
+            {
+                while (isPaused && CanContinuePreparation) yield return null;
+                if (!CanContinuePreparation) yield break;
+                if (!pixelUI || !pixelUI.ShowStartCountdown(step)) break;
+                yield return new WaitForSeconds(step > 0 ? CountdownNumberDuration : CountdownGoDuration);
+            }
+        }
+        while (isPaused && CanContinuePreparation) yield return null;
+        if (!CanContinuePreparation) yield break;
+
+        EndBoardPreparation();
+        inputLocked = false;
+        // StartGame() remains exclusive to the first valid card click.
+        UpdateAllUI();
+
+        if (pixelUI && IsCompetitiveMode())
+            pixelUI.ShowStartTurnHighlight();
+    }
+
+    private void EndBoardPreparation()
+    {
+        if (!b1Preparing) return;
+        b1Preparing = false;
+        if (pixelUI) pixelUI.HideStartCountdown();
+        foreach (Card card in allCards)
+            if (card) card.EndStartPreparation();
+    }
+
+    private bool AnyCardFlipAnimating()
+    {
+        foreach (Card card in allCards)
+            if (card && card.IsFlipAnimating) return true;
+        return false;
     }
 
     private IEnumerator PreviewCardsAtStart()
     {
-        inputLocked = true;
 
         foreach (Card card in allCards)
         {
@@ -1796,7 +1868,9 @@ public class GameManager : MonoBehaviour
 
         yield return new WaitForSeconds(previewDuration);
 
-        while (isPaused && !gameEnded && !sceneLoading) yield return null;
+        // Retain the existing preview interval, but never reverse an unfinished flip.
+        while (CanContinuePreparation && (isPaused || AnyCardFlipAnimating())) yield return null;
+        if (!CanContinuePreparation) yield break;
 
         foreach (Card card in allCards)
         {
@@ -1806,16 +1880,9 @@ public class GameManager : MonoBehaviour
             }
         }
 
-        first = null;
-        second = null;
-        inputLocked = false;
-
-        gameStarted = false;
-        elapsedTime = 0f;
-        moveCount = 0;
-        score = 0;
-
-        UpdateAllUI();
+        // The countdown must not obscure any still-open preview faces.
+        // Keep input locked until the whole preparation has completed.
+        while (CanContinuePreparation && (isPaused || AnyCardFlipAnimating())) yield return null;
     }
 
     private void ResetValues()
@@ -1907,7 +1974,7 @@ public class GameManager : MonoBehaviour
             if (button != null)
             {
                 button.interactable = shouldShowHintUI && hintCount > 0 &&
-                    !initializingBoard && !hintActive && hintCooldownRemaining <= 0f;
+                    !initializingBoard && !b1Preparing && !hintActive && hintCooldownRemaining <= 0f;
             }
         }
 
@@ -1931,7 +1998,7 @@ public class GameManager : MonoBehaviour
 
     public void UseHint()
     {
-        if (sceneLoading || initializingBoard) return;
+        if (sceneLoading || initializingBoard || b1Preparing || appSuspended || focusLost) return;
 
         if (isPaused)
         {
@@ -2159,6 +2226,7 @@ public class GameManager : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        EndBoardPreparation();
         ResetMismatchShake();
         a3BoardReady = false;
         if (isPaused) Time.timeScale = 1f;
@@ -2328,6 +2396,7 @@ public class GameManager : MonoBehaviour
 
         // Freeze the outgoing game before restoring time for the incoming scene.
         StopAllCoroutines();
+        EndBoardPreparation();
         botTurnCoroutine = null;
         deferredLayoutCoroutine = null;
         ResetMismatchShake();
@@ -2348,6 +2417,7 @@ public class GameManager : MonoBehaviour
         initializingBoard = true;
 
         StopAllCoroutines();
+        EndBoardPreparation();
         botTurnCoroutine = null;
         deferredLayoutCoroutine = null;
         ResetMismatchShake();
