@@ -73,6 +73,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
 
     private void LateUpdate()
     {
+        TickFeedback();
         if (startPreparing || flipCoroutine != null || matchCoroutine != null) return;
         bool allowed = CanInteractVisually;
         if (!allowed) pointerPressed = false;
@@ -98,6 +99,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
     private void OnDisable()
     {
         StopAllCoroutines();
+        ClearFeedback();
         flipCoroutine = matchCoroutine = null;
         mouseOver = pointerPressed = false;
         interactionScale = 1f;
@@ -147,6 +149,140 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
         }
         transform.localScale = startScale;
     }
+    // B3: input-transparent, lazily allocated UGUI feedback. No gameplay RNG,
+    // layout changes, new waits, or per-frame allocations.
+    private enum Feedback { None, Match, Mismatch, Hint }
+    private Feedback feedback;
+    private RectTransform feedbackRoot;
+    private Image[] feedbackEdges, feedbackPixels;
+    private float feedbackElapsed;
+    private const float MatchFeedbackDuration = .38f;
+    private const int PixelCount = 6;
+
+    private Image CreateFeedbackImage(string objectName)
+    {
+        var go = new GameObject(objectName, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(feedbackRoot, false);
+        var image = go.GetComponent<Image>();
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private void EnsureFeedbackRoot()
+    {
+        if (feedbackRoot) return;
+        var go = new GameObject("B3CardFeedback", typeof(RectTransform));
+        feedbackRoot = go.GetComponent<RectTransform>();
+        feedbackRoot.SetParent(transform, false);
+        feedbackRoot.anchorMin = Vector2.zero;
+        feedbackRoot.anchorMax = Vector2.one;
+        feedbackRoot.offsetMin = feedbackRoot.offsetMax = Vector2.zero;
+        feedbackEdges = new Image[4];
+        for (int i = 0; i < feedbackEdges.Length; i++)
+        {
+            var image = CreateFeedbackImage("Edge" + i);
+            var r = image.rectTransform;
+            if (i < 2)
+            {
+                float y = i == 0 ? 1f : 0f;
+                r.anchorMin = new Vector2(.02f, y);
+                r.anchorMax = new Vector2(.98f, y);
+                r.offsetMin = new Vector2(0f, i == 0 ? -4f : 1f);
+                r.offsetMax = new Vector2(0f, i == 0 ? -1f : 4f);
+            }
+            else
+            {
+                float x = i == 2 ? 0f : 1f;
+                r.anchorMin = new Vector2(x, .02f);
+                r.anchorMax = new Vector2(x, .98f);
+                r.offsetMin = new Vector2(i == 2 ? 1f : -4f, 0f);
+                r.offsetMax = new Vector2(i == 2 ? 4f : -1f, 0f);
+            }
+            feedbackEdges[i] = image;
+        }
+        feedbackRoot.gameObject.SetActive(false);
+    }
+
+    private void EnsureFeedbackPixels()
+    {
+        if (feedbackPixels != null) return;
+        feedbackPixels = new Image[PixelCount];
+        for (int i = 0; i < PixelCount; i++)
+        {
+            var image = CreateFeedbackImage("Pixel" + i);
+            image.rectTransform.sizeDelta = Vector2.one * (i % 2 == 0 ? 5f : 4f);
+            feedbackPixels[i] = image;
+        }
+    }
+
+    private void BeginFeedback(Feedback kind)
+    {
+        if (!isActiveAndEnabled || (gm && gm.HudGameEnded)) return;
+        EnsureFeedbackRoot();
+        if (kind == Feedback.Match) EnsureFeedbackPixels();
+        feedback = kind;
+        feedbackElapsed = 0f;
+        if (feedbackPixels != null)
+            foreach (var pixel in feedbackPixels) pixel.enabled = kind == Feedback.Match;
+        feedbackRoot.SetAsLastSibling();
+        if (stateBadge) stateBadge.SetAsLastSibling();
+        feedbackRoot.gameObject.SetActive(true);
+        RenderFeedback();
+    }
+
+    public void ShowHintFeedback()
+    {
+        if (!IsMatched) BeginFeedback(Feedback.Hint);
+    }
+
+    private void ClearFeedback()
+    {
+        feedback = Feedback.None;
+        if (feedbackRoot) feedbackRoot.gameObject.SetActive(false);
+    }
+
+    private void TickFeedback()
+    {
+        if (feedback == Feedback.None) return;
+        if (!gm || gm.HudGameEnded) { ClearFeedback(); return; }
+        if (gm.HudIsPaused || Time.deltaTime <= 0f) return;
+        feedbackElapsed += Time.deltaTime;
+        if (feedback == Feedback.Match && feedbackElapsed >= MatchFeedbackDuration)
+        {
+            ClearFeedback();
+            return;
+        }
+        RenderFeedback();
+    }
+
+    private void RenderFeedback()
+    {
+        float t = Mathf.Clamp01(feedbackElapsed / MatchFeedbackDuration);
+        Color color;
+        if (feedback == Feedback.Match)
+            color = new Color(1f, .83f, .27f, .95f * (1f - t));
+        else if (feedback == Feedback.Mismatch)
+            color = new Color(1f, .24f, .32f, .85f);
+        else
+            color = new Color(1f, .83f, .27f, .95f);
+        foreach (var edge in feedbackEdges) edge.color = color;
+        if (feedback != Feedback.Match) return;
+        for (int i = 0; i < PixelCount; i++)
+        {
+            // Six deterministic rays confined to the card, not the neighbouring grid slot.
+            float angle = (i + .5f) * Mathf.PI * 2f / PixelCount;
+            float radius = Mathf.Lerp(.29f, .44f, t);
+            Vector2 pos = new Vector2(.5f + Mathf.Cos(angle) * radius,
+                                      .5f + Mathf.Sin(angle) * radius);
+            var pixel = feedbackPixels[i];
+            pixel.rectTransform.anchorMin = pixel.rectTransform.anchorMax = pos;
+            pixel.rectTransform.anchoredPosition = Vector2.zero;
+            Color tint = i % 2 == 0 ? new Color(1f, .87f, .39f) : new Color(.50f, 1f, .65f);
+            tint.a = 1f - t;
+            pixel.color = tint;
+        }
+    }
+
     private RectTransform stateBadge;
     private Image stateBadgeBackground;
     private RectTransform stateStrokeA, stateStrokeB;
@@ -204,7 +340,9 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
 
     public void SetMismatchIndicator()
     {
-        if (!IsMatched) ShowStateIndicator(false);
+        if (IsMatched) return;
+        ShowStateIndicator(false);
+        BeginFeedback(Feedback.Mismatch);
     }
 
     private void Awake()
@@ -255,6 +393,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
     public void ShowBack()
     {
         if (IsMatched) return;
+        ClearFeedback();
         ClearStateIndicator();
         IsFlipped = false;
         BeginFlip(false);
@@ -350,6 +489,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
 
     private void ShowBackInstant()
     {
+        ClearFeedback();
         ClearStateIndicator();
         IsFlipped = false;
         StopVisualMotion();
@@ -368,6 +508,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
         IsMatched = true;
         ShowFrontInstant();
         ShowStateIndicator(true);
+        BeginFeedback(Feedback.Match);
 
         if (btn != null)
             btn.interactable = false;

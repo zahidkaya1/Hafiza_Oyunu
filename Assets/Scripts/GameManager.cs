@@ -131,6 +131,8 @@ public class GameManager : MonoBehaviour
     // Read-only presentation data for PixelGameUI. No gameplay state is modified.
     public float HudRemainingTimeRatio => timeLimit > 0f
         ? Mathf.Clamp01((timeLimit - elapsedTime) / timeLimit) : 0f;
+    public bool HudLowTimeWarning => !IsCompetitiveMode() && gameStarted && !gameEnded &&
+        timeLimit - elapsedTime <= 10f && timeLimit - elapsedTime > 0f;
     public int HudCurrentPlayer => currentPlayer;
 
     // Stage 7: read-only result data. The original scene objects remain the
@@ -2111,6 +2113,7 @@ public class GameManager : MonoBehaviour
         UpdateHintUI();
 
         matchingClosedCard.ShowFront();
+        matchingClosedCard.ShowHintFeedback();
 
         yield return new WaitForSeconds(hintShowDuration);
 
@@ -2179,6 +2182,8 @@ public class GameManager : MonoBehaviour
 
         firstHintCard.ShowFront();
         secondHintCard.ShowFront();
+        firstHintCard.ShowHintFeedback();
+        secondHintCard.ShowHintFeedback();
 
         yield return new WaitForSeconds(hintShowDuration);
 

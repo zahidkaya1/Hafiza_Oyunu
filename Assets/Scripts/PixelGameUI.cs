@@ -2344,14 +2344,21 @@ public class PixelGameUI : MonoBehaviour
                 float innerWidth=Mathf.Max(0,hudTimerTrack.rectTransform.rect.width-8f);
                 var fill=hudTimerFill.rectTransform;
                 fill.offsetMax=new Vector2(4+innerWidth*ratio,-4);
-                // Smooth color gradient: green at full, gold at 50%, red at 20%.
-                Color green=new Color32(139,211,155,255);
-                Color red=new Color32(229,98,113,255);
-                hudTimerFill.color=ratio>=.5f
-                    ? Color.Lerp(PixelUiSkin.Gold,green,Mathf.InverseLerp(.5f,1f,ratio))
-                    : Color.Lerp(red,PixelUiSkin.Gold,Mathf.InverseLerp(.2f,.5f,ratio));
                 hudTimerFill.enabled=ratio>0f;
             }
+            // B3: a gentle color-only pulse, driven by gameplay time. It freezes
+            // on pause, preserves the actual bar length and stops at the result.
+            Color green=new Color32(139,211,155,255);
+            Color red=new Color32(229,98,113,255);
+            Color timerColor=ratio>=.5f
+                ? Color.Lerp(PixelUiSkin.Gold,green,Mathf.InverseLerp(.5f,1f,ratio))
+                : Color.Lerp(red,PixelUiSkin.Gold,Mathf.InverseLerp(.2f,.5f,ratio));
+            if(hudGameManager.HudLowTimeWarning)
+            {
+                float pulse=.5f+.5f*Mathf.Sin(hudGameManager.HudElapsedTime*Mathf.PI*2f/1.2f);
+                timerColor=Color.Lerp(timerColor,new Color32(255,174,161,255),pulse*.40f);
+            }
+            if(hudTimerFill.color!=timerColor) hudTimerFill.color=timerColor;
         }
     }
 
