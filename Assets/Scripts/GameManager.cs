@@ -1753,7 +1753,7 @@ public class GameManager : MonoBehaviour
         float delay = Mathf.Max(0f, mismatchDelay);
         float duration = Mathf.Min(delay, Mathf.Max(0f, mismatchShakeDuration));
         float angle = Mathf.Max(0f, mismatchShakeAngle);
-        if (duration <= 0f || angle <= 0f || first == null || second == null)
+        if (!GameSettings.SpatialMotionEnabled || duration <= 0f || angle <= 0f || first == null || second == null)
         {
             yield return new WaitForSeconds(delay);
             yield break;
@@ -1767,7 +1767,7 @@ public class GameManager : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < delay && !gameEnded)
         {
-            if (elapsed < duration)
+            if (GameSettings.SpatialMotionEnabled && elapsed < duration)
             {
                 float progress = Mathf.Clamp01(elapsed / duration);
                 float envelope = (1f - progress) * (1f - progress);
@@ -2002,8 +2002,8 @@ public class GameManager : MonoBehaviour
         float elapsed = 0f;
         while (isPaused && CanContinuePreparation) yield return null;
         if (!CanContinuePreparation) yield break;
-        PlayCue(FeedbackCue.Deal);
-        while (elapsed < dealDuration && CanContinuePreparation)
+        if (GameSettings.SpatialMotionEnabled) PlayCue(FeedbackCue.Deal);
+        while (GameSettings.SpatialMotionEnabled && elapsed < dealDuration && CanContinuePreparation)
         {
             for (int i = 0; i < allCards.Count; i++)
                 if (allCards[i]) allCards[i].SetDealProgress((elapsed - i * DealCardInterval) / DealCardDuration);
@@ -2022,7 +2022,7 @@ public class GameManager : MonoBehaviour
 
         // Skip the countdown if the presentation is unavailable, rather than
         // forcing an invisible three-second input lock on the fallback UI.
-        if (pixelUI && !IsCompetitiveMode())
+        if (pixelUI && !IsCompetitiveMode() && GameSettings.StartCountdownEnabled)
         {
             for (int step = 3; step >= 0; step--)
             {

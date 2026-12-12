@@ -35,7 +35,7 @@ public class PixelGameUI : MonoBehaviour
 
     public void ShowStartTurnHighlight()
     {
-        b1TurnHighlightUntil = Time.time + .7f;
+        b1TurnHighlightUntil = GameSettings.VisualEffectsEnabled && GameSettings.SpatialMotionEnabled ? Time.time + .7f : 0f;
     }
 
     public void ClearStartTurnHighlight()
@@ -78,14 +78,17 @@ public class PixelGameUI : MonoBehaviour
     private Slider masterSlider;
     private Toggle muteToggle, tooltipsToggle;
     private TMP_Text masterLabel, masterValue, muteLabel, tooltipsLabel, settingsVersion, settingsResetNote;
-    private readonly TMP_Text[] settingsHeadings = new TMP_Text[4];
-    private readonly Image[] settingsGroups = new Image[4];
+    private readonly TMP_Text[] settingsHeadings = new TMP_Text[5];
+    private readonly Image[] settingsGroups = new Image[5];
+    private readonly Toggle[] b7Toggles = new Toggle[5];
+    private readonly TMP_Text[] b7Labels = new TMP_Text[5];
+    private static readonly string[] B7Keys = { "animations", "visual_effects", "vibration", "reduced_motion", "start_countdown" };
     private Button settingsResetButton;
     private Graphic settingsResetLabel;
     private float resetConfirmUntil;
     private static readonly string[] SettingsGroupKeys = {
         "settings.group_appearance", "settings.group_audio",
-        "settings.group_performance", "settings.group_game"
+        "settings.group_performance", "settings.group_game", "settings.group_effects"
     };
     private TMP_Dropdown fpsDropdown;
     private TMP_Text fpsLabel, fpsCaption, fpsItemLabel, fpsArrow;
@@ -532,6 +535,8 @@ public class PixelGameUI : MonoBehaviour
     {
         if (!panel || !panel.activeInHierarchy) return false;
         var motion = panel.GetComponent<B5PanelMotion>();
+        if (motion && motion.Closing) return true;
+        if (!GameSettings.AnimationsEnabled) return false;
         if (!motion) motion = panel.AddComponent<B5PanelMotion>();
         motion.Close(onClosed, true);
         return true;
@@ -540,6 +545,7 @@ public class PixelGameUI : MonoBehaviour
     private static void HideB5Visual(GameObject panel)
     {
         if (!panel || !panel.activeInHierarchy) return;
+        if (!GameSettings.AnimationsEnabled) { panel.SetActive(false); return; }
         var motion = panel.GetComponent<B5PanelMotion>();
         if (!motion) motion = panel.AddComponent<B5PanelMotion>();
         // The gameplay/modal state is already closed. Do not intercept any input.
@@ -571,6 +577,12 @@ public class PixelGameUI : MonoBehaviour
             if (Closing) RestoreInput();
             completed = null;
             Closing = false;
+            if (!GameSettings.AnimationsEnabled)
+            {
+                running = false;
+                group.alpha = alpha = originalAlpha;
+                return;
+            }
             from = alpha = 0f;
             elapsed = 0f;
             duration = .2f;
@@ -596,7 +608,7 @@ public class PixelGameUI : MonoBehaviour
         private void Update()
         {
             if (!running || !group) return;
-            elapsed += Time.unscaledDeltaTime;
+            elapsed = GameSettings.AnimationsEnabled ? elapsed + Time.unscaledDeltaTime : duration;
             float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
             group.alpha = alpha = Mathf.Lerp(from, Closing ? 0f : originalAlpha, t);
             if (elapsed < duration) return;
@@ -632,7 +644,7 @@ public class PixelGameUI : MonoBehaviour
     {
         var operation = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName,
             UnityEngine.SceneManagement.LoadSceneMode.Single);
-        if (operation == null) return null;
+        if (operation == null || !GameSettings.AnimationsEnabled) return operation;
         GameObject root = null;
         try
         {
@@ -1803,19 +1815,19 @@ public class PixelGameUI : MonoBehaviour
 
         bool phone=PhoneLayout;
 
-        // Four groups with consistent inner margins.
-        for(int i=0;i<4;i++)
+        // Keep all settings on one page: two upper and three lower groups.
+        for(int i=0;i<settingsGroups.Length;i++)
         {
-            float x=i%2==0 ? -267 : 267;
+            float x=i<2 ? (i==0 ? -267 : 267) : (i-3)*352;
             float y=i<2 ? 116 : -160;
-            float h=i<2 ? 294 : 222;
+            float h=i<2 ? 294 : 232;
+            float w=i<2 ? 516 : 336;
 
             if(settingsGroups[i])
-                Place(settingsGroups[i].rectTransform,x,y,516,h);
+                Place(settingsGroups[i].rectTransform,x,y,w,h);
 
             if(settingsHeadings[i])
-                Place(settingsHeadings[i].rectTransform,
-                    x,y+h/2-25,472,36);
+                Place(settingsHeadings[i].rectTransform,x,y+h/2-23,w-16,36);
         }
 
         // Appearance and language.
@@ -1925,40 +1937,30 @@ public class PixelGameUI : MonoBehaviour
             Place(muteToggle.transform as RectTransform,
                 267,5,460,46);
 
-        // Performance.
-        if(fpsLabel)
-            Place(fpsLabel.rectTransform,-397,-119,200,42);
+        // Performance (left lower group).
+        if(fpsLabel) Place(fpsLabel.rectTransform,-428,-108,142,42);
+        if(fpsDropdown) Place(fpsDropdown.transform as RectTransform,-276,-108,146,42);
+        if(showFpsToggle) Place(showFpsToggle.transform as RectTransform,-352,-154,304,44);
+        if(fpsCornerLabel) Place(fpsCornerLabel.rectTransform,-428,-200,142,42);
+        if(fpsCornerDropdown) Place(fpsCornerDropdown.transform as RectTransform,-276,-200,146,42);
 
-        if(fpsDropdown)
-            Place(fpsDropdown.transform as RectTransform,
-                -140,-119,200,42);
-
-        if(showFpsToggle)
-            Place(showFpsToggle.transform as RectTransform,
-                -267,-168,460,46);
-
-        if(fpsCornerLabel)
-            Place(fpsCornerLabel.rectTransform,
-                -397,-217,200,42);
-
-        if(fpsCornerDropdown)
-            Place(fpsCornerDropdown.transform as RectTransform,
-                -140,-217,200,42);
-
-        // Game and interface.
+        // Game and interface (center lower group).
         var fullscreen=Get("FullscreenToggle");
-
-        Place(fullscreen,267,-119,460,46);
-
+        Place(fullscreen,0,-108,304,44);
         if(fullscreen && fullscreen.gameObject.activeSelf==phone)
             fullscreen.gameObject.SetActive(!phone);
+        Place("ShowCardsAtStartToggle",0,phone ? -108 : -154,304,44);
+        if(tooltipsToggle) Place(tooltipsToggle.transform as RectTransform,0,phone ? -154 : -200,304,44);
+        if(b7Toggles[4]) Place(b7Toggles[4].transform as RectTransform,0,phone ? -200 : -246,304,44);
 
-        Place("ShowCardsAtStartToggle",
-            267,phone ? -135 : -168,460,46);
-
-        if(tooltipsToggle)
-            Place(tooltipsToggle.transform as RectTransform,
-                267,phone ? -196 : -217,460,46);
+        // Effects & accessibility (right lower group).
+        for(int i=0;i<4;i++)
+        {
+            if(!b7Toggles[i]) continue;
+            if(i==2) b7Toggles[i].gameObject.SetActive(GameSettings.ShowVibrationPreference);
+            int row=i==3 && !GameSettings.ShowVibrationPreference ? 2 : i;
+            Place(b7Toggles[i].transform as RectTransform,352,-108-row*46,304,44);
+        }
 
         // Footer with additional bottom padding.
         if(settingsResetButton)
@@ -2556,7 +2558,7 @@ public class PixelGameUI : MonoBehaviour
             Color timerColor=ratio>=.5f
                 ? Color.Lerp(PixelUiSkin.Gold,green,Mathf.InverseLerp(.5f,1f,ratio))
                 : Color.Lerp(red,PixelUiSkin.Gold,Mathf.InverseLerp(.2f,.5f,ratio));
-            if(hudGameManager.HudLowTimeWarning)
+            if(hudGameManager.HudLowTimeWarning && GameSettings.VisualEffectsEnabled && GameSettings.SpatialMotionEnabled)
             {
                 float pulse=.5f+.5f*Mathf.Sin(hudGameManager.HudElapsedTime*Mathf.PI*2f/1.2f);
                 timerColor=Color.Lerp(timerColor,new Color32(255,174,161,255),pulse*.40f);
@@ -2736,7 +2738,7 @@ public class PixelGameUI : MonoBehaviour
     private void BeginB4ResultEffects()
     {
         var gm=hudGameManager;
-        if(!gm || !gm.HudGameEnded) return;
+        if(!gm || !gm.HudGameEnded || !GameSettings.SpatialMotionEnabled) return;
         bool competitive=gameModalKind==4;
         bool draw=competitive && gm.HudPlayer1Score==gm.HudPlayer2Score;
         b4Defeat=gameModalKind==3 || (competitive && GameSettings.SelectedGameMode==GameMode.Bot &&
@@ -2746,7 +2748,7 @@ public class PixelGameUI : MonoBehaviour
         b4Achievement=gameModalHasAchievements && !b4Defeat && !draw;
         b4ResultElapsed=0f;
         b4ResultPlaying=true;
-        if(b4Celebrate)
+        if(b4Celebrate && GameSettings.VisualEffectsEnabled)
         {
             for(int i=0;i<B4ConfettiCount;i++)
             {
@@ -2758,7 +2760,7 @@ public class PixelGameUI : MonoBehaviour
                 r.localRotation=Quaternion.identity;
             }
         }
-        if(b4Record)
+        if(b4Record && GameSettings.VisualEffectsEnabled)
         {
             for(int i=0;i<4;i++)
             {
@@ -2793,7 +2795,7 @@ public class PixelGameUI : MonoBehaviour
     private void UpdateB4ResultEffects()
     {
         if(!b4ResultPlaying) return;
-        if(!gameModalBackdrop || !gameModalBackdrop.gameObject.activeInHierarchy ||
+        if(!GameSettings.SpatialMotionEnabled || !gameModalBackdrop || !gameModalBackdrop.gameObject.activeInHierarchy ||
            gameModalKind<2 || gameModalKind>4 || !hudGameManager || !hudGameManager.HudGameEnded)
         {
             ResetB4ResultEffects();
@@ -2826,7 +2828,7 @@ public class PixelGameUI : MonoBehaviour
             var particle=b4Confetti[i];
             if(!particle) continue;
             float progress=(t-(i/2)*.035f)/1.1f;
-            bool visible=b4Celebrate && progress>=0f && progress<1f;
+            bool visible=GameSettings.VisualEffectsEnabled && b4Celebrate && progress>=0f && progress<1f;
             if(particle.gameObject.activeSelf!=visible) particle.gameObject.SetActive(visible);
             if(!visible) continue;
             float side=i%2==0?-1f:1f;
@@ -2842,7 +2844,7 @@ public class PixelGameUI : MonoBehaviour
         foreach(var edge in b4RecordEdges)
         {
             if(!edge) continue;
-            bool visible=b4Record && glow>0f;
+            bool visible=GameSettings.VisualEffectsEnabled && b4Record && glow>0f;
             if(edge.gameObject.activeSelf!=visible) edge.gameObject.SetActive(visible);
             if(visible) edge.color=new Color(1f,.79f,.19f,glow);
         }
@@ -3166,7 +3168,7 @@ public class PixelGameUI : MonoBehaviour
     {
         var popup=Get("SettingsPopupPanel");
         if(!popup || masterSlider) return;
-        for(int i=0;i<4;i++)
+        for(int i=0;i<settingsGroups.Length;i++)
         {
             settingsGroups[i]=CreateHudImage(popup,"PixelSettingsGroup"+i);
             settingsGroups[i].transform.SetAsFirstSibling();
@@ -3217,6 +3219,15 @@ public class PixelGameUI : MonoBehaviour
             GameSettings.SetTooltipsEnabled(value);
             if(pixelTooltips) pixelTooltips.ApplyPreference();
         });
+        System.Action<bool>[] setters = { GameSettings.SetAnimationsEnabled, GameSettings.SetVisualEffectsEnabled,
+            GameSettings.SetVibrationEnabled, GameSettings.SetReducedMotion, GameSettings.SetStartCountdownEnabled };
+        for(int i=0;i<b7Toggles.Length;i++)
+        {
+            int index=i;
+            b7Toggles[i]=CreateExtraToggle(popup,"PixelB7_"+B7Keys[i],out b7Labels[i]);
+            b7Toggles[i].onValueChanged.AddListener(value=>setters[index](value));
+        }
+        b7Toggles[2].gameObject.SetActive(GameSettings.ShowVibrationPreference);
         settingsVersion=CreateFpsText(popup,"PixelSettingsVersion",18,TextAlignmentOptions.Center);
         settingsResetNote=CreateFpsText(popup,"PixelSettingsResetNote",18,TextAlignmentOptions.Center);
         var resetImage=CreateHudImage(popup,"PixelSettingsReset");
@@ -3264,8 +3275,16 @@ public class PixelGameUI : MonoBehaviour
     private void RefreshExtraSettings()
     {
         if(!masterSlider) return;
-        for(int i=0;i<4;i++)
+        for(int i=0;i<settingsHeadings.Length;i++)
             if(settingsHeadings[i]) settingsHeadings[i].text=TooltipManager.Translate(SettingsGroupKeys[i]);
+        bool[] values = { GameSettings.AnimationsEnabled, GameSettings.VisualEffectsEnabled,
+            GameSettings.VibrationEnabled, GameSettings.ReducedMotion, GameSettings.StartCountdownEnabled };
+        for(int i=0;i<b7Toggles.Length;i++)
+        {
+            if(!b7Toggles[i]) continue;
+            b7Labels[i].text=TooltipManager.Translate("settings."+B7Keys[i]);
+            b7Toggles[i].SetIsOnWithoutNotify(values[i]);
+        }
         masterLabel.text=TooltipManager.Translate("settings.master_volume");
         masterSlider.SetValueWithoutNotify(GameSettings.MasterVolume);
         masterValue.text=Mathf.RoundToInt(GameSettings.MasterVolume*100f).ToString();
@@ -3284,7 +3303,7 @@ public class PixelGameUI : MonoBehaviour
     {
         if(!masterSlider) return;
         Color heading=dark ? PixelUiSkin.Gold : (Color)new Color32(92,52,132,255);
-        for(int i=0;i<4;i++)
+        for(int i=0;i<settingsGroups.Length;i++)
         {
             if(settingsGroups[i])
                 PixelUiSkin.Panel(settingsGroups[i],dark ? new Color32(51,37,87,255) : new Color32(239,226,252,255));
@@ -3675,6 +3694,8 @@ public class PixelGameUI : MonoBehaviour
             if(muteToggle) pixelTooltips.Register(muteToggle.gameObject,"settings.mute","tooltip.mute");
             if(tooltipsToggle) pixelTooltips.Register(tooltipsToggle.gameObject,"settings.tooltips","tooltip.tooltips");
             if(settingsResetButton) pixelTooltips.Register(settingsResetButton.gameObject,"settings.reset_defaults","tooltip.reset_defaults");
+            for(int i=0;i<b7Toggles.Length;i++)
+                if(b7Toggles[i]) pixelTooltips.Register(b7Toggles[i].gameObject,"settings."+B7Keys[i],"tooltip."+B7Keys[i]);
             if(fpsLabel) pixelTooltips.Register(fpsLabel.gameObject,"settings.fps_limit","tooltip.fps_limit");
             if(showFpsToggle) pixelTooltips.Register(showFpsToggle.gameObject,"settings.show_fps","tooltip.show_fps");
             if(fpsCornerLabel) pixelTooltips.Register(fpsCornerLabel.gameObject,"settings.fps_corner","tooltip.fps_corner");

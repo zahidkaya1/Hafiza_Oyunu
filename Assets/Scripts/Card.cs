@@ -32,7 +32,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
     private const float PressScale = .96f;
     private const float InteractionSpeed = 1.5f;
 
-    private bool CanInteractVisually => !startPreparing && !IsFlipped && !IsMatched &&
+    private bool CanInteractVisually => GameSettings.SpatialMotionEnabled && !startPreparing && !IsFlipped && !IsMatched &&
         flipCoroutine == null && matchCoroutine == null && btn && btn.IsInteractable() &&
         gm && gm.CanShowCardInteraction(this);
 
@@ -132,7 +132,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
     public void SetDealProgress(float progress)
     {
         if (!startPreparing || !startGroup) return;
-        float t = Mathf.Clamp01(progress);
+        float t = GameSettings.SpatialMotionEnabled ? Mathf.Clamp01(progress) : 1f;
         float eased = 1f - (1f - t) * (1f - t);
         startGroup.alpha = startAlpha * eased;
         transform.localScale = startScale * Mathf.Lerp(.86f, 1f, eased);
@@ -217,13 +217,13 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
 
     private void BeginFeedback(Feedback kind)
     {
-        if (!isActiveAndEnabled || (gm && gm.HudGameEnded)) return;
+        if (!GameSettings.VisualEffectsEnabled || !isActiveAndEnabled || (gm && gm.HudGameEnded)) return;
         EnsureFeedbackRoot();
-        if (kind == Feedback.Match) EnsureFeedbackPixels();
+        if (kind == Feedback.Match && GameSettings.SpatialMotionEnabled) EnsureFeedbackPixels();
         feedback = kind;
         feedbackElapsed = 0f;
         if (feedbackPixels != null)
-            foreach (var pixel in feedbackPixels) pixel.enabled = kind == Feedback.Match;
+            foreach (var pixel in feedbackPixels) pixel.enabled = kind == Feedback.Match && GameSettings.SpatialMotionEnabled;
         feedbackRoot.SetAsLastSibling();
         if (stateBadge) stateBadge.SetAsLastSibling();
         feedbackRoot.gameObject.SetActive(true);
@@ -244,7 +244,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
     private void TickFeedback()
     {
         if (feedback == Feedback.None) return;
-        if (!gm || gm.HudGameEnded) { ClearFeedback(); return; }
+        if (!GameSettings.VisualEffectsEnabled || !gm || gm.HudGameEnded) { ClearFeedback(); return; }
         if (gm.HudIsPaused || Time.deltaTime <= 0f) return;
         feedbackElapsed += Time.deltaTime;
         if (feedback == Feedback.Match && feedbackElapsed >= MatchFeedbackDuration)
@@ -260,13 +260,18 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
         float t = Mathf.Clamp01(feedbackElapsed / MatchFeedbackDuration);
         Color color;
         if (feedback == Feedback.Match)
-            color = new Color(1f, .83f, .27f, .95f * (1f - t));
+            color = new Color(1f, .83f, .27f, .95f * (GameSettings.SpatialMotionEnabled ? 1f - t : 1f));
         else if (feedback == Feedback.Mismatch)
             color = new Color(1f, .24f, .32f, .85f);
         else
             color = new Color(1f, .83f, .27f, .95f);
         foreach (var edge in feedbackEdges) edge.color = color;
-        if (feedback != Feedback.Match) return;
+        if (feedback != Feedback.Match || feedbackPixels == null) return;
+        if (!GameSettings.SpatialMotionEnabled)
+        {
+            foreach (var pixel in feedbackPixels) pixel.enabled = false;
+            return;
+        }
         for (int i = 0; i < PixelCount; i++)
         {
             // Six deterministic rays confined to the card, not the neighbouring grid slot.
@@ -406,7 +411,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
         flipCoroutine = null;
         StopMatchAnimation();
         float half = Mathf.Max(0f, flipDuration);
-        if (half <= 0f || !isActiveAndEnabled)
+        if (!GameSettings.SpatialMotionEnabled || half <= 0f || !isActiveAndEnabled)
         {
             SetFace(front);
             transform.localScale = Vector3.one;
@@ -430,7 +435,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
     {
         float duration = shrink + expand;
         float elapsed = 0f;
-        while (elapsed < duration)
+        while (elapsed < duration && GameSettings.SpatialMotionEnabled)
         {
             if (elapsed < shrink)
             {
@@ -459,7 +464,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
         float half = Mathf.Max(0f, matchPopDuration);
         float peak = Mathf.Clamp(matchPopScale, 1f, 1.10f);
         float elapsed = 0f;
-        while (elapsed < half * 2f)
+        while (elapsed < half * 2f && GameSettings.SpatialMotionEnabled)
         {
             float t = Mathf.Clamp01(elapsed / (half * 2f));
             float pulse = Mathf.Sin(t * Mathf.PI);
@@ -513,7 +518,7 @@ public class Card : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IP
         if (btn != null)
             btn.interactable = false;
 
-        if (matchPopDuration > 0f && matchPopScale > 1f && isActiveAndEnabled)
+        if (GameSettings.SpatialMotionEnabled && matchPopDuration > 0f && matchPopScale > 1f && isActiveAndEnabled)
             matchCoroutine = StartCoroutine(MatchPopEffect());
     }
 }

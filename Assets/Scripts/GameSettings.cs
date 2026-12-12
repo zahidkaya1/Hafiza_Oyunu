@@ -77,6 +77,24 @@ public static class GameSettings
     public static bool IsMuted = false;
     public static bool TooltipsEnabled = true;
     public static bool VibrationEnabled = true;
+    public static bool AnimationsEnabled = true;
+    public static bool VisualEffectsEnabled = true;
+    public static bool ReducedMotion = false;
+    public static bool StartCountdownEnabled = true;
+
+    // Reduced motion keeps gentle opacity transitions, but removes spatial motion.
+    public static bool SpatialMotionEnabled => AnimationsEnabled && !ReducedMotion;
+    public static bool ShowVibrationPreference
+    {
+        get
+        {
+#if UNITY_ANDROID
+            return true; // Also allows preference testing in the Android-target Editor.
+#else
+            return false;
+#endif
+        }
+    }
     public static bool HideLockedAchievementDescriptions = false;
     public static float MusicVolume = 0.8f;
     public static float SfxVolume = 0.8f;
@@ -96,6 +114,10 @@ public static class GameSettings
         wasCorrupted |= LoadBoolSetting("IsMuted", false, out IsMuted);
         wasCorrupted |= LoadBoolSetting("TooltipsEnabled", true, out TooltipsEnabled);
         wasCorrupted |= LoadBoolSetting("VibrationEnabled", true, out VibrationEnabled);
+        wasCorrupted |= LoadBoolSetting("AnimationsEnabled", true, out AnimationsEnabled);
+        wasCorrupted |= LoadBoolSetting("VisualEffectsEnabled", true, out VisualEffectsEnabled);
+        wasCorrupted |= LoadBoolSetting("ReducedMotion", false, out ReducedMotion);
+        wasCorrupted |= LoadBoolSetting("StartCountdownEnabled", true, out StartCountdownEnabled);
         wasCorrupted |= LoadBoolSetting("HideLockedAchievementDescriptions", false, out HideLockedAchievementDescriptions);
         wasCorrupted |= LoadFloatSetting("MusicVolume", 0.8f, out MusicVolume);
         wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
@@ -207,6 +229,34 @@ public static class GameSettings
         ApplyMasterAudio();
     }
 
+    public static void SetAnimationsEnabled(bool enabled)
+    {
+        AnimationsEnabled = enabled;
+        PlayerPrefs.SetInt("AnimationsEnabled", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    public static void SetVisualEffectsEnabled(bool enabled)
+    {
+        VisualEffectsEnabled = enabled;
+        PlayerPrefs.SetInt("VisualEffectsEnabled", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    public static void SetReducedMotion(bool enabled)
+    {
+        ReducedMotion = enabled;
+        PlayerPrefs.SetInt("ReducedMotion", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
+    public static void SetStartCountdownEnabled(bool enabled)
+    {
+        StartCountdownEnabled = enabled;
+        PlayerPrefs.SetInt("StartCountdownEnabled", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
     public static void SetVibrationEnabled(bool enabled)
     {
         VibrationEnabled = enabled;
@@ -234,7 +284,8 @@ public static class GameSettings
         string[] keys = {
             "CardTheme", "VisualTheme", "MusicVolume", "SfxVolume",
             "MasterVolume", "IsMuted", "TooltipsEnabled", "Fullscreen", "VibrationEnabled",
-            "ShowCardsAtStart", "UseTopRightSettingsButton", "Language", "HideLockedAchievementDescriptions"
+            "ShowCardsAtStart", "UseTopRightSettingsButton", "Language", "HideLockedAchievementDescriptions",
+            "AnimationsEnabled", "VisualEffectsEnabled", "ReducedMotion", "StartCountdownEnabled"
         };
         foreach (string key in keys) PlayerPrefs.DeleteKey(key);
         PerformanceManager.ResetPreferences();

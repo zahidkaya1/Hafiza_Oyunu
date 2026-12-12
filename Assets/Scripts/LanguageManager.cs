@@ -178,6 +178,17 @@ public class LanguageManager : MonoBehaviour
         Add("settings.group_audio", "SES AYARLARI", "AUDIO");
         Add("settings.group_performance", "PERFORMANS", "PERFORMANCE");
         Add("settings.group_game", "OYUN VE ARAYÜZ", "GAME & INTERFACE");
+        Add("settings.group_effects", "EFEKTLER VE ERİŞİLEBİLİRLİK", "EFFECTS & ACCESSIBILITY");
+        Add("settings.animations", "Animasyonlar", "Animations");
+        Add("settings.visual_effects", "Görsel Efektler", "Visual Effects");
+        Add("settings.vibration", "Titreşim", "Vibration");
+        Add("settings.reduced_motion", "Hareketi Azalt", "Reduce Motion");
+        Add("settings.start_countdown", "Başlangıç Geri Sayımı", "Start Countdown");
+        Add("tooltip.animations", "Kart, buton, panel ve sahne animasyonlarını yönetir.", "Controls card, button, panel and scene animations.");
+        Add("tooltip.visual_effects", "Parçacık, parıltı ve süre uyarısı efektlerini yönetir.", "Controls particles, glow and time warning effects.");
+        Add("tooltip.vibration", "Desteklenen Android cihazlarda dokunsal geri bildirim.", "Haptic feedback on supported Android devices.");
+        Add("tooltip.reduced_motion", "Hareketli efektleri kaldırır, yumuşak saydamlık geçişlerini korur.", "Removes moving effects while retaining gentle fades.");
+        Add("tooltip.start_countdown", "Tek kişilik modda başlangıç geri sayımını gösterir.", "Shows the start countdown in single-player mode.");
         Add("settings.master_volume", "Ana Ses", "Master Volume");
         Add("settings.mute", "Tüm Sesleri Kapat", "Mute All Sounds");
         Add("settings.tooltips", "Yardım Baloncukları", "Tooltips");

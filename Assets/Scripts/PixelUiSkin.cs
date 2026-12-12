@@ -644,6 +644,13 @@ public static class PixelUiSkin
             // Layout passes may replace localScale while the pointer is over the button.
             if (transform.localScale != appliedScale) baseScale = transform.localScale;
             if (!button || !button.IsInteractable() || !Application.isFocused) hovered = pressed = false;
+            if (!GameSettings.SpatialMotionEnabled)
+            {
+                multiplier = targetScale = startMultiplier = 1f;
+                transitionElapsed = 0f;
+                transform.localScale = appliedScale = baseScale;
+                return;
+            }
             float target = pressed ? .96f : hovered ? 1.025f : 1f;
             float duration = pressed ? .08f : .1f;
             if (targetScale != target)

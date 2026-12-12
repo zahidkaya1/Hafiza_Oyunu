@@ -108,6 +108,13 @@ public class TooltipManager : MonoBehaviour
         label.richText = false;
         label.fontSize = size;
         label.alignment = TextAlignmentOptions.TopLeft;
+        // Do not inherit the global TMP wrapping default for tooltip text.
+#pragma warning disable CS0618
+        label.enableWordWrapping = true;
+#pragma warning restore CS0618
+        label.overflowMode = TextOverflowModes.Ellipsis;
+        label.margin = Vector4.zero;
+        label.enableAutoSizing = false;
         PixelUiSkin.SetFont(label,weight);
         return label;
     }
@@ -297,23 +304,39 @@ public class TooltipManager : MonoBehaviour
             PixelUiSkin.SetFont(heading,PixelUiSkin.TextWeight.Bold);
             PixelUiSkin.SetFont(body,PixelUiSkin.TextWeight.Regular);
             heading.text = title; body.text = message;
+            // Measure and render with the same fixed font size and wrapping width.
+            // Only shrink when the available safe-area height cannot fit the text.
             heading.enableAutoSizing = body.enableAutoSizing = false;
             float titleSize = phone ? 26f : 23f;
             float bodySize = phone ? 23f : 20f;
-            heading.fontSize = titleSize; body.fontSize = bodySize;
-            float width = Mathf.Min(phone ? 440f : 390f,bounds.width), inner = Mathf.Max(1,width-32);
-            float th = string.IsNullOrEmpty(title) ? 0 : Mathf.Ceil(heading.GetPreferredValues(title,inner,0).y)+4;
-            float bh = Mathf.Ceil(body.GetPreferredValues(message,inner,0).y)+4;
-            float gap = th > 0 ? 12 : 0;
-            float height = Mathf.Min(bounds.height,28+th+gap+bh);
-            th = Mathf.Min(th,Mathf.Max(1,height*.42f));
+            float minSize = phone ? 16f : 13f;
+            float width = Mathf.Min(phone ? 440f : 390f,bounds.width);
+            const float paddingX = 16f, top = 12f, bottom = 16f;
+            float inner = Mathf.Max(1,width-2*paddingX);
+            bool hasTitle = !string.IsNullOrEmpty(title);
+            float gap = hasTitle ? 12f : 0f;
+            float th, bh, required;
+            while (true)
+            {
+                heading.fontSize = titleSize; body.fontSize = bodySize;
+                th = hasTitle ? Mathf.Ceil(heading.GetPreferredValues(title,inner,Mathf.Infinity).y)+4f : 0f;
+                bh = Mathf.Ceil(body.GetPreferredValues(message,inner,Mathf.Infinity).y)+4f;
+                required = top+th+gap+bh+bottom;
+                if (required <= bounds.height || (titleSize <= minSize && bodySize <= minSize)) break;
+                titleSize = Mathf.Max(minSize,titleSize-1f);
+                bodySize = Mathf.Max(minSize,bodySize-1f);
+            }
+            float height = Mathf.Min(bounds.height,required);
+            // Extreme viewport fallback: reserve room for both labels. Ellipsis
+            // prevents text escaping the frame if even the minimum size cannot fit.
+            float available = Mathf.Max(2f,height-top-bottom-gap);
+            if (th+bh > available && hasTitle)
+                th = Mathf.Min(th,available*.42f);
             panel.sizeDelta = new Vector2(width,height);
-            heading.gameObject.SetActive(th>0); divider.gameObject.SetActive(th>0);
-            SetRect(heading.rectTransform,16,12,inner,th);
-            SetRect(divider.rectTransform,16,12+th+4,inner,2);
-            SetRect(body.rectTransform,16,12+th+gap,inner,Mathf.Max(1,height-24-th-gap));
-            heading.fontSizeMin = phone ? 16 : 13; heading.fontSizeMax = titleSize; heading.enableAutoSizing = true;
-            body.fontSizeMin = phone ? 16 : 13; body.fontSizeMax = bodySize; body.enableAutoSizing = true;
+            heading.gameObject.SetActive(hasTitle); divider.gameObject.SetActive(hasTitle);
+            SetRect(heading.rectTransform,paddingX,top,inner,th);
+            SetRect(divider.rectTransform,paddingX,top+th+4f,inner,2f);
+            SetRect(body.rectTransform,paddingX,top+th+gap,inner,Mathf.Max(1f,available-th));
             panel.gameObject.SetActive(true); visible = true;
         }
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pointer,CanvasCamera,out var p))
