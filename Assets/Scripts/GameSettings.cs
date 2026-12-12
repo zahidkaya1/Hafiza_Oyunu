@@ -76,6 +76,7 @@ public static class GameSettings
     public static float MasterVolume = 1f;
     public static bool IsMuted = false;
     public static bool TooltipsEnabled = true;
+    public static bool VibrationEnabled = true;
     public static bool HideLockedAchievementDescriptions = false;
     public static float MusicVolume = 0.8f;
     public static float SfxVolume = 0.8f;
@@ -94,6 +95,7 @@ public static class GameSettings
         wasCorrupted |= LoadFloatSetting("MasterVolume", 1f, out MasterVolume);
         wasCorrupted |= LoadBoolSetting("IsMuted", false, out IsMuted);
         wasCorrupted |= LoadBoolSetting("TooltipsEnabled", true, out TooltipsEnabled);
+        wasCorrupted |= LoadBoolSetting("VibrationEnabled", true, out VibrationEnabled);
         wasCorrupted |= LoadBoolSetting("HideLockedAchievementDescriptions", false, out HideLockedAchievementDescriptions);
         wasCorrupted |= LoadFloatSetting("MusicVolume", 0.8f, out MusicVolume);
         wasCorrupted |= LoadFloatSetting("SfxVolume", 0.8f, out SfxVolume);
@@ -205,6 +207,13 @@ public static class GameSettings
         ApplyMasterAudio();
     }
 
+    public static void SetVibrationEnabled(bool enabled)
+    {
+        VibrationEnabled = enabled;
+        PlayerPrefs.SetInt("VibrationEnabled", enabled ? 1 : 0);
+        PlayerPrefs.Save();
+    }
+
     public static void SetTooltipsEnabled(bool enabled)
     {
         TooltipsEnabled = enabled;
@@ -224,7 +233,7 @@ public static class GameSettings
     {
         string[] keys = {
             "CardTheme", "VisualTheme", "MusicVolume", "SfxVolume",
-            "MasterVolume", "IsMuted", "TooltipsEnabled", "Fullscreen",
+            "MasterVolume", "IsMuted", "TooltipsEnabled", "Fullscreen", "VibrationEnabled",
             "ShowCardsAtStart", "UseTopRightSettingsButton", "Language", "HideLockedAchievementDescriptions"
         };
         foreach (string key in keys) PlayerPrefs.DeleteKey(key);

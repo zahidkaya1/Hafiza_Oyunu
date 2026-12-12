@@ -111,6 +111,17 @@ public class GameManager : MonoBehaviour
     [SerializeField] private AudioClip winSound;
     [SerializeField] private AudioClip loseSound;
 
+    // B6: keep authored clips; synthesize only missing and new cues.
+    private enum FeedbackCue { Deal, Flip, Match, Mismatch, Countdown, Go, Hint, Win, Lose, Draw, Record, Achievement }
+    private readonly Dictionary<FeedbackCue, AudioClip> feedbackClips = new Dictionary<FeedbackCue, AudioClip>();
+    private AudioSource feedbackSource;
+    private bool feedbackAudioUnavailable;
+    private int feedbackEpoch;
+    private bool HumanTurn => !IsBotMode() || currentPlayer == 1;
+#if UNITY_ANDROID && !UNITY_EDITOR
+    private bool hapticWarningLogged, hapticPlayed;
+#endif
+
     private float elapsedTime;
     private int lastDisplayedTimeTenths = -1;
     private string cachedTimerText = "";
@@ -270,6 +281,10 @@ public class GameManager : MonoBehaviour
 
     private void OnDestroy()
     {
+        StopFeedback();
+        foreach (AudioClip clip in feedbackClips.Values)
+            if (clip) Destroy(clip);
+        feedbackClips.Clear();
         StopBotTurnCoroutine();
         if (botMemory != null)
         {
@@ -626,12 +641,176 @@ public class GameManager : MonoBehaviour
         return GameSettings.DifficultyName;
     }
 
-    private void PlaySound(AudioClip clip)
+    private float PlaySound(AudioClip clip, FeedbackCue fallback)
     {
-        if (audioSource != null && clip != null)
+        if (appSuspended || focusLost || sceneLoading || GameSettings.IsMuted || GameSettings.SfxVolume <= 0f)
+            return 0f;
+        if (audioSource && audioSource.isActiveAndEnabled && clip)
         {
             audioSource.PlayOneShot(clip, GameSettings.SfxVolume);
+            return clip.length / Mathf.Max(.01f, Mathf.Abs(audioSource.pitch));
         }
+        return PlayCue(fallback);
+    }
+
+    private float PlayCue(FeedbackCue cue)
+    {
+        if (appSuspended || focusLost || sceneLoading || GameSettings.IsMuted ||
+            GameSettings.SfxVolume <= 0f || feedbackAudioUnavailable) return 0f;
+        try
+        {
+            if (!feedbackSource)
+            {
+                feedbackSource = gameObject.AddComponent<AudioSource>();
+                feedbackSource.playOnAwake = false;
+                feedbackSource.spatialBlend = 0f;
+                if (audioSource) feedbackSource.outputAudioMixerGroup = audioSource.outputAudioMixerGroup;
+            }
+            if (!feedbackClips.TryGetValue(cue, out AudioClip clip))
+            {
+                clip = BuildFeedbackClip(cue);
+                feedbackClips.Add(cue, clip);
+            }
+            if (!clip) return 0f;
+            feedbackSource.PlayOneShot(clip, Mathf.Clamp01(GameSettings.SfxVolume) * .65f);
+            return clip.length;
+        }
+        catch (System.Exception ex)
+        {
+            feedbackAudioUnavailable = true;
+            Debug.LogWarning("MemoryMZ feedback audio unavailable: " + ex.Message);
+            return 0f;
+        }
+    }
+
+    // Fixed original motifs, no gameplay RNG, no streaming or per-frame allocations.
+    private static AudioClip BuildFeedbackClip(FeedbackCue cue)
+    {
+        float[] notes;
+        float noteDuration = .065f;
+        switch (cue)
+        {
+            case FeedbackCue.Deal: notes = new[] { 330f, 440f, 550f }; noteDuration = .045f; break;
+            case FeedbackCue.Flip: notes = new[] { 510f }; noteDuration = .045f; break;
+            case FeedbackCue.Match: notes = new[] { 523f, 784f }; break;
+            case FeedbackCue.Mismatch: notes = new[] { 330f, 220f }; break;
+            case FeedbackCue.Countdown: notes = new[] { 660f }; break;
+            case FeedbackCue.Go: notes = new[] { 660f, 880f }; break;
+            case FeedbackCue.Hint: notes = new[] { 440f, 660f, 880f }; noteDuration = .055f; break;
+            case FeedbackCue.Win: notes = new[] { 523f, 659f, 784f, 1047f }; break;
+            case FeedbackCue.Lose: notes = new[] { 392f, 330f, 262f }; noteDuration = .085f; break;
+            case FeedbackCue.Draw: notes = new[] { 440f, 440f }; noteDuration = .085f; break;
+            case FeedbackCue.Record: notes = new[] { 659f, 880f, 1047f }; break;
+            default: notes = new[] { 784f, 988f, 1175f }; break;
+        }
+        const int rate = 22050;
+        int length = Mathf.RoundToInt(rate * noteDuration);
+        float[] samples = new float[length * notes.Length];
+        for (int n = 0; n < notes.Length; n++)
+        {
+            for (int i = 0; i < length; i++)
+            {
+                float t = i / (float)rate;
+                float envelope = Mathf.Clamp01(t / .005f) * Mathf.Clamp01((length - 1 - i) / (rate * .018f));
+                float phase = 2f * Mathf.PI * notes[n] * t;
+                samples[n * length + i] = .20f * envelope * (.8f * Mathf.Sin(phase) + .2f * Mathf.Sin(phase * 3f));
+            }
+        }
+        AudioClip clip = AudioClip.Create("MemoryMZ_" + cue, samples.Length, 1, rate, false);
+        if (!clip || !clip.SetData(samples, 0))
+        {
+            if (clip) Destroy(clip);
+            return null;
+        }
+        return clip;
+    }
+
+    private IEnumerator PlayResultExtras(float delay, bool record, bool achievement)
+    {
+        int epoch = feedbackEpoch;
+        if (delay > 0f) yield return new WaitForSecondsRealtime(delay + .08f);
+        if (epoch != feedbackEpoch || sceneLoading || !gameEnded || appSuspended || focusLost) yield break;
+        if (record)
+        {
+            float length = PlayCue(FeedbackCue.Record);
+            if (length > 0f) yield return new WaitForSecondsRealtime(length + .08f);
+        }
+        if (achievement && epoch == feedbackEpoch && !sceneLoading && gameEnded && !appSuspended && !focusLost)
+            PlayCue(FeedbackCue.Achievement);
+    }
+
+    private enum HapticCue { Flip, Match, Mismatch, Go, Win }
+
+    private void VibrateFeedback(HapticCue cue)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!GameSettings.VibrationEnabled || appSuspended || focusLost || isPaused || sceneLoading) return;
+        bool systemAllows = false;
+        try
+        {
+            using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+            {
+                if (activity == null) return;
+                using (var resolver = activity.Call<AndroidJavaObject>("getContentResolver"))
+                using (var settings = new AndroidJavaClass("android.provider.Settings$System"))
+                {
+                    if (settings.CallStatic<int>("getInt", resolver, "haptic_feedback_enabled", 1) == 0) return;
+                    systemAllows = true;
+                }
+                using (var vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator"))
+                using (var effectClass = new AndroidJavaClass("android.os.VibrationEffect"))
+                {
+                    if (vibrator == null || !vibrator.Call<bool>("hasVibrator")) return;
+                    if (activity.Call<int>("checkSelfPermission", "android.permission.VIBRATE") != 0)
+                        throw new System.InvalidOperationException("VIBRATE permission missing from Android manifest.");
+                    long[] pattern = cue == HapticCue.Mismatch ? new long[] { 0, 22, 55, 22 } :
+                        cue == HapticCue.Win ? new long[] { 0, 35, 65, 50, 70, 75 } : null;
+                    long duration = cue == HapticCue.Flip ? 12L : cue == HapticCue.Go ? 25L : 32L;
+                    using (var effect = pattern != null
+                        ? effectClass.CallStatic<AndroidJavaObject>("createWaveform", pattern, -1)
+                        : effectClass.CallStatic<AndroidJavaObject>("createOneShot", duration, -1))
+                    {
+                        vibrator.Call("vibrate", effect);
+                        hapticPlayed = true;
+                    }
+                }
+            }
+        }
+        catch (System.Exception ex)
+        {
+            // Unity detects this API and adds VIBRATE to its generated manifest.
+            // Do not repeat a fallback if the device/bridge fails on later events.
+            if (!hapticWarningLogged)
+            {
+                hapticWarningLogged = true;
+                Debug.LogWarning("MemoryMZ native haptics unavailable: " + ex.Message);
+                if (systemAllows)
+                    try { Handheld.Vibrate(); hapticPlayed = true; } catch (System.Exception) { }
+            }
+        }
+#endif
+    }
+
+    private void StopFeedback()
+    {
+        feedbackEpoch++;
+        if (feedbackSource) feedbackSource.Stop();
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (!hapticPlayed) return;
+        hapticPlayed = false;
+        try
+        {
+            using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
+            {
+                if (activity == null) return;
+                using (var vibrator = activity.Call<AndroidJavaObject>("getSystemService", "vibrator"))
+                    if (vibrator != null) vibrator.Call("cancel");
+            }
+        }
+        catch (System.Exception) { }
+#endif
     }
 
     private void StopBotTurnCoroutine()
@@ -1032,7 +1211,8 @@ public class GameManager : MonoBehaviour
         }
 
         card.ShowFront();
-        PlaySound(flipSound);
+        PlaySound(flipSound, FeedbackCue.Flip);
+        VibrateFeedback(HapticCue.Flip);
         RememberCard(card);
 
         if (first == null)
@@ -1086,7 +1266,8 @@ public class GameManager : MonoBehaviour
 
         if (first.id == second.id)
         {
-            PlaySound(matchSound);
+            PlaySound(matchSound, FeedbackCue.Match);
+            if (HumanTurn) VibrateFeedback(HapticCue.Match);
 
             first.SetMatched();
             second.SetMatched();
@@ -1123,7 +1304,8 @@ public class GameManager : MonoBehaviour
         {
             wrongMatchCount++;
 
-            PlaySound(mismatchSound);
+            PlaySound(mismatchSound, FeedbackCue.Mismatch);
+            if (HumanTurn) VibrateFeedback(HapticCue.Mismatch);
             first.SetMismatchIndicator();
             second.SetMismatchIndicator();
 
@@ -1257,7 +1439,7 @@ public class GameManager : MonoBehaviour
 
         first = botFirst;
         first.ShowFront();
-        PlaySound(flipSound);
+        PlaySound(flipSound, FeedbackCue.Flip);
         RememberCard(first);
 
         yield return new WaitForSeconds(GetBotSecondCardDelay());
@@ -1272,7 +1454,7 @@ public class GameManager : MonoBehaviour
 
         second = botSecond;
         second.ShowFront();
-        PlaySound(flipSound);
+        PlaySound(flipSound, FeedbackCue.Flip);
         RememberCard(second);
 
         moveCount++;
@@ -1444,7 +1626,11 @@ public class GameManager : MonoBehaviour
         StopBotTurnCoroutine();
         CleanBotMemory();
 
-        PlaySound(winSound);
+        bool draw = IsCompetitiveMode() && player1Score == player2Score;
+        bool defeat = IsBotMode() && player2Score > player1Score;
+        float resultSoundLength = draw ? PlayCue(FeedbackCue.Draw) : defeat
+            ? PlaySound(loseSound, FeedbackCue.Lose) : PlaySound(winSound, FeedbackCue.Win);
+        if (!draw && !defeat) VibrateFeedback(HapticCue.Win);
 
         if (!IsCompetitiveMode())
         {
@@ -1462,6 +1648,10 @@ public class GameManager : MonoBehaviour
             scoreText.text = T("game.score") + "\n" + score;
         }
         CheckAchievements();
+        bool record = !IsCompetitiveMode() && isNewBestScore;
+        bool achievement = !string.IsNullOrWhiteSpace(unlockedAchievementText);
+        if (record || achievement)
+            StartCoroutine(PlayResultExtras(resultSoundLength, record, achievement));
 
         PrepareGameOverUI();
         RefreshGameOverTexts();
@@ -1620,7 +1810,7 @@ public class GameManager : MonoBehaviour
         StopBotTurnCoroutine();
         CleanBotMemory();
 
-        PlaySound(loseSound);
+        PlaySound(loseSound, FeedbackCue.Lose);
 
         score = 0;
 
@@ -1810,6 +2000,9 @@ public class GameManager : MonoBehaviour
         // All cards already occupy their final layout slots. No gameplay RNG is consumed.
         float dealDuration = DealCardDuration + Mathf.Max(0, allCards.Count - 1) * DealCardInterval;
         float elapsed = 0f;
+        while (isPaused && CanContinuePreparation) yield return null;
+        if (!CanContinuePreparation) yield break;
+        PlayCue(FeedbackCue.Deal);
         while (elapsed < dealDuration && CanContinuePreparation)
         {
             for (int i = 0; i < allCards.Count; i++)
@@ -1836,6 +2029,8 @@ public class GameManager : MonoBehaviour
                 while (isPaused && CanContinuePreparation) yield return null;
                 if (!CanContinuePreparation) yield break;
                 if (!pixelUI || !pixelUI.ShowStartCountdown(step)) break;
+                PlayCue(step > 0 ? FeedbackCue.Countdown : FeedbackCue.Go);
+                if (step == 0) VibrateFeedback(HapticCue.Go);
                 yield return new WaitForSeconds(step > 0 ? CountdownNumberDuration : CountdownGoDuration);
             }
         }
@@ -2109,6 +2304,7 @@ public class GameManager : MonoBehaviour
         }
 
         hintCount--;
+        PlayCue(FeedbackCue.Hint);
         usedLastPairHint = true;
         UpdateHintUI();
 
@@ -2178,6 +2374,7 @@ public class GameManager : MonoBehaviour
         }
 
         hintCount--;
+        PlayCue(FeedbackCue.Hint);
         UpdateHintUI();
 
         firstHintCard.ShowFront();
@@ -2241,6 +2438,7 @@ public class GameManager : MonoBehaviour
     private void OnDisable()
     {
         StopAllCoroutines();
+        StopFeedback();
         EndBoardPreparation();
         ResetMismatchShake();
         a3BoardReady = false;
@@ -2250,12 +2448,14 @@ public class GameManager : MonoBehaviour
     private void OnApplicationPause(bool paused)
     {
         appSuspended = paused;
+        if (paused) StopFeedback();
         ApplyBackgroundPause();
     }
 
     private void OnApplicationFocus(bool focused)
     {
         focusLost = !focused;
+        if (!focused) StopFeedback();
         ApplyBackgroundPause();
     }
 
@@ -2331,6 +2531,7 @@ public class GameManager : MonoBehaviour
 
     private void PauseGame()
     {
+        StopFeedback();
         isPaused = true;
         Time.timeScale = 0f;
 
@@ -2411,6 +2612,7 @@ public class GameManager : MonoBehaviour
 
         // Freeze the outgoing game before restoring time for the incoming scene.
         StopAllCoroutines();
+        StopFeedback();
         EndBoardPreparation();
         botTurnCoroutine = null;
         deferredLayoutCoroutine = null;
@@ -2432,6 +2634,7 @@ public class GameManager : MonoBehaviour
         initializingBoard = true;
 
         StopAllCoroutines();
+        StopFeedback();
         EndBoardPreparation();
         botTurnCoroutine = null;
         deferredLayoutCoroutine = null;
