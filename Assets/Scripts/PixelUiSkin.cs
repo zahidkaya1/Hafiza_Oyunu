@@ -608,32 +608,62 @@ public static class PixelUiSkin
         }
     }
 
-    /// <summary>Subtle 2px vertical press offset for pixel-art button feel without moving layout rects.</summary>
-    private sealed class PixelButtonFeedback : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    // Presentation only. Track layout-owned base scale separately from the feedback multiplier.
+    private sealed class PixelButtonFeedback : MonoBehaviour, IPointerEnterHandler,
+        IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
-        private bool pressed;
+        private Button button;
+        private Vector3 baseScale, appliedScale;
+        private float multiplier = 1f, targetScale = 1f, startMultiplier = 1f, transitionElapsed;
+        private bool hovered, pressed;
 
-        public void OnPointerDown(PointerEventData eventData)
+        private void OnEnable()
         {
-            var button = GetComponent<Button>();
-            if (button && !button.interactable) return;
-            SetPressed(true);
+            button = GetComponent<Button>();
+            baseScale = appliedScale = transform.localScale;
+            multiplier = targetScale = startMultiplier = 1f;
+            transitionElapsed = 0f;
+            hovered = pressed = false;
         }
 
-        public void OnPointerUp(PointerEventData eventData) => SetPressed(false);
-        public void OnPointerExit(PointerEventData eventData) => SetPressed(false);
-        private void OnDisable() => SetPressed(false);
-
-        private void SetPressed(bool state)
+        public void OnPointerEnter(PointerEventData eventData)
         {
-            if (pressed == state) return;
-            pressed = state;
-            float delta = state ? -2f : 2f;
-            foreach (Transform child in transform)
+            if (!Application.isMobilePlatform) hovered = true;
+        }
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (eventData.button == PointerEventData.InputButton.Left && button && button.IsInteractable())
+                pressed = true;
+        }
+        public void OnPointerUp(PointerEventData eventData) { pressed = false; }
+        public void OnPointerExit(PointerEventData eventData) { hovered = pressed = false; }
+        private void OnApplicationFocus(bool focused) { if (!focused) hovered = pressed = false; }
+
+        private void LateUpdate()
+        {
+            // Layout passes may replace localScale while the pointer is over the button.
+            if (transform.localScale != appliedScale) baseScale = transform.localScale;
+            if (!button || !button.IsInteractable() || !Application.isFocused) hovered = pressed = false;
+            float target = pressed ? .96f : hovered ? 1.025f : 1f;
+            float duration = pressed ? .08f : .1f;
+            if (targetScale != target)
             {
-                if (child is RectTransform rect)
-                    rect.anchoredPosition += new Vector2(0f, delta);
+                startMultiplier = multiplier;
+                targetScale = target;
+                transitionElapsed = 0f;
             }
+            transitionElapsed = Mathf.Min(duration, transitionElapsed + Time.unscaledDeltaTime);
+            multiplier = Mathf.SmoothStep(startMultiplier, targetScale, transitionElapsed / duration);
+            Vector3 next = baseScale * multiplier;
+            if (transform.localScale != next) transform.localScale = next;
+            appliedScale = next;
+        }
+
+        private void OnDisable()
+        {
+            if (transform.localScale == appliedScale) transform.localScale = baseScale;
+            hovered = pressed = false;
+            multiplier = 1f;
         }
     }
 

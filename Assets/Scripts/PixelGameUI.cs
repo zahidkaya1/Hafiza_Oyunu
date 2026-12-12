@@ -517,6 +517,193 @@ public class PixelGameUI : MonoBehaviour
         }
     }
 
+    // Shared panel motion uses unscaled time so pause/confirmation UI also animates.
+    public static void ShowB5Panel(GameObject panel)
+    {
+        if (!panel) return;
+        var motion = panel.GetComponent<B5PanelMotion>();
+        if (!motion) motion = panel.AddComponent<B5PanelMotion>();
+        bool wasActive = panel.activeSelf;
+        panel.SetActive(true);
+        if (!wasActive || motion.Closing) motion.Open();
+    }
+
+    public static bool TryCloseB5Panel(GameObject panel, System.Action onClosed)
+    {
+        if (!panel || !panel.activeInHierarchy) return false;
+        var motion = panel.GetComponent<B5PanelMotion>();
+        if (!motion) motion = panel.AddComponent<B5PanelMotion>();
+        motion.Close(onClosed, true);
+        return true;
+    }
+
+    private static void HideB5Visual(GameObject panel)
+    {
+        if (!panel || !panel.activeInHierarchy) return;
+        var motion = panel.GetComponent<B5PanelMotion>();
+        if (!motion) motion = panel.AddComponent<B5PanelMotion>();
+        // The gameplay/modal state is already closed. Do not intercept any input.
+        motion.Close(() => { if (panel) panel.SetActive(false); }, false);
+    }
+
+    private sealed class B5PanelMotion : MonoBehaviour
+    {
+        private CanvasGroup group;
+        private float alpha, from, elapsed, duration, originalAlpha;
+        private bool running, savedInteractable, savedRaycasts;
+        private System.Action completed;
+        public bool Closing { get; private set; }
+
+        private void EnsureGroup()
+        {
+            if (group) return;
+            group = GetComponent<CanvasGroup>();
+            if (!group) group = gameObject.AddComponent<CanvasGroup>();
+            originalAlpha = group.alpha;
+            savedInteractable = group.interactable;
+            savedRaycasts = group.blocksRaycasts;
+            alpha = originalAlpha;
+        }
+
+        public void Open()
+        {
+            EnsureGroup();
+            if (Closing) RestoreInput();
+            completed = null;
+            Closing = false;
+            from = alpha = 0f;
+            elapsed = 0f;
+            duration = .2f;
+            running = true;
+            group.alpha = 0f;
+        }
+
+        public void Close(System.Action action, bool blockDuringClose)
+        {
+            if (Closing) return;
+            EnsureGroup();
+            savedInteractable = group.interactable;
+            savedRaycasts = group.blocksRaycasts;
+            group.interactable = false;
+            group.blocksRaycasts = blockDuringClose && savedRaycasts;
+            completed = action;
+            Closing = running = true;
+            from = group.alpha;
+            elapsed = 0f;
+            duration = .15f;
+        }
+
+        private void Update()
+        {
+            if (!running || !group) return;
+            elapsed += Time.unscaledDeltaTime;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / duration));
+            group.alpha = alpha = Mathf.Lerp(from, Closing ? 0f : originalAlpha, t);
+            if (elapsed < duration) return;
+            running = false;
+            if (!Closing) return;
+            var action = completed;
+            completed = null;
+            Closing = false;
+            RestoreInput();
+            // The original close callback owns visibility and any logical state.
+            try { action?.Invoke(); }
+            finally { if (group && gameObject.activeInHierarchy) group.alpha = originalAlpha; }
+        }
+
+        private void RestoreInput()
+        {
+            if (!group) return;
+            group.interactable = savedInteractable;
+            group.blocksRaycasts = savedRaycasts;
+        }
+
+        private void OnDisable()
+        {
+            if (Closing) RestoreInput();
+            if (group) group.alpha = originalAlpha;
+            completed = null;
+            Closing = running = false;
+        }
+    }
+
+    // Both primary scene routes retain their existing validation and sceneLoading guard.
+    public static AsyncOperation LoadSceneWithB5Fade(string sceneName)
+    {
+        var operation = UnityEngine.SceneManagement.SceneManager.LoadSceneAsync(sceneName,
+            UnityEngine.SceneManagement.LoadSceneMode.Single);
+        if (operation == null) return null;
+        GameObject root = null;
+        try
+        {
+            root = new GameObject("B5SceneFade", typeof(RectTransform), typeof(Canvas), typeof(GraphicRaycaster));
+            DontDestroyOnLoad(root);
+            var canvas = root.GetComponent<Canvas>();
+            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            canvas.sortingOrder = 32750;
+            var image = new GameObject("Fade", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            image.transform.SetParent(root.transform, false);
+            image.rectTransform.anchorMin = Vector2.zero;
+            image.rectTransform.anchorMax = Vector2.one;
+            image.rectTransform.offsetMin = image.rectTransform.offsetMax = Vector2.zero;
+            image.color = new Color(0f, 0f, 0f, 0f);
+            image.raycastTarget = true;
+            var fade = root.AddComponent<B5SceneFade>();
+            fade.Begin(operation, image);
+        }
+        catch (System.Exception exception)
+        {
+            operation.allowSceneActivation = true;
+            if (root) Destroy(root);
+            Debug.LogWarning("Scene fade skipped: " + exception.Message);
+        }
+        return operation;
+    }
+
+    private sealed class B5SceneFade : MonoBehaviour
+    {
+        private AsyncOperation operation;
+        private Image image;
+        private float elapsed;
+        private int phase;
+
+        public void Begin(AsyncOperation load, Image overlay)
+        {
+            operation = load;
+            image = overlay;
+            operation.allowSceneActivation = false;
+        }
+
+        private void Update()
+        {
+            if (operation == null || !image) { Destroy(gameObject); return; }
+            elapsed += Time.unscaledDeltaTime;
+            if (phase == 0)
+            {
+                image.color = new Color(0f, 0f, 0f, Mathf.Clamp01(elapsed / .125f));
+                if (elapsed < .125f) return;
+                operation.allowSceneActivation = true;
+                phase = 1;
+            }
+            if (phase == 1)
+            {
+                if (!operation.isDone) return;
+                phase = 2;
+                elapsed = 0f;
+            }
+            if (phase == 2)
+            {
+                image.color = new Color(0f, 0f, 0f, 1f - Mathf.Clamp01(elapsed / .125f));
+                if (elapsed >= .125f) Destroy(gameObject);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (operation != null && !operation.isDone) operation.allowSceneActivation = true;
+        }
+    }
+
     private void ApplyLayout()
     {
 #if UNITY_EDITOR
@@ -902,7 +1089,7 @@ public class PixelGameUI : MonoBehaviour
         }
         RefreshScoreLabels();
         scoreResetBackdrop.transform.SetAsLastSibling();
-        scoreResetBackdrop.gameObject.SetActive(true);
+        ShowB5Panel(scoreResetBackdrop.gameObject);
         var events=UnityEngine.EventSystems.EventSystem.current;
         if(events) events.SetSelectedGameObject(scoreCancelButton.gameObject);
         return true;
@@ -1255,7 +1442,7 @@ public class PixelGameUI : MonoBehaviour
         achievementScrollbarWasInteractable=achievementScrollbar.interactable;
         achievementScrollbar.interactable=false;
         achievementResetBackdrop.transform.SetAsLastSibling();
-        achievementResetBackdrop.gameObject.SetActive(true);
+        ShowB5Panel(achievementResetBackdrop.gameObject);
         var events=UnityEngine.EventSystems.EventSystem.current;
         if(events) events.SetSelectedGameObject(achievementCancelButton.gameObject);
         return true;
@@ -1536,7 +1723,7 @@ public class PixelGameUI : MonoBehaviour
         var settings=Get("SettingsButtonTopRight");
         if(settings) settings.gameObject.SetActive(false);
         helpPanel.transform.SetAsLastSibling();
-        helpPanel.gameObject.SetActive(true);
+        ShowB5Panel(helpPanel.gameObject);
         SyncSettingsModal();
         var events=UnityEngine.EventSystems.EventSystem.current;
         if(events) events.SetSelectedGameObject(helpBackButton.gameObject);
@@ -1545,9 +1732,16 @@ public class PixelGameUI : MonoBehaviour
     private void CloseA2Help()
     {
         if(!helpPanel || !helpPanel.gameObject.activeSelf) return;
+        if (TryCloseB5Panel(helpPanel.gameObject, CloseA2HelpNow)) return;
+        CloseA2HelpNow();
+    }
+
+    private void CloseA2HelpNow()
+    {
+        if(!helpPanel || !helpPanel.gameObject.activeSelf) return;
         helpPanel.gameObject.SetActive(false);
         var panel=Get("MainButtonsPanel");
-        if(panel) panel.gameObject.SetActive(true);
+        if(panel) ShowB5Panel(panel.gameObject);
         var settings=Get("SettingsButtonTopRight");
         if(settings) settings.gameObject.SetActive(true);
         SyncSettingsModal();
@@ -2116,7 +2310,7 @@ public class PixelGameUI : MonoBehaviour
         tutorialUnderlying.interactable=false;
         tutorialUnderlying.blocksRaycasts=false;
         tutorialBackdrop.transform.SetAsLastSibling();
-        tutorialBackdrop.gameObject.SetActive(true);
+        ShowB5Panel(tutorialBackdrop.gameObject);
         LayoutFirstGameTutorial();
         RefreshFirstGameTutorial();
         var events=UnityEngine.EventSystems.EventSystem.current;
@@ -2510,7 +2704,7 @@ public class PixelGameUI : MonoBehaviour
         if(kind==0)
         {
             gameModalKind=0;
-            gameModalBackdrop.gameObject.SetActive(false);
+            HideB5Visual(gameModalBackdrop.gameObject);
             gameModalUnderlying.interactable=underlyingInteractable;
             gameModalUnderlying.blocksRaycasts=underlyingRaycasts;
             if(events)
@@ -2532,7 +2726,7 @@ public class PixelGameUI : MonoBehaviour
         }
         gameModalKind=kind;
         gameModalBackdrop.transform.SetAsLastSibling();
-        gameModalBackdrop.gameObject.SetActive(true);
+        ShowB5Panel(gameModalBackdrop.gameObject);
         RefreshGameModalContent();
         if(kind>=2 && kind<=4) BeginB4ResultEffects();
         if(events) events.SetSelectedGameObject(kind==1 || kind==5 || kind==6

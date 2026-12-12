@@ -2395,7 +2395,7 @@ public class GameManager : MonoBehaviour
         sceneLoading = true;
         try
         {
-            if (SceneManager.LoadSceneAsync("MainMenu", LoadSceneMode.Single) == null)
+            if (PixelGameUI.LoadSceneWithB5Fade("MainMenu") == null)
             {
                 sceneLoading = false;
                 Debug.LogError("MainMenu sahnesi için yükleme başlatılamadı.");

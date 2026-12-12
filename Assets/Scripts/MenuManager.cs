@@ -226,13 +226,20 @@ public class MenuManager : MonoBehaviour
 
         PixelGameUI.PrepareAchievementPanel();
         if (achievementsPanel != null)
-            achievementsPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(achievementsPanel);
 
         UpdateAchievementsPanel();
         UpdateSettingsButtonVisibility();
     }
 
     public void CloseAchievementsPanel()
+    {
+        if (sceneLoading) return;
+        if (PixelGameUI.TryCloseB5Panel(achievementsPanel, CloseAchievementsPanelNow)) return;
+        CloseAchievementsPanelNow();
+    }
+
+    private void CloseAchievementsPanelNow()
     {
         if (sceneLoading) return;
 
@@ -247,7 +254,7 @@ public class MenuManager : MonoBehaviour
             difficultyPanel.SetActive(false);
 
         if (mainButtonsPanel != null)
-            mainButtonsPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(mainButtonsPanel);
 
         UpdateSettingsButtonVisibility();
     }
@@ -362,13 +369,20 @@ public class MenuManager : MonoBehaviour
 
         PixelGameUI.PrepareScorePanel();
         if (scoresPanel != null)
-            scoresPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(scoresPanel);
 
         UpdateScoresPanel();
         UpdateSettingsButtonVisibility();
     }
 
     public void CloseScoresPanel()
+    {
+        if (sceneLoading) return;
+        if (PixelGameUI.TryCloseB5Panel(scoresPanel, CloseScoresPanelNow)) return;
+        CloseScoresPanelNow();
+    }
+
+    private void CloseScoresPanelNow()
     {
         if (sceneLoading) return;
 
@@ -380,7 +394,7 @@ public class MenuManager : MonoBehaviour
             difficultyPanel.SetActive(false);
 
         if (mainButtonsPanel != null)
-            mainButtonsPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(mainButtonsPanel);
 
         UpdateSettingsButtonVisibility();
     }
@@ -682,7 +696,7 @@ public class MenuManager : MonoBehaviour
         if (restoreMainButtonsAfterSettings)
             mainButtonsPanel.SetActive(false);
 
-        settingsPopupPanel.SetActive(true);
+        PixelGameUI.ShowB5Panel(settingsPopupPanel);
         UpdateSettingsButtonVisibility();
         UpdateSettingsPopupPosition();
         UpdateSelectedSettingsUI();
@@ -692,6 +706,13 @@ public class MenuManager : MonoBehaviour
     public void CloseSettings()
     {
         if (sceneLoading) return;
+        if (PixelGameUI.TryCloseB5Panel(settingsPopupPanel, CloseSettingsNow)) return;
+        CloseSettingsNow();
+    }
+
+    private void CloseSettingsNow()
+    {
+        if (sceneLoading) return;
 
         if (settingsPopupPanel == null || !settingsPopupPanel.activeSelf)
             return;
@@ -699,7 +720,7 @@ public class MenuManager : MonoBehaviour
         settingsPopupPanel.SetActive(false);
 
         if (restoreMainButtonsAfterSettings && mainButtonsPanel != null)
-            mainButtonsPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(mainButtonsPanel);
 
         restoreMainButtonsAfterSettings = false;
         UpdateSettingsButtonVisibility();
@@ -802,7 +823,7 @@ public class MenuManager : MonoBehaviour
             mainButtonsPanel.SetActive(false);
 
         if (difficultyPanel != null)
-            difficultyPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(difficultyPanel);
 
         UpdateSettingsButtonVisibility();
     }
@@ -820,7 +841,7 @@ public class MenuManager : MonoBehaviour
             mainButtonsPanel.SetActive(false);
 
         if (difficultyPanel != null)
-            difficultyPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(difficultyPanel);
 
         UpdateSettingsButtonVisibility();
     }
@@ -838,7 +859,7 @@ public class MenuManager : MonoBehaviour
             mainButtonsPanel.SetActive(false);
 
         if (difficultyPanel != null)
-            difficultyPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(difficultyPanel);
 
         UpdateSettingsButtonVisibility();
     }
@@ -846,12 +867,19 @@ public class MenuManager : MonoBehaviour
     public void BackToMainButtons()
     {
         if (sceneLoading) return;
+        if (PixelGameUI.TryCloseB5Panel(difficultyPanel, BackToMainButtonsNow)) return;
+        BackToMainButtonsNow();
+    }
+
+    private void BackToMainButtonsNow()
+    {
+        if (sceneLoading) return;
 
         if (difficultyPanel != null)
             difficultyPanel.SetActive(false);
 
         if (mainButtonsPanel != null)
-            mainButtonsPanel.SetActive(true);
+            PixelGameUI.ShowB5Panel(mainButtonsPanel);
 
         if (settingsPopupPanel != null)
             settingsPopupPanel.SetActive(false);
@@ -914,7 +942,7 @@ public class MenuManager : MonoBehaviour
 
         try
         {
-            if (SceneManager.LoadSceneAsync("Main", LoadSceneMode.Single) == null)
+            if (PixelGameUI.LoadSceneWithB5Fade("Main") == null)
             {
                 sceneLoading = false;
                 Debug.LogError("Main sahnesi için yükleme başlatılamadı.");
