@@ -14,9 +14,9 @@ Son güncelleme: 13 Aralık 2026
 | Programlama dili | C# |
 | Oyun türü | 2D kart eşleştirme |
 | Platformlar | Windows x64, Android ARM64, deneysel Web |
-| Son yayımlanan sürüm | v1.1.2 |
-| Yayın durumu | v1.1.2 yayımlandı; v1.1.3 yayın hazırlığında |
-| Aktif geliştirme sürümü | v1.1.3 |
+| Son yayımlanan sürüm | v1.1.3 |
+| Yayın durumu | 13 Aralık 2026 — GitHub ve Restricted itch.io üzerinde yayımlandı |
+| Sonraki planlanan sürüm | v1.2.0 (kapsam belirleme; geliştirme henüz başlatılmadı) |
 | Android Version Code | v1.1.3: 4 (APK manifestinde doğrulandı) |
 | Git dalı | main |
 | Repo | https://github.com/zahidkaya1/Hafiza_Oyunu |
@@ -150,7 +150,16 @@ Yerel ana klasör: E:\Projeler\Hafiza\Builds
 - v1.1.2 klasörleri önceki yayın için korunur.
 - Önceki v1.1.1 ve UnityUpgradeTest klasörleri geçmiş testler için kullanılabilir.
 
-### Dağıtım Dosyaları (son yayımlanan v1.1.2)
+### Dağıtım Dosyaları (v1.1.3)
+
+| Paket (Builds altında) | Bayt | MiB |
+| --- | ---: | ---: |
+| Windows\MemoryMZ-v1.1.3-Windows-x64.zip | 42477459 | 40,51 |
+| Android\v1.1.3\MemoryMZ-v1.1.3-Android.apk | 36562430 | 34,87 |
+| Web\MemoryMZ-v1.1.3-Web.zip | 14812957 | 14,13 |
+| Toplam | 93852846 | 89,51 |
+
+### Önceki v1.1.2 dağıtım dosyaları
 
 | Paket (Builds altında) | Bayt | MiB |
 | --- | ---: | ---: |
@@ -162,7 +171,7 @@ Build dosyaları Git deposuna eklenmez. Üç paket için git check-ignore doğru
 Windows ve Web ZIP içerik yapısı kontrol edildi.
 Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulmaktadır. Web sürümü şimdilik özel deneysel test yayınıdır.
 
-### v1.1.3 yayın adayı paketleri
+### v1.1.3 paketleri — SHA-256
 
 | Platform | Dosya | SHA-256 |
 | --- | --- | --- |
@@ -170,7 +179,7 @@ Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulmaktadır. Web s
 | Android ARM64 | `MemoryMZ-v1.1.3-Android.apk` | `FEC34BAB15FE7C50AB47499AF3E940CBE0D65C04C2336CF3A158127DF88E224C` |
 | WebGL (deneysel) | `MemoryMZ-v1.1.3-Web.zip` | `D00DB5263A702D10BE8BAD3FB1C638DE23E042EA25D938EAF011102672ACEAEB` |
 
-Windows ZIP ve önceki Web ZIP içerik yapısı kontrol edildi. Yeniden oluşturulan Web ZIP ve Android APK için güncel hash değerleri yukarıdadır; APK manifesti ve kısa sürüm testleri doğrulandı; son Web ZIP içerik/bütünlük kontrolü ve paketlerin nihai boyut ölçümü bekliyor. Nihai kesin dosya boyutları yayın öncesi yeniden ölçülecek. Windows ZIP yaklaşık 40,51 MiB; Android ve Web paketleri yeniden oluşturuldu.
+Windows ve son Web ZIP dosya listeleri, APK manifesti, nihai yerel paket boyutları ve SHA-256 değerleri kontrol edildi. GitHub Release üzerindeki üç paketin boyutları ve sunucu SHA-256 değerleri yerel kayıtlarla birebir eşleşti. Tam arşiv açma/CRC testi ayrıca raporlanmadı. [GitHub Release v1.1.3](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/tag/v1.1.3).
 
 ## Unity 6.3 LTS Geçişi
 
@@ -203,11 +212,11 @@ Windows ZIP ve önceki Web ZIP içerik yapısı kontrol edildi. Yeniden oluştur
 - Geliştirici: https://zahidkaya1.itch.io
 - Oyun: https://zahidkaya1.itch.io/memorymz
 - Yayın erişimi: Restricted.
-- Windows: v1.1.2 ZIP.
-- Android: v1.1.2 APK.
-- Web: v1.1.2 deneysel build.
-- v1.1.2 paketleri itch.io üzerinde güncellendi.
-- Arkadaş erişimi ve indirme testleri başarılı.
+- Windows: v1.1.3 ZIP.
+- Android: v1.1.3 APK.
+- Web: v1.1.3 deneysel build; tarayıcıda oynatma seçeneği açık.
+- v1.1.3 paketleri yüklendi, önceki v1.1.2 paketleri kaldırıldı; Türkçe/İngilizce açıklamalar güncellendi.
+- Tarayıcıda açılış ve sürüm bilgisi ile Windows/Android indirme bağlantıları geliştirici tarafından doğrulandı. B9.8: 10/10 onay.
 - Banner, kapak, arka plan ve oyun ekran görüntüleri eklendi.
 - Yapay zekâ kullanım bildirimi eklendi.
 
@@ -218,12 +227,12 @@ Compress-Archive ile oluşturulan ilk pakette 404 hataları
 gözlenmiş, tar.exe ile yeniden paketleme sorunu çözmüştür.
 
 ```powershell
-tar.exe -a -c -f ".\Builds\Web\MemoryMZ-v1.1.2-Web.zip" -C ".\Builds\Web\v1.1.2" .
+tar.exe -a -c -f ".\Builds\Web\MemoryMZ-v1.1.3-Web.zip" -C ".\Builds\Web\v1.1.3" .
 ```
 
 ### Bilinen Web Sorunları
 
-- Oyundan Çık butonu oyun alanının boş kalmasına neden oluyor.
+- v1.1.2 sürümünde Oyundan Çık butonu oyun alanını boş bırakabiliyordu; v1.1.3 testinde donma gözlenmedi. Web çıkış davranışının platforma özel düzenlenmesi v1.2.0 kapsamındadır.
 - Standart Unity Web yükleme şablonu özelleştirilecek.
 - Tarayıcı WebGL uyarıları incelenecek.
 - Mobil tarayıcı uyumluluğu henüz doğrulanmadı.
@@ -296,9 +305,9 @@ Test sonuçları geliştiricinin manuel onayına dayanmaktadır. A0 testleri 14 
 - [x] itch.io v1.1.2 yüklemeleri ve erişim testi
 - [ ] Markalaşma sonrası ekran görüntülerinin yenilenmesi
 
-## v1.1.3 — Yayın Hazırlığı
+## v1.1.3 — Tamamlanan Geliştirme ve Yayın
 
-Başlangıç: 11 Aralık 2026. Son yayımlanan sürüm v1.1.2. Başlangıç noktası main / d83c96f; Unity 6000.3.30f1.
+Başlangıç: 11 Aralık 2026. Yayın: 13 Aralık 2026. Başlangıç noktası main / d83c96f; Unity 6000.3.30f1.
 
 | Aşama | Ana görev | Durum |
 | --- | ---: | --- |
@@ -311,7 +320,7 @@ Başlangıç: 11 Aralık 2026. Son yayımlanan sürüm v1.1.2. Başlangıç nokt
 | B6 — Ses ve titreşim | 4/4 | Android cihaz testi dahil tamamlandı |
 | B7 — Ayarlar ve erişilebilirlik | 4/4 | Geliştirme tamamlandı |
 | B8 — Regresyon ve platform testleri | — | Genel testler tamamlandı; ek optimizasyon ertelendi |
-| B9 — Dokümantasyon ve yayın | — | Devam ediyor |
+| B9 — Dokümantasyon ve yayın | — | Yayın tamamlandı; kapanış belgeleri |
 | Toplam | 32/32 | %100 özellik geliştirme |
 
 ### Sayısal manuel testler
@@ -347,7 +356,7 @@ Testler geliştiricinin manuel bildirimine dayanır. B1 ilk testlerinin ve B7 an
 ### Git çalışma biçimi
 
 - 568ec6f (B0), df545bf (B1), 6990ee9 (B2), 7c071cf (B3), b884121 (B4), 91dff92 (B5), c09876d (B6), 50a1735 (B7/B7.1), bdfc777 (B8.1).
-- Son bildirilen main HEAD bdfc777; origin/main d83c96f; 9 yerel commit. Üç build profili ve altı proje belgesi yayın commit'i bekliyor. Push, tag ve release henüz yapılmadı.
+- Yayın commit'i: `72c92ad7e9d13013bf445b09d7b0fed847ebc14c` (13 Aralık 2026). 10 geliştirme/yayın commit'i main dalına push edildi; `v1.1.3` açıklamalı etiketi bu commit'e bağlıdır. Yayın sonrası belge commit'i etiketi değiştirmez.
 - Türkçe commit mesajları ve gerçek commit tarihleri korunur. v1.1.2 etiketi değiştirilmez. Uzak v1.1.1 tag durumu ayrıca değerlendirilecek.
 
 ### Yayın kontrolü
@@ -355,13 +364,13 @@ Testler geliştiricinin manuel bildirimine dayanır. B1 ilk testlerinin ve B7 an
 - [x] 32 ana özellik, genel regresyon ve ilk üç platform testi.
 - [x] Üç platform build'i ve yayın paketleri; Android/Web sürüm düzeltmesi ve yeniden build.
 - [x] Son Android/Web kısa doğrulama (8/8), APK manifesti ve üç build profili kontrolü.
-- [ ] Nihai paket içerik/bütünlük, hash ve boyut kontrolü.
+- [x] Nihai ZIP dosya listeleri, hash ve boyut kontrolü; GitHub paketleri ile eşleşme.
 - [x] Altı belge güncellemesinin yerelde uygulanması.
-- [ ] Son belge düzeltmesi ve yayın commit'i kontrolü.
+- [x] Son doğrulama kayıtları ve yayın commit'i (`72c92ad`).
 - [x] Build Profile diff ve Git boşluk kontrolü.
-- [ ] Gizli bilgi ve Git ignore kontrolleri, yayın commit'i.
-- [ ] GitHub push, v1.1.3 tag ve Release (üç paket).
-- [ ] Restricted itch.io güncellemesi ve yayın sonrası kontroller.
+- [x] Build Profile diff, Git ignore ve yayın commit'i kontrolü.
+- [x] GitHub push, v1.1.3 tag ve Release (üç paket).
+- [x] Restricted itch.io güncellemesi ve yayın sonrası kontroller (10/10 geliştirici onayı).
 
 ### Uzun vadeli plan
 
@@ -369,7 +378,7 @@ v1.2.0 çoklu platform; v1.2.1 çocuk modu ve modern görünüm; v1.2.2 dil/ayar
 
 ## Sonraki Adım
 
-Nihai paket kontrolleri, son belge güncellemesi, yayın commit'i, GitHub Release ve Restricted itch.io güncellemesi. Ardından v1.2.0 kapsamı kesinleştirilecek.
+Yayın sonrası belge güncellemesini commit/push ile kapat. Ardından v1.2.0 kapsamı kesinleştirilecek; Web desteği ve çoklu platform hedefleri önceliklidir.
 
 ## İlgili Belgeler
 

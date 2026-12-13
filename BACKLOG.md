@@ -82,7 +82,7 @@ ve teknik görevleri içerir. Tüm maddeler kesinleşmiş değildir.
 
 ## v1.1.3 — Tamamlanan Geliştirmeler ve Yayın Görevleri
 
-Durum: Geliştirme 11 Aralık 2026 tarihinde başlatıldı; özellikler tamamlandı, yayın hazırlığı sürüyor.
+Durum: Geliştirme 11 Aralık 2026 tarihinde başlatıldı; 13 Aralık 2026 tarihinde GitHub ve Restricted itch.io üzerinde yayımlandı.
 
 Ana geliştirme: 32/32. B0, B8 ve B9 destek aşamalarıdır; 32 ana göreve dahil değildir.
 
@@ -165,11 +165,11 @@ Ana geliştirme: 32/32. B0, B8 ve B9 destek aşamalarıdır; 32 ana göreve dahi
 - [x] Üç platform için 1.1.3 build ve paketleri, Android profil Version Code 4; Web HTML sürümü doğrulandı.
 - [x] Son 8 kısa sürüm doğrulama testi (8/8); toplam 358/358 manuel test.
 - [x] Üç build profili ve APK manifesti doğrulandı (1.1.3, Version Code 4, ARM64, VIBRATE).
-- [ ] Nihai paket içerik/bütünlük, hash ve boyut kontrolü.
+- [x] Nihai ZIP dosya listeleri, hash ve boyut kontrolü; GitHub paketleri ile eşleşme.
 - [x] README (TR/EN), CHANGELOG, ROADMAP, BACKLOG ve PROJECT_STATUS ilk güncellemeleri uygulandı.
-- [ ] Son doğrulama kayıtlarının uygulanması ve yayın commit'i.
-- [ ] Git güvenlik ve boşluk kontrolleri; yerel commit'lerin main dalına push edilmesi.
-- [ ] v1.1.3 etiketi, GitHub Release ve Restricted itch.io güncellemesi.
+- [x] Son doğrulama kayıtları ve yayın commit'i (`72c92ad`).
+- [x] Git boşluk, profil diff ve ignore kontrolleri; 10 commit main dalına push edildi.
+- [x] v1.1.3 etiketi, GitHub Release (3/3 paket) ve Restricted itch.io güncellemesi (10/10).
 
 ### Teknik ilkeler
 

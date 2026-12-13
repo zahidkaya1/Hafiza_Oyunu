@@ -4,15 +4,15 @@
   <p><strong>Flip. Match. Remember.</strong></p>
   <p>A pixel art memory game built with Unity and C# for Windows and Android, with an experimental Web build.</p>
   <p>
-    <img src="https://img.shields.io/badge/Version-v1.1.2-7950B4?style=for-the-badge" alt="Version 1.1.2" />
+    <img src="https://img.shields.io/badge/Version-v1.1.3-7950B4?style=for-the-badge" alt="Version 1.1.3" />
     <img src="https://img.shields.io/badge/Unity-6.3%20LTS-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6.3 LTS" />
     <img src="https://img.shields.io/badge/C%23-.NET-7950B4?style=for-the-badge" alt="C#" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20%7C%20Web%20(Experimental)-EFBB32?style=for-the-badge" alt="Windows, Android and experimental Web" />
   </p>
   <p><a href="README.md">Türkçe</a> · <strong>English</strong></p>
   <p>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Download for Windows" /></a>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Download for Android" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Download for Windows" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Download for Android" /></a>
   </p>
   <p><a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases">All releases</a> · <a href="CHANGELOG.md">Changelog (Turkish)</a></p>
   <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Dark mode main menu from an earlier release" />
@@ -22,7 +22,7 @@
 
 MemoryMZ (formerly Memory Game / Hafıza Oyunu) is a 2D card-matching game in which players remember the positions of face-down cards to find matching pairs. Race against time and move limits, compete with a friend on the same device, or challenge a bot.
 
-**v1.1.3 — Game Feel & Polish** adds card animations, matching and result effects, smooth UI transitions, new retro sound effects, Android haptics and accessibility preferences. All 32 core development tasks are implemented, with 358 numerically reported manual test passes. Final Android/Web version checks are complete; distribution is pending. The latest published release remains v1.1.2.
+**v1.1.3 — Game Feel & Polish** adds card animations, matching and result effects, smooth UI transitions, new retro sound effects, Android haptics and accessibility preferences. All 32 core development tasks are implemented, with 358 numerically reported manual test passes. Final Android/Web version checks are complete. Released on December 13, 2026, on GitHub and restricted itch.io.
 
 | Game modes | Difficulty levels | Card themes | Achievements | Languages |
 | :---: | :---: | :---: | :---: | :---: |
@@ -123,13 +123,13 @@ Time, move and hint limits apply to Single Player mode. The timer starts when th
 
 ## Download and installation
 
-> The v1.1.2 packages have been released and are available below. The v1.1.3 release candidate is being prepared; download links below will remain on v1.1.2 until publication.
+> The v1.1.3 packages were released on December 13, 2026, and are available below.
 
 | Platform | Package | Approximate size |
 | --- | --- | ---: |
-| Windows x64 | [Download ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Windows-x64.zip) | 40.50 MiB |
-| Android ARM64 | [Download APK](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Android.apk) | 34.83 MiB |
-| WebGL (experimental) | [Web ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Web.zip) | 14.13 MiB |
+| Windows x64 | [Download ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Windows-x64.zip) | 40.51 MiB |
+| Android ARM64 | [Download APK](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Android.apk) | 34.87 MiB |
+| WebGL (experimental) | [Web ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Web.zip) | 14.13 MiB |
 
 **Windows:** Extract the entire ZIP archive into a folder and run `MemoryMZ.exe`. Do not run it directly from the archive; keep the accompanying build files in the same folder. The build targets 64-bit Windows 10/11. Existing supported player preferences are migrated automatically on the first launch after the upgrade.
 
@@ -167,7 +167,7 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 - [x] **v1.1.0** — Pixel art UI, Android support and gameplay improvements.
 - [x] **v1.1.1** — Performance, FPS controls, mobile UI and gameplay balance.
 - [x] **v1.1.2** — User experience, Unity 6.3 LTS and MemoryMZ branding (released).
-- [x] **v1.1.3** — Game feel, animations and effects (development complete; release pending).
+- [x] **v1.1.3** — Game feel, animations and effects (released December 13, 2026).
 - [ ] **v1.2.0** — Official Web support and additional platform goals.
 - [ ] **Future releases** — New gameplay mechanics, customization, statistics and online multiplayer.
 

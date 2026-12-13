@@ -4,15 +4,15 @@
   <p><strong>Kartları keşfet. Çiftleri eşleştir. Hafızanı zorla.</strong></p>
   <p>Unity ve C# ile geliştirilen, pixel art tasarımlı, Windows ve Android destekli, deneysel Web sürümü bulunan hafıza oyunu.</p>
   <p>
-    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.2-7950B4?style=for-the-badge" alt="Sürüm 1.1.2" />
+    <img src="https://img.shields.io/badge/S%C3%BCr%C3%BCm-v1.1.3-7950B4?style=for-the-badge" alt="Sürüm 1.1.3" />
     <img src="https://img.shields.io/badge/Unity-6.3%20LTS-252038?style=for-the-badge&amp;logo=unity" alt="Unity 6.3 LTS" />
     <img src="https://img.shields.io/badge/C%23-.NET-7950B4?style=for-the-badge" alt="C#" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20Android%20%7C%20Web%20(Experimental)-EFBB32?style=for-the-badge" alt="Windows, Android ve deneysel Web" />
   </p>
   <p><strong>Türkçe</strong> · <a href="README.en.md">English</a></p>
   <p>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
-    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Windows-x64.zip"><img src="https://img.shields.io/badge/Windows-x64%20ZIP-7950B4?style=for-the-badge" alt="Windows indir" /></a>
+    <a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Android.apk"><img src="https://img.shields.io/badge/Android-ARM64%20APK-EFBB32?style=for-the-badge&amp;logo=android&amp;logoColor=201743" alt="Android indir" /></a>
   </p>
   <p><a href="https://github.com/zahidkaya1/Hafiza_Oyunu/releases">Tüm sürümler</a> · <a href="CHANGELOG.md">Değişiklik günlüğü</a></p>
   <img src="docs/screenshots/windows-menu-dark-en.png" width="900" alt="Önceki sürümün karanlık tema ana menüsü" />
@@ -22,7 +22,7 @@
 
 MemoryMZ (önceki adı Hafıza Oyunu), kapalı kartların konumlarını hatırlayarak eşleşen çiftleri bulmaya dayanan bir 2D hafıza oyunudur. Tek başına zaman ve hamle sınırlarına karşı yarışabilir, aynı cihazda bir arkadaşınla oynayabilir veya botla rekabet edebilirsin.
 
-**v1.1.3 — Oyun Hissiyatı (Game Feel & Polish)**, kart animasyonları, eşleşme ve sonuç efektleri, akıcı arayüz geçişleri, yeni retro sesler, Android titreşimleri ve erişilebilirlik tercihleri sunar. 32/32 ana geliştirme tamamlandı; 358 sayısal manuel test onaylandı; son Android/Web sürüm doğrulaması tamamlandı. Dağıtım işlemleri bekliyor. Son yayımlanan sürüm v1.1.2'dir.
+**v1.1.3 — Oyun Hissiyatı (Game Feel & Polish)**, kart animasyonları, eşleşme ve sonuç efektleri, akıcı arayüz geçişleri, yeni retro sesler, Android titreşimleri ve erişilebilirlik tercihleri sunar. 32/32 ana geliştirme tamamlandı; 358 sayısal manuel test onaylandı; son Android/Web sürüm doğrulaması tamamlandı. 13 Aralık 2026 tarihinde GitHub ve Restricted itch.io üzerinde yayımlandı.
 
 | Oyun modları | Zorluk seviyeleri | Kart temaları | Başarımlar | Diller |
 | :---: | :---: | :---: | :---: | :---: |
@@ -123,13 +123,13 @@ Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk
 
 ## İndirme ve kurulum
 
-> v1.1.2 paketleri yayımlandı. Aşağıdaki bağlantılardan indirilebilir. v1.1.3 yayın adayı hazırlanıyor; yayın tamamlanana kadar aşağıdaki bağlantılar v1.1.2 olarak korunur.
+> v1.1.3 paketleri 13 Aralık 2026 tarihinde yayımlandı. Aşağıdaki bağlantılardan indirilebilir.
 
 | Platform | Paket | Boyut (yaklaşık) |
 | --- | --- | ---: |
-| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Windows-x64.zip) | 40,50 MiB |
-| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Android.apk) | 34,83 MiB |
-| WebGL (deneysel) | [Web ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.2/MemoryMZ-v1.1.2-Web.zip) | 14,13 MiB |
+| Windows x64 | [ZIP indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Windows-x64.zip) | 40,51 MiB |
+| Android ARM64 | [APK indir](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Android.apk) | 34,87 MiB |
+| WebGL (deneysel) | [Web ZIP](https://github.com/zahidkaya1/Hafiza_Oyunu/releases/download/v1.1.3/MemoryMZ-v1.1.3-Web.zip) | 14,13 MiB |
 
 **Windows:** ZIP dosyasını bir klasöre tamamen çıkar ve `MemoryMZ.exe` dosyasını çalıştır. EXE'yi arşiv içinden çalıştırma; diğer build dosyalarını aynı klasörde tut. Windows 10/11 64 bit hedeflenmiştir.
 
@@ -166,7 +166,7 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 - [x] **v1.1.0** — Pixel art arayüz, Android desteği ve oynanış iyileştirmeleri.
 - [x] **v1.1.1** — Performans, FPS sistemi, mobil arayüz ve oynanış dengesi.
 - [x] **v1.1.2** — Kullanıcı deneyimi, Unity 6.3 LTS ve MemoryMZ markalaşması (yayımlandı).
-- [x] **v1.1.3** — Oyun hissiyatı, animasyon ve efektler (geliştirme tamamlandı; yayın bekliyor).
+- [x] **v1.1.3** — Oyun hissiyatı, animasyon ve efektler (13 Aralık 2026 tarihinde yayımlandı).
 - [ ] **v1.2.0** — Resmî Web desteği ve çoklu platform hedefleri.
 - [ ] **Gelecek sürümler** — Yeni oyun mekanikleri, özelleştirme, istatistikler ve çevrim içi oyun.
 

@@ -2,9 +2,9 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
-## [1.1.3] - Yayın adayı (2026-12-13)
+## [1.1.3] - 2026-12-13
 
-Oyun hissiyatı, animasyonlar, görsel efektler, ses ve erişilebilirlik güncellemesi. Geliştirme tamamlandı; yayın henüz yapılmadı.
+Oyun hissiyatı, animasyonlar, görsel efektler, ses ve erişilebilirlik güncellemesi. Geliştirme, testler ve yayın tamamlandı.
 
 ### Eklendi ve iyileştirildi
 
@@ -29,7 +29,14 @@ Oyun hissiyatı, animasyonlar, görsel efektler, ses ve erişilebilirlik güncel
 - Android titreşimleri gerçek cihazda doğrulandı. Önceki oyuncu kayıtları korundu.
 - Son sürüm numarası düzeltmesinden sonra Android/Web kısa doğrulaması 8/8 başarılı. APK manifesti: paket kimliği `com.zahidkaya.hafizaoyunu`, versionName 1.1.3, versionCode 4, min SDK 26, target/compile SDK 36, ARM64 ve VIBRATE izni doğrulandı.
 - Profiler ön ölçümünde normal kare PlayerLoop 0,80 ms ve GC Alloc 0 B; bir menü yükleme karesinde Preload Single Step 231,13 ms. Ek optimizasyon ertelendi; GPU ve karşılaştırmalı ölçümler tamamlanmadı.
-- Üç yayın paketi oluşturuldu. GitHub Release ve Restricted itch.io güncellemesi bekliyor.
+- GitHub Release 13 Aralık 2026 tarihinde yayımlandı; `v1.1.3` etiketi `72c92ad` yayın commit'ine bağlıdır. Üç dağıtım paketinin sunucudaki boyutları ve SHA-256 değerleri yerel paketlerle eşleşti.
+- Restricted itch.io güncellemesi ve erişim/indirme kontrolleri geliştirici tarafından 10/10 onaylandı. Bu kontroller 358 manuel oyun testi toplamına eklenmedi.
+
+| Platform | Dosya | Boyut |
+| --- | --- | ---: |
+| Windows x64 | MemoryMZ-v1.1.3-Windows-x64.zip | 40,51 MiB |
+| Android ARM64 | MemoryMZ-v1.1.3-Android.apk | 34,87 MiB |
+| WebGL (deneysel) | MemoryMZ-v1.1.3-Web.zip | 14,13 MiB |
 
 ### Bilinen sınırlamalar ve sonraki sürüm
 
