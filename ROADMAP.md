@@ -118,83 +118,92 @@ Durum: 25/25 ana geliştirme ve testler tamamlandı; 9 Aralık 2026 tarihinde ya
 
 ## v1.1.3 — Oyun Hissiyatı (Game Feel & Polish)
 
-Durum: Kapsam onaylandı; geliştirme 11 Aralık 2026 tarihinde başlatıldı.
+Durum: Geliştirme 11 Aralık 2026 tarihinde başlatıldı; özellikler tamamlandı, yayın hazırlığı sürüyor.
 
-Ana geliştirme: 0/32. B0, B8 ve B9 destek aşamalarıdır; 32 ana göreve dahil değildir.
+Ana geliştirme: 32/32. B0, B8 ve B9 destek aşamalarıdır; 32 ana göreve dahil değildir.
 
 ### B0 — Teknik hazırlık
 
 - [x] Başlangıç Git durumu ve Unity sürümü kontrolü (d83c96f, temiz main, 6000.3.30f1).
 - [x] Güncel proje belgeleri ve 20 C# scriptinin dışa aktarılması.
 - [x] Mevcut kart animasyonları, başlangıç ön izlemesi ve oyun akışının ilk kaynak kod incelemesi.
-- [ ] Plan belgelerinin yerelde uygulanması ve kontrolü.
-- [ ] B0 yerel commit.
+- [x] Plan belgelerinin yerelde uygulanması ve kontrolü.
+- [x] B0 yerel commit.
 
 ### B1 — Oyun başlangıcı (4 görev)
 
-- [ ] Kartların sırayla dağıtılma animasyonu.
-- [ ] 3, 2, 1, Başla geri sayımı.
-- [ ] Geri sayım sırasında oyuncu girişlerinin engellenmesi.
-- [ ] Kart ön izlemesinden oyuna akıcı geçiş.
+- [x] Kartların sırayla dağıtılma animasyonu.
+- [x] 3, 2, 1, Başla geri sayımı.
+- [x] Geri sayım sırasında oyuncu girişlerinin engellenmesi.
+- [x] Kart ön izlemesinden oyuna akıcı geçiş.
 
 ### B2 — Kart animasyonları (6 görev)
 
-- [ ] Kart açılma animasyonu.
-- [ ] Kart kapanma animasyonu.
-- [ ] Başarılı eşleşmede büyüme ve küçülme animasyonu.
-- [ ] Yanlış eşleşme titremesinin iyileştirilmesi.
-- [ ] Fareyle üzerine gelme efekti.
-- [ ] Kart basma ve dokunma efekti.
+- [x] Kart açılma animasyonu.
+- [x] Kart kapanma animasyonu.
+- [x] Başarılı eşleşmede büyüme ve küçülme animasyonu.
+- [x] Yanlış eşleşme titremesinin iyileştirilmesi.
+- [x] Fareyle üzerine gelme efekti.
+- [x] Kart basma ve dokunma efekti.
 
 ### B3 — Oyun içi görsel efektler (5 görev)
 
-- [ ] Başarılı eşleşmede parçacık efekti.
-- [ ] Başarılı eşleşmede parıltı efekti.
-- [ ] Yanlış eşleşmede görsel geri bildirim.
-- [ ] İpucu gösterim efektinin iyileştirilmesi.
-- [ ] Süre azalırken uyarı animasyonu.
+- [x] Başarılı eşleşmede parçacık efekti.
+- [x] Başarılı eşleşmede parıltı efekti.
+- [x] Yanlış eşleşmede görsel geri bildirim.
+- [x] İpucu gösterim efektinin iyileştirilmesi.
+- [x] Süre azalırken uyarı animasyonu.
 
 ### B4 — Oyun sonu efektleri (5 görev)
 
-- [ ] Kazanma animasyonu.
-- [ ] Konfeti efekti.
-- [ ] Kaybetme animasyonu.
-- [ ] Yeni rekor için özel görsel efekt.
-- [ ] Başarım kazanma bildirimi animasyonu.
+- [x] Kazanma animasyonu.
+- [x] Konfeti efekti.
+- [x] Kaybetme animasyonu.
+- [x] Yeni rekor için özel görsel efekt.
+- [x] Başarım kazanma bildirimi animasyonu.
 
 ### B5 — Arayüz animasyonları (4 görev)
 
-- [ ] Buton üzerine gelme animasyonu.
-- [ ] Buton tıklama animasyonu.
-- [ ] Panel açılma ve kapanma animasyonu.
-- [ ] Menü ve sahne geçişlerinin yumuşatılması.
+- [x] Buton üzerine gelme animasyonu.
+- [x] Buton tıklama animasyonu.
+- [x] Panel açılma ve kapanma animasyonu.
+- [x] Menü ve sahne geçişlerinin yumuşatılması.
 
 ### B6 — Ses ve dokunsal geri bildirim (4 görev)
 
-- [ ] Mevcut oyun seslerinin değerlendirilmesi.
-- [ ] Eksik oyun efekt seslerinin eklenmesi.
-- [ ] Android titreşim desteği.
-- [ ] Oyun aksiyonlarına göre farklı titreşim geri bildirimleri.
+- [x] Mevcut oyun seslerinin değerlendirilmesi.
+- [x] Eksik oyun efekt seslerinin eklenmesi.
+- [x] Android titreşim desteği.
+- [x] Oyun aksiyonlarına göre farklı titreşim geri bildirimleri.
 
 ### B7 — Ayarlar ve erişilebilirlik (4 görev)
 
-- [ ] Animasyonları açma ve kapatma.
-- [ ] Görsel efektleri açma ve kapatma.
-- [ ] Titreşimi açma ve kapatma.
-- [ ] Hareket azaltma seçeneği.
+- [x] Animasyonları açma ve kapatma.
+- [x] Görsel efektleri açma ve kapatma.
+- [x] Titreşimi açma ve kapatma.
+- [x] Hareket azaltma seçeneği.
+- [x] Ek: Tek kişilik başlangıç geri sayımını açma/kapatma.
+- [x] B7.1 tooltip taşma düzeltmesi.
 
 ### B8 — Performans ve regresyon
 
-- [ ] Üç mod, dört zorluk, dört kart teması, iki dil ve iki görünüm regresyonu.
-- [ ] Eğitim, ön izleme, ipucu, bot, duraklatma, odak kaybı, yeniden başlatma ve sahne geçişi testleri.
-- [ ] Animasyon açık/kapalı ve hareket azaltma seçenekleriyle skor, süre ve hamle kurallarının korunması.
-- [ ] Windows, Android ve deneysel Web build/testleri; kayıt uyumluluğu.
-- [ ] FPS ve efekt maliyetinin ölçülmesi; gereksiz tahsis ve nesne birikiminin kontrolü.
+- [x] Üç mod, dört zorluk, dört kart teması, iki dil ve iki görünüm regresyonu.
+- [x] Eğitim, ön izleme, ipucu, bot, duraklatma, odak kaybı, yeniden başlatma ve sahne geçişi testleri.
+- [x] Animasyon açık/kapalı ve hareket azaltma seçenekleriyle skor, süre ve hamle kurallarının korunması.
+- [x] Windows, Android ve deneysel Web build/testleri; kayıt uyumluluğu.
+- [x] Profiler ön ölçümü ve statik kaynak incelemesi; ek optimizasyon ertelendi.
+- [ ] Ayrıntılı karşılaştırmalı CPU/GPU ve bellek ölçümleri (gelecekte).
+- [x] B8.1 Windows boş tooltip düzeltmesi (Editor 8/8, Windows 8/8).
+- [x] 350/350 sayısal manuel test onayı; Windows 36/36, Android 53/53, WebGL 43/43.
 
 ### B9 — Dokümantasyon ve yayın
 
-- [ ] Sürüm bilgileri ve dağıtım paketleri.
-- [ ] README (TR/EN), CHANGELOG, ROADMAP, BACKLOG ve PROJECT_STATUS güncellemeleri.
+- [x] Üç platform için 1.1.3 build ve paketleri, Android profil Version Code 4; Web HTML sürümü doğrulandı.
+- [x] Son 8 kısa sürüm doğrulama testi (8/8); toplam 358/358 manuel test.
+- [x] Üç build profili ve APK manifesti doğrulandı (1.1.3, Version Code 4, ARM64, VIBRATE).
+- [ ] Nihai paket içerik/bütünlük, hash ve boyut kontrolü.
+- [x] README (TR/EN), CHANGELOG, ROADMAP, BACKLOG ve PROJECT_STATUS ilk güncellemeleri uygulandı.
+- [ ] Son doğrulama kayıtlarının uygulanması ve yayın commit'i.
 - [ ] Git güvenlik ve boşluk kontrolleri; yerel commit'lerin main dalına push edilmesi.
 - [ ] v1.1.3 etiketi, GitHub Release ve Restricted itch.io güncellemesi.
 

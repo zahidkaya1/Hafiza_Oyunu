@@ -1,6 +1,6 @@
 # MemoryMZ — Proje Durumu
 
-Son güncelleme: 11 Aralık 2026
+Son güncelleme: 13 Aralık 2026
 
 ## Proje Kimliği
 
@@ -15,9 +15,9 @@ Son güncelleme: 11 Aralık 2026
 | Oyun türü | 2D kart eşleştirme |
 | Platformlar | Windows x64, Android ARM64, deneysel Web |
 | Son yayımlanan sürüm | v1.1.2 |
-| Yayın durumu | Yayımlandı |
+| Yayın durumu | v1.1.2 yayımlandı; v1.1.3 yayın hazırlığında |
 | Aktif geliştirme sürümü | v1.1.3 |
-| Android Version Code | v1.1.2 hedefi: 3 |
+| Android Version Code | v1.1.3: 4 (APK manifestinde doğrulandı) |
 | Git dalı | main |
 | Repo | https://github.com/zahidkaya1/Hafiza_Oyunu |
 | itch.io | https://zahidkaya1.itch.io/memorymz |
@@ -86,6 +86,7 @@ Git commit mesajları Türkçe yazılmaktadır.
 - Önceki rekor karşılaştırması ve yeni rekor bildirimi.
 - Başarım kazanılma tarihleri ve kilitli açıklamaları gizleme.
 - MemoryMZ logo, ikon ve açılış ekranı.
+- v1.1.3: kart ve arayüz animasyonları, oyun içi ve sonuç efektleri, retro sesler, Android titreşimleri ve beş yeni erişilebilirlik/efekt tercihi.
 
 ## Güncel Zorluk Değerleri
 
@@ -143,12 +144,13 @@ Karşılaştırmalı performans ölçüm sonuçları bu belgede yer almamaktadı
 
 Yerel ana klasör: E:\Projeler\Hafiza\Builds
 
-- Windows\v1.1.2
-- Android\v1.1.2
-- Web\v1.1.2
+- Windows\v1.1.3
+- Android\v1.1.3
+- Web\v1.1.3
+- v1.1.2 klasörleri önceki yayın için korunur.
 - Önceki v1.1.1 ve UnityUpgradeTest klasörleri geçmiş testler için kullanılabilir.
 
-### Dağıtım Dosyaları
+### Dağıtım Dosyaları (son yayımlanan v1.1.2)
 
 | Paket (Builds altında) | Bayt | MiB |
 | --- | ---: | ---: |
@@ -159,6 +161,16 @@ Yerel ana klasör: E:\Projeler\Hafiza\Builds
 Build dosyaları Git deposuna eklenmez. Üç paket için git check-ignore doğrulandı.
 Windows ve Web ZIP içerik yapısı kontrol edildi.
 Dağıtım paketleri GitHub Releases ve itch.io üzerinden sunulmaktadır. Web sürümü şimdilik özel deneysel test yayınıdır.
+
+### v1.1.3 yayın adayı paketleri
+
+| Platform | Dosya | SHA-256 |
+| --- | --- | --- |
+| Windows x64 | `MemoryMZ-v1.1.3-Windows-x64.zip` | `06E65AF14FA3EDE575BBAB7B54C7BE5885D0627D43F514CBCDB584AE32A47821` |
+| Android ARM64 | `MemoryMZ-v1.1.3-Android.apk` | `FEC34BAB15FE7C50AB47499AF3E940CBE0D65C04C2336CF3A158127DF88E224C` |
+| WebGL (deneysel) | `MemoryMZ-v1.1.3-Web.zip` | `D00DB5263A702D10BE8BAD3FB1C638DE23E042EA25D938EAF011102672ACEAEB` |
+
+Windows ZIP ve önceki Web ZIP içerik yapısı kontrol edildi. Yeniden oluşturulan Web ZIP ve Android APK için güncel hash değerleri yukarıdadır; APK manifesti ve kısa sürüm testleri doğrulandı; son Web ZIP içerik/bütünlük kontrolü ve paketlerin nihai boyut ölçümü bekliyor. Nihai kesin dosya boyutları yayın öncesi yeniden ölçülecek. Windows ZIP yaklaşık 40,51 MiB; Android ve Web paketleri yeniden oluşturuldu.
 
 ## Unity 6.3 LTS Geçişi
 
@@ -284,46 +296,80 @@ Test sonuçları geliştiricinin manuel onayına dayanmaktadır. A0 testleri 14 
 - [x] itch.io v1.1.2 yüklemeleri ve erişim testi
 - [ ] Markalaşma sonrası ekran görüntülerinin yenilenmesi
 
-## v1.1.3 — Aktif Geliştirme
+## v1.1.3 — Yayın Hazırlığı
 
-Başlangıç: 11 Aralık 2026. Son yayımlanan sürüm v1.1.2 olarak korunur.
-Başlangıç noktası: main / d83c96f; Unity 6000.3.30f1; çalışma dizini temiz.
+Başlangıç: 11 Aralık 2026. Son yayımlanan sürüm v1.1.2. Başlangıç noktası main / d83c96f; Unity 6000.3.30f1.
 
 | Aşama | Ana görev | Durum |
 | --- | ---: | --- |
-| B0 — Teknik hazırlık | — | Belgeler ve ilk kod analizi; yerel uygulama/commit bekleniyor |
-| B1 — Oyun başlangıcı | 0/4 | Bekliyor |
-| B2 — Kart animasyonları | 0/6 | Bekliyor |
-| B3 — Oyun içi efektler | 0/5 | Bekliyor |
-| B4 — Oyun sonu efektleri | 0/5 | Bekliyor |
-| B5 — Arayüz animasyonları | 0/4 | Bekliyor |
-| B6 — Ses ve titreşim | 0/4 | Bekliyor |
-| B7 — Ayarlar ve erişilebilirlik | 0/4 | Bekliyor |
-| B8 — Regresyon ve platform testleri | — | Bekliyor |
-| B9 — Dokümantasyon ve yayın | — | Bekliyor |
-| Toplam | 0/32 | %0 |
+| B0 — Teknik hazırlık | — | Tamamlandı |
+| B1 — Oyun başlangıcı | 4/4 | Tamamlandı |
+| B2 — Kart animasyonları | 6/6 | Tamamlandı |
+| B3 — Oyun içi efektler | 5/5 | Tamamlandı |
+| B4 — Oyun sonu efektleri | 5/5 | Tamamlandı |
+| B5 — Arayüz animasyonları | 4/4 | Tamamlandı |
+| B6 — Ses ve titreşim | 4/4 | Android cihaz testi dahil tamamlandı |
+| B7 — Ayarlar ve erişilebilirlik | 4/4 | Geliştirme tamamlandı |
+| B8 — Regresyon ve platform testleri | — | Genel testler tamamlandı; ek optimizasyon ertelendi |
+| B9 — Dokümantasyon ve yayın | — | Devam ediyor |
+| Toplam | 32/32 | %100 özellik geliştirme |
 
-### İlk kaynak kod analizi
+### Sayısal manuel testler
 
-- 20 C# scripti incelenmek üzere dışa aktarıldı. Card.cs mevcut çevirme (iki aşama, varsayılan 0,12 sn/aşama) ve eşleşme büyüme efektlerini içeriyor; B2'de iyileştirilecek.
-- GameManager.cs ilk eğitimden sonra kartları oluşturuyor; mevcut kart ön izlemesi yalnız tek kişilik modda ve ayar açıksa çalışıyor. B1'de dağıtım, geri sayım ve giriş kilidi birlikte ele alınacak.
-- Mevcut oyun saati ilk kart seçildiğinde başlıyor. Başlangıç animasyonları puan veya hamle tüketmeyecek. Ön izleme süresi, giriş kilidi, duraklatma, odak kaybı ve yeniden başlatma birlikte test edilecek.
-- Mevcut yanlış eşleşme titremesi mismatchDelay içine sığıyor; yeni efektler oyun beklemelerini gereksiz uzatmayacak.
-- PixelGameUI ve PixelUiSkin mevcut arayüzün temelidir. Yeni sunum bileşenleri gelecekteki modern stil ve çocuk modu düşünülerek geliştirilecek.
-- Animasyonlar için tek kontrol noktası ve yaşam döngüsü temizliği; B7 ayarlarına hazırlık. Görsel RNG oyun tahtası/bot RNG'sini etkilememeli.
-- Son eşleşme ile sonuç ekranı arasındaki beklemede sürenin işlemeye devam etmesi ve rekabetçi sonuçların ayrı kazanma/kaybetme/beraberlik durumları B2–B4 regresyonunda incelenecek. Bu aşamada davranış değişikliği yapılmadı.
+| Test grubu | Sonuç |
+| --- | ---: |
+| B1 — Başlangıç düzeltmesi | 10/10 |
+| B2 — Kart animasyonları | 26/26 |
+| B3 — Oyun içi efektler | 28/28 |
+| B4 — Oyun sonu efektleri | 29/29 |
+| B5 — Arayüz animasyonları | 30/30 |
+| B6 — Editor ses testleri | 30/30 |
+| B7.1 — Tooltip | 10/10 |
+| B8 — Genel regresyon | 39/39 |
+| B8.1 — Editor | 8/8 |
+| B8.1 — Windows doğrulaması | 8/8 |
+| Windows | 36/36 |
+| Android (titreşim dahil) | 53/53 |
+| WebGL | 43/43 |
+| B9 — Son Android/Web sürüm doğrulaması | 8/8 |
+| Toplam | 358/358 |
+
+Testler geliştiricinin manuel bildirimine dayanır. B1 ilk testlerinin ve B7 ana testlerinin ayrı sayısal onayı yoktur; toplamda yalnız açıkça bildirilen adetler kullanıldı. Son Android/Web yeniden build doğrulaması 8/8 başarılı; önceki 350 test ile birlikte toplam 358 manuel test. APK manifesti ve profil kontrolleri bu toplama dahil değildir.
+
+### Performans ve açık işler
+
+- Statik ön inceleme ve Editor Profiler ön ölçümü yapıldı. Normal kare 16234: PlayerLoop 0,80 ms, GC Alloc 0 B. Kare 16842: toplam CPU 281,94 ms, Preload Single Step 231,13 ms, MenuManager.Start 16,88 ms. Bu tekil örnekler genel performans garantisi değildir.
+- Ek optimizasyon, GPU ölçümü ve karşılaştırmalı ölçümler ertelendi; platformlarda belirgin takılma olmadığı bildirildi.
+- B7.1 metin taşması ve B8.1 Windows boş tooltip düzeltmeleri doğrulandı.
+- Windows, Android ve Web sürümleri profil düzeyinde 1.1.3 olarak ayarlandı; Android Version Code 4. Üç profil diff kontrolü ve Git boşluk kontrolü başarılı. APK manifesti doğrulandı: `com.zahidkaya.hafizaoyunu`, versionName 1.1.3, versionCode 4, min SDK 26, target/compile SDK 36, arm64-v8a, VIBRATE izni. Son Android/Web çalışma kontrolleri 8/8 başarılı.
+- Web çıkış davranışı ve mobil tarayıcı desteği v1.2.0 kapsamındadır; eski ekran görüntülerinin yenilenmesi ve marka tescili bekliyor.
 
 ### Git çalışma biçimi
 
-Her tamamlanıp test edilen aşamadan sonra Türkçe mesajla yerel commit yapılır. Push ve v1.1.3 etiketi yayın aşamasına bırakılır; v1.1.2 etiketi değiştirilmez. Başlangıç yerel tag listesinde v1.1.1 görünmedi; uzak tag durumu daha sonra kontrol edilecek.
+- 568ec6f (B0), df545bf (B1), 6990ee9 (B2), 7c071cf (B3), b884121 (B4), 91dff92 (B5), c09876d (B6), 50a1735 (B7/B7.1), bdfc777 (B8.1).
+- Son bildirilen main HEAD bdfc777; origin/main d83c96f; 9 yerel commit. Üç build profili ve altı proje belgesi yayın commit'i bekliyor. Push, tag ve release henüz yapılmadı.
+- Türkçe commit mesajları ve gerçek commit tarihleri korunur. v1.1.2 etiketi değiştirilmez. Uzak v1.1.1 tag durumu ayrıca değerlendirilecek.
+
+### Yayın kontrolü
+
+- [x] 32 ana özellik, genel regresyon ve ilk üç platform testi.
+- [x] Üç platform build'i ve yayın paketleri; Android/Web sürüm düzeltmesi ve yeniden build.
+- [x] Son Android/Web kısa doğrulama (8/8), APK manifesti ve üç build profili kontrolü.
+- [ ] Nihai paket içerik/bütünlük, hash ve boyut kontrolü.
+- [x] Altı belge güncellemesinin yerelde uygulanması.
+- [ ] Son belge düzeltmesi ve yayın commit'i kontrolü.
+- [x] Build Profile diff ve Git boşluk kontrolü.
+- [ ] Gizli bilgi ve Git ignore kontrolleri, yayın commit'i.
+- [ ] GitHub push, v1.1.3 tag ve Release (üç paket).
+- [ ] Restricted itch.io güncellemesi ve yayın sonrası kontroller.
 
 ### Uzun vadeli plan
 
-v1.2.0 çoklu platform hedefi korunuyor. Çocuk modu ve modern görünüm önceliği artırıldı (v1.2.1 önerisi); v1.2.2 dil/ayar/erişilebilirlik; v1.3.0 kişiselleştirme ve fotoğraf temaları; v1.4.0 ilerleme/ödül; v1.5.0 rekabet; v1.6.0 yeni modlar; v1.7.0 RPG; v1.8.0 yaratıcı modlar; v2.0.0 çevrim içi oyun. Gelecek sürüm numaraları ve kapsamları taslaktır. Pixel art korunur; modern stil alternatif olur.
+v1.2.0 çoklu platform; v1.2.1 çocuk modu ve modern görünüm; v1.2.2 dil/ayar/erişilebilirlik; v1.3.0 kişiselleştirme; v1.4.0 ilerleme/ödül; v1.5.0 rekabet; v1.6.0 yeni modlar; v1.7.0 RPG; v1.8.0 yaratıcı modlar; v2.0.0 çevrim içi oyun. Gelecek kapsamları taslaktır. Pixel art korunur; modern stil alternatif olur.
 
 ## Sonraki Adım
 
-B0 plan değişikliklerini uygula, Git diff kontrolünü yap ve yerel commit oluştur. Ardından B1 oyun başlangıcı geliştirmesine geç. Ayrıntılı görevler ROADMAP.md ve BACKLOG.md belgelerindedir.
+Nihai paket kontrolleri, son belge güncellemesi, yayın commit'i, GitHub Release ve Restricted itch.io güncellemesi. Ardından v1.2.0 kapsamı kesinleştirilecek.
 
 ## İlgili Belgeler
 

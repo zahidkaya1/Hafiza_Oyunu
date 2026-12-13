@@ -22,7 +22,7 @@
 
 MemoryMZ (önceki adı Hafıza Oyunu), kapalı kartların konumlarını hatırlayarak eşleşen çiftleri bulmaya dayanan bir 2D hafıza oyunudur. Tek başına zaman ve hamle sınırlarına karşı yarışabilir, aynı cihazda bir arkadaşınla oynayabilir veya botla rekabet edebilirsin.
 
-**v1.1.2**, kullanıcı deneyimi ve markalaşma odaklıdır. Unity 6.3 LTS geçişi, MemoryMZ kimliği, hızlı oyun, ilk oyun eğitimi, klavye kısayolları, rekor karşılaştırması, başarım tarihleri ve gelişmiş ayarlar sunar. Windows ve Android yükseltme testlerinde eski oyuncu kayıtları korunmuştur. Deneysel Web build de hazırlanmış ve test edilmiştir.
+**v1.1.3 — Oyun Hissiyatı (Game Feel & Polish)**, kart animasyonları, eşleşme ve sonuç efektleri, akıcı arayüz geçişleri, yeni retro sesler, Android titreşimleri ve erişilebilirlik tercihleri sunar. 32/32 ana geliştirme tamamlandı; 358 sayısal manuel test onaylandı; son Android/Web sürüm doğrulaması tamamlandı. Dağıtım işlemleri bekliyor. Son yayımlanan sürüm v1.1.2'dir.
 
 | Oyun modları | Zorluk seviyeleri | Kart temaları | Başarımlar | Diller |
 | :---: | :---: | :---: | :---: | :---: |
@@ -93,12 +93,22 @@ Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk
 - **Platform uyumluluğu:** Windows'ta fare, tam ekran ve pencere modu; Android'de dokunmatik giriş, yatay ekran ve uzun basma ile tooltip.
 
 - **Performans:** FPS sınırı, isteğe bağlı FPS göstergesi, FPS göstergesi konumu ve performans odaklı optimizasyonlar.
-- **Ayarlar:** Tek panelde dört kategori, tooltip açma/kapama, sürüm bilgisi ve skorları/başarımları koruyan varsayılan ayarlara dönüş; yeni oyuncular için karanlık tema.
+- **Ayarlar:** Tek panelde beş kategori, tooltip açma/kapama, sürüm bilgisi ve skorları/başarımları koruyan varsayılan ayarlara dönüş; yeni oyuncular için karanlık tema.
 - **Ana menü:** Nasıl oynanır ekranı, mod ve zorluk açıklamaları, son başlatılan oyun bilgisi ve hızlı oyun.
 - **Oyun akışı:** Tekrar oynama, yeniden başlatma ve ana menüye dönme onayları, mod/zorluk göstergesi, arka plana geçildiğinde otomatik duraklatma.
 - **Eğitim ve erişilebilirlik:** İlk oyun eğitimi, renk dışında eşleşme işaretleri ve masaüstü kısayolları.
 - **Skor ve başarımlar:** Önceki rekorla karşılaştırma, yeni rekor bildirimi, kilitli başarım açıklamalarını gizleme ve kazanılma tarihleri. Eski başarım tarihleri bilinmiyorsa tarih uydurulmaz.
 - **Marka ve kayıt uyumluluğu:** MemoryMZ logo ve ikonları, Windows'ta tek seferlik otomatik PlayerPrefs aktarımı; Android paket kimliği ve imza korunur.
+
+### v1.1.3 yenilikleri
+
+- Sıralı kart dağıtımı, isteğe bağlı tek kişilik geri sayım ve akıcı ön izleme geçişi; rekabet modlarında geri sayım yok.
+- İyileştirilmiş kart açma/kapatma, üzerine gelme, basma, eşleşme ve titreme animasyonları; parçacık, parıltı, ipucu vurgusu ve kritik süre uyarısı.
+- Kazanma, kaybetme ve beraberlik geri bildirimleri; zafer konfetisi, yeni rekor ve başarım animasyonları.
+- Buton, panel ve sahne geçiş animasyonları.
+- Çalışma zamanında üretilen retro ses efektleri, Android aksiyona özel titreşimleri ve doğru bot sonuç sesleri.
+- Kalıcı animasyon, görsel efekt, hareket azaltma ve geri sayım tercihleri; Android'e özel titreşim kontrolü. Temel eşleşme işaretleri korunur.
+- Tooltip metin taşması ve boş kutu düzeltmeleri; Editor ve Windows üzerinde doğrulandı.
 
 ## Masaüstü kısayolları
 
@@ -113,7 +123,7 @@ Süre, hamle ve ipucu sınırları tek kişilik mod için geçerlidir. Süre ilk
 
 ## İndirme ve kurulum
 
-> v1.1.2 paketleri yayımlandı. Aşağıdaki bağlantılardan indirilebilir.
+> v1.1.2 paketleri yayımlandı. Aşağıdaki bağlantılardan indirilebilir. v1.1.3 yayın adayı hazırlanıyor; yayın tamamlanana kadar aşağıdaki bağlantılar v1.1.2 olarak korunur.
 
 | Platform | Paket | Boyut (yaklaşık) |
 | --- | --- | ---: |
@@ -155,8 +165,8 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 - [x] **v1.0.0** — İlk Windows sürümü.
 - [x] **v1.1.0** — Pixel art arayüz, Android desteği ve oynanış iyileştirmeleri.
 - [x] **v1.1.1** — Performans, FPS sistemi, mobil arayüz ve oynanış dengesi.
-- [x] **v1.1.2** — Kullanıcı deneyimi, Unity 6.3 LTS ve MemoryMZ markalaşması (geliştirme ve testler tamamlandı).
-- [ ] **v1.1.3** — Oyun hissiyatı, animasyon ve efektler.
+- [x] **v1.1.2** — Kullanıcı deneyimi, Unity 6.3 LTS ve MemoryMZ markalaşması (yayımlandı).
+- [x] **v1.1.3** — Oyun hissiyatı, animasyon ve efektler (geliştirme tamamlandı; yayın bekliyor).
 - [ ] **v1.2.0** — Resmî Web desteği ve çoklu platform hedefleri.
 - [ ] **Gelecek sürümler** — Yeni oyun mekanikleri, özelleştirme, istatistikler ve çevrim içi oyun.
 

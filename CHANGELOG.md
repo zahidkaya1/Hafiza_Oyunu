@@ -2,6 +2,40 @@
 
 Bu projedeki önemli değişiklikler bu dosyada belgelenir.
 
+## [1.1.3] - Yayın adayı (2026-12-13)
+
+Oyun hissiyatı, animasyonlar, görsel efektler, ses ve erişilebilirlik güncellemesi. Geliştirme tamamlandı; yayın henüz yapılmadı.
+
+### Eklendi ve iyileştirildi
+
+- Sıralı kart dağıtımı, isteğe bağlı tek kişilik geri sayım ve akıcı ön izleme geçişi; rekabet modlarında geri sayım yok.
+- İyileştirilmiş kart açma/kapatma, üzerine gelme, basma, eşleşme ve titreme animasyonları; parçacık, parıltı, ipucu vurgusu ve kritik süre uyarısı.
+- Kazanma, kaybetme ve beraberlik geri bildirimleri; zafer konfetisi, yeni rekor ve başarım animasyonları.
+- Buton, panel ve sahne geçiş animasyonları.
+- Çalışma zamanında üretilen retro ses efektleri, Android aksiyona özel titreşimleri ve doğru bot sonuç sesleri.
+- Kalıcı animasyon, görsel efekt, hareket azaltma ve geri sayım tercihleri; Android'e özel titreşim kontrolü. Temel eşleşme işaretleri korunur.
+- Tooltip metin taşması ve boş kutu düzeltmeleri; Editor ve Windows üzerinde doğrulandı.
+
+### Düzeltildi
+
+- B7.1: Tooltip satır kaydırma ve dinamik metin yüksekliği düzeltildi.
+- B8.1: Windows build'inde boş tooltip paneli oluşması giderildi (Editor 8/8, Windows 8/8).
+- Android ve Web profillerinde 1.1.3 sürümü ayarlandı ve build'ler yeniden alındı; Android Version Code 4 olarak ayarlandı. Web HTML sürümü ve APK manifestindeki 1.1.3 sürümü doğrulandı.
+
+### Test ve dağıtım
+
+- 32/32 ana geliştirme tamamlandı; geri sayım tercihi ve tooltip düzeltmeleri ek iyileştirmelerdir.
+- Genel regresyon 39/39, Windows 36/36, Android 53/53, WebGL 43/43; son sürüm doğrulaması 8/8; toplam 358/358 sayısal manuel test onayı (geliştirici bildirimi). B7 ana testlerinin ayrı adedi bildirilmediğinden toplama dahil edilmedi.
+- Android titreşimleri gerçek cihazda doğrulandı. Önceki oyuncu kayıtları korundu.
+- Son sürüm numarası düzeltmesinden sonra Android/Web kısa doğrulaması 8/8 başarılı. APK manifesti: paket kimliği `com.zahidkaya.hafizaoyunu`, versionName 1.1.3, versionCode 4, min SDK 26, target/compile SDK 36, ARM64 ve VIBRATE izni doğrulandı.
+- Profiler ön ölçümünde normal kare PlayerLoop 0,80 ms ve GC Alloc 0 B; bir menü yükleme karesinde Preload Single Step 231,13 ms. Ek optimizasyon ertelendi; GPU ve karşılaştırmalı ölçümler tamamlanmadı.
+- Üç yayın paketi oluşturuldu. GitHub Release ve Restricted itch.io güncellemesi bekliyor.
+
+### Bilinen sınırlamalar ve sonraki sürüm
+
+- Web deneysel kalıyor; çıkış davranışı, özel şablon, mobil tarayıcı uyumluluğu ve Web optimizasyonu v1.2.0 kapsamında ele alınacak.
+- Güncel ekran görüntüleri ve marka tescili ayrı işler olarak kalıyor.
+
 ## [1.1.2] - 2026-12-09
 
 Kullanıcı deneyimi, veri uyumluluğu ve MemoryMZ markalaşması güncellemesi.

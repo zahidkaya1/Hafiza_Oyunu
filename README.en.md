@@ -22,7 +22,7 @@
 
 MemoryMZ (formerly Memory Game / Hafıza Oyunu) is a 2D card-matching game in which players remember the positions of face-down cards to find matching pairs. Race against time and move limits, compete with a friend on the same device, or challenge a bot.
 
-**v1.1.2** focuses on user experience and branding. It introduces Unity 6.3 LTS, the MemoryMZ identity, quick play, a first-game tutorial, keyboard shortcuts, personal best comparisons, achievement unlock dates and expanded settings. Windows and Android upgrade tests confirmed that existing player data was preserved. An experimental Web build was also created and tested.
+**v1.1.3 — Game Feel & Polish** adds card animations, matching and result effects, smooth UI transitions, new retro sound effects, Android haptics and accessibility preferences. All 32 core development tasks are implemented, with 358 numerically reported manual test passes. Final Android/Web version checks are complete; distribution is pending. The latest published release remains v1.1.2.
 
 | Game modes | Difficulty levels | Card themes | Achievements | Languages |
 | :---: | :---: | :---: | :---: | :---: |
@@ -93,12 +93,22 @@ Time, move and hint limits apply to Single Player mode. The timer starts when th
 - **Platform support:** Mouse, fullscreen and windowed modes on Windows; touch input, landscape orientation and long-press tooltips on Android.
 
 - **Performance:** Configurable FPS limit, optional FPS counter, adjustable FPS counter position and performance-focused optimizations.
-- **Settings:** A fixed top-right settings button, a single panel with four categories, optional tooltips, version information and a reset that preserves scores and achievements. Dark mode is the default for new players.
+- **Settings:** A fixed top-right settings button, a single panel with five categories, optional tooltips, version information and a reset that preserves scores and achievements. Dark mode is the default for new players.
 - **Main menu:** How to play, mode and difficulty descriptions, last-played mode and difficulty, and quick play.
 - **Game flow:** Replay, restart and return-to-menu confirmations, mode and difficulty indicators, and automatic pause when the application moves to the background.
 - **Tutorial and accessibility:** First-game tutorial, non-color matching cues and desktop keyboard shortcuts.
 - **Scores and achievements:** Personal best comparisons, new record notifications, optional hiding of locked achievement descriptions and unlock dates. Unknown historical unlock dates are not fabricated.
 - **Branding and save compatibility:** New MemoryMZ logo and icons, one-time Windows PlayerPrefs migration, and preserved Android package identity and signing key.
+
+### New in v1.1.3
+
+- Sequential card dealing, optional single-player countdown and smooth preview transitions; no countdown in competitive modes.
+- Improved card flip, hover, press, match and mismatch animations; matching particles, glow, hint highlights and low-time warning.
+- Win/loss/draw feedback, victory confetti, personal best and achievement animations.
+- Animated buttons, panels and scene fades.
+- New synthesized retro sound effects and Android action-specific haptics; correct bot result audio.
+- Persistent animation, visual effects, reduced-motion and countdown preferences; Android-only vibration control. Essential matching indicators remain visible.
+- Tooltip wrapping and empty tooltip fixes, verified in the Editor and Windows build.
 
 ## Desktop keyboard shortcuts
 
@@ -113,7 +123,7 @@ Time, move and hint limits apply to Single Player mode. The timer starts when th
 
 ## Download and installation
 
-> The v1.1.2 packages have been released and are available below.
+> The v1.1.2 packages have been released and are available below. The v1.1.3 release candidate is being prepared; download links below will remain on v1.1.2 until publication.
 
 | Platform | Package | Approximate size |
 | --- | --- | ---: |
@@ -156,8 +166,8 @@ git clone https://github.com/zahidkaya1/Hafiza_Oyunu.git
 - [x] **v1.0.0** — Initial Windows release.
 - [x] **v1.1.0** — Pixel art UI, Android support and gameplay improvements.
 - [x] **v1.1.1** — Performance, FPS controls, mobile UI and gameplay balance.
-- [x] **v1.1.2** — User experience, Unity 6.3 LTS and MemoryMZ branding (development and testing completed).
-- [ ] **v1.1.3** — Game feel, animations and effects.
+- [x] **v1.1.2** — User experience, Unity 6.3 LTS and MemoryMZ branding (released).
+- [x] **v1.1.3** — Game feel, animations and effects (development complete; release pending).
 - [ ] **v1.2.0** — Official Web support and additional platform goals.
 - [ ] **Future releases** — New gameplay mechanics, customization, statistics and online multiplayer.
 
