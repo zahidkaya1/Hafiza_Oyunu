@@ -112,7 +112,7 @@ public class TooltipManager : MonoBehaviour
 #pragma warning disable CS0618
         label.enableWordWrapping = true;
 #pragma warning restore CS0618
-        label.overflowMode = TextOverflowModes.Ellipsis;
+        label.overflowMode = TextOverflowModes.Overflow;
         label.margin = Vector4.zero;
         label.enableAutoSizing = false;
         PixelUiSkin.SetFont(label,weight);
@@ -273,6 +273,8 @@ public class TooltipManager : MonoBehaviour
         { blocked = target; HideOverlay(); return; }
         if (target && target != blocked && Time.unscaledTime-started >= Delay)
             ShowTarget(target,p);
+        else if (!target || target == blocked)
+            HideOverlay();
     }
 
     private Camera CanvasCamera => owner.renderMode == RenderMode.ScreenSpaceOverlay ? null : owner.worldCamera;
@@ -297,6 +299,13 @@ public class TooltipManager : MonoBehaviour
         if (!visible || lastTitle != title || lastBody != message || lastTheme != GameSettings.SelectedVisualTheme || lastBounds != bounds)
         {
             lastTitle = title; lastBody = message; lastTheme = GameSettings.SelectedVisualTheme; lastBounds = bounds;
+            // Initialize TMP on an active hierarchy before measuring in Player builds.
+            // Keep the overlay invisible until its final geometry is ready.
+            var group = panel.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
+            panel.gameObject.SetActive(true);
+            heading.gameObject.SetActive(true);
+            body.gameObject.SetActive(true);
             PixelUiSkin.Panel(background,dark ? new Color32(51,37,87,255) : new Color32(245,235,255,255));
             heading.color = dark ? PixelUiSkin.Gold : (Color)new Color32(128,84,10,255);
             body.color = dark ? (Color)new Color32(249,243,255,255) : PixelUiSkin.Ink;
@@ -315,12 +324,21 @@ public class TooltipManager : MonoBehaviour
             float inner = Mathf.Max(1,width-2*paddingX);
             bool hasTitle = !string.IsNullOrEmpty(title);
             float gap = hasTitle ? 12f : 0f;
+            // Ellipsis depends on the current rect and must not constrain measurement.
+            heading.overflowMode = body.overflowMode = TextOverflowModes.Overflow;
+            float measureHeight = Mathf.Max(2048f,bounds.height);
+            SetRect(heading.rectTransform,paddingX,top,inner,measureHeight);
+            SetRect(body.rectTransform,paddingX,top,inner,measureHeight);
             float th, bh, required;
             while (true)
             {
                 heading.fontSize = titleSize; body.fontSize = bodySize;
-                th = hasTitle ? Mathf.Ceil(heading.GetPreferredValues(title,inner,Mathf.Infinity).y)+4f : 0f;
-                bh = Mathf.Ceil(body.GetPreferredValues(message,inner,Mathf.Infinity).y)+4f;
+                // Force the first mesh while active, and use a finite measuring height.
+                // A minimum line height also guards against a transient zero measurement.
+                heading.ForceMeshUpdate(true,true);
+                body.ForceMeshUpdate(true,true);
+                th = hasTitle ? Mathf.Ceil(Mathf.Max(titleSize*1.35f,heading.GetPreferredValues(title,inner,measureHeight).y))+4f : 0f;
+                bh = Mathf.Ceil(Mathf.Max(bodySize*1.35f,body.GetPreferredValues(message,inner,measureHeight).y))+4f;
                 required = top+th+gap+bh+bottom;
                 if (required <= bounds.height || (titleSize <= minSize && bodySize <= minSize)) break;
                 titleSize = Mathf.Max(minSize,titleSize-1f);
@@ -336,8 +354,16 @@ public class TooltipManager : MonoBehaviour
             heading.gameObject.SetActive(hasTitle); divider.gameObject.SetActive(hasTitle);
             SetRect(heading.rectTransform,paddingX,top,inner,th);
             SetRect(divider.rectTransform,paddingX,top+th+4f,inner,2f);
-            SetRect(body.rectTransform,paddingX,top+th+gap,inner,Mathf.Max(1f,available-th));
-            panel.gameObject.SetActive(true); visible = true;
+            float bodyHeight = Mathf.Max(1f,available-th);
+            SetRect(body.rectTransform,paddingX,top+th+gap,inner,bodyHeight);
+            // Normal-sized tooltips use their measured dimensions. Only use
+            // ellipsis if the safe area genuinely limits the available height.
+            if (required > height)
+                heading.overflowMode = body.overflowMode = TextOverflowModes.Ellipsis;
+            heading.ForceMeshUpdate(true,true);
+            body.ForceMeshUpdate(true,true);
+            group.alpha = 1f;
+            visible = true;
         }
         if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(root,pointer,CanvasCamera,out var p))
         { HideOverlay(); return; }
